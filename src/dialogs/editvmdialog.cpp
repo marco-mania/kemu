@@ -1613,7 +1613,8 @@ void EditVmDialog::onGpuDisplayChanged()
 
     // Unchecked, the group disables what it holds; the rules below come on
     // top. They leave the choices alone while 3D is off, so that they return
-    // with it.
+    // with it. setEnabled(true) on a direct child of the group would undo
+    // the group, so those calls include with3d.
     const bool can3d = isVirtio && VMConfig::isGpu3dAvailable();
     accel3dGroup->setEnabled(can3d);
     accel3dGroup->setToolTip(!isVirtio ? i18n("Requires VirtIO graphics.") : VMConfig::isGpu3dAvailable() ? accel3dToolTip() : missingInQemuText());
@@ -1630,12 +1631,12 @@ void EditVmDialog::onGpuDisplayChanged()
 
     // Windows has no Mesa driver to run in a native context.
     const bool nativeContextUsable = hostBlobs && nativeContextInQemu && !isWindows;
-    nativeContextRadio->setEnabled(nativeContextUsable);
+    nativeContextRadio->setEnabled(with3d && nativeContextUsable);
     if (!nativeContextUsable)
         universalRadio->setChecked(true);
     const bool nativeContext = nativeContextRadio->isChecked();
 
-    vulkanCheck->setEnabled(venus);
+    vulkanCheck->setEnabled(with3d && venus);
     if (!venus)
         vulkanCheck->setChecked(false);
     QStringList vulkanText{i18n("For games and Proton.")};
