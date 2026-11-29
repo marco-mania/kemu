@@ -1279,8 +1279,7 @@ void DbusViewerWindow::updateGraphicsIndicator()
         if (status.nativeContextOffered == false)
             lines << i18nc("@info:tooltip", "Native: not offered by host (unsupported by virglrenderer or host GPU)");
         else if (status.nativeContextOffered == true && status.openGl == OpenGl::Virgl)
-            lines << i18nc("@info:tooltip",
-                           "Native: offered, but guest uses Universal (requires Linux 6.14+ and Mesa with native context support)");
+            lines << i18nc("@info:tooltip", "Native: offered, but guest uses Universal (requires Linux 6.14+ and Mesa with native context support)");
         else
             lines << i18nc("@info:tooltip", "Native: requested");
     }
@@ -1288,11 +1287,11 @@ void DbusViewerWindow::updateGraphicsIndicator()
     // Only kemu-agent can tell what the guest does with it.
     if (!guest && m_kemuAgentUnsupported.isEmpty()) {
         if (m_kemuAgent && m_kemuAgent->hasSession() && m_kemuAgent->hasCapability(KemuAgentProtocol::Capability::DisplayGraphics))
-            lines << i18nc("@info:tooltip", "Waiting for kemu-agent to report the guest's driver…");
+            lines << i18nc("@info:tooltip", "Waiting for kemu-agent…");
         else if (m_kemuAgent && m_kemuAgent->hasSession())
-            lines << i18nc("@info:tooltip", "This kemu-agent does not report the guest's driver; a newer one does.");
+            lines << i18nc("@info:tooltip", "The installed kemu-agent is too old to report the guest's driver.");
         else
-            lines << i18nc("@info:tooltip", "Which driver the guest uses shows once kemu-agent runs in the guest.");
+            lines << i18nc("@info:tooltip", "Driver information becomes available once kemu-agent is running in the guest.");
     }
 
     const auto state = status.openGl == OpenGl::Software ? StatusIndicator::Inactive : StatusIndicator::Active;
