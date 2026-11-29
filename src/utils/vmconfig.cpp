@@ -95,7 +95,6 @@ VMSpecs::MachineType VMConfig::recommendedMachineType(VMSpecs::CpuModel type)
 
 // What QEMU 11 does with the size (vgamem_mb, for VirtIO max_hostmem):
 // - VGA, ISA VGA: clamps to 1-512 MiB and rounds up to a power of two.
-// - QXL: raises sizes below 8 MiB, caps at 256 and rounds up.
 // - Cirrus (PCI and ISA): 4, 8 or 16 MiB, anything else fails the start.
 // - VirtIO: any size; it limits the host memory of 2D resources.
 // The limits below are the sensible part of that.
@@ -107,8 +106,6 @@ int VMConfig::vgaMemMbLowerLimit(const VMSpecs::GpuType &type)
     case VMSpecs::GpuType::CirrusGD5430:
     case VMSpecs::GpuType::CirrusGD5446:
         return 4;
-    case VMSpecs::GpuType::Qxl:
-        return 8; // QEMU raises smaller sizes anyway
     case VMSpecs::GpuType::Virtio:
         return 16; // one 1080p framebuffer, double-buffered
     default:
@@ -127,7 +124,7 @@ int VMConfig::vgaMemMbUpperLimit(const VMSpecs::GpuType &type)
     case VMSpecs::GpuType::Virtio:
         return 2048;
     default:
-        return 256; // standard VGA and QXL
+        return 256; // standard VGA
     }
 }
 
@@ -781,7 +778,7 @@ bool VMConfig::isViewerAvailable()
 
 bool VMConfig::isGpuTypeAvailable(VMSpecs::GpuType type)
 {
-    // The names QemuCommandBuilder uses. QXL needs a QEMU built with SPICE.
+    // The names QemuCommandBuilder uses.
     const auto &qemu = QemuCapabilities::instance();
     switch (type) {
     case VMSpecs::GpuType::Vga:
@@ -794,8 +791,6 @@ bool VMConfig::isGpuTypeAvailable(VMSpecs::GpuType type)
         return qemu.hasDevice(u"isa-cirrus-vga"_s);
     case VMSpecs::GpuType::Virtio:
         return qemu.hasDevice(u"virtio-vga"_s);
-    case VMSpecs::GpuType::Qxl:
-        return qemu.hasDevice(u"qxl-vga"_s);
     }
     return false;
 }
@@ -1035,8 +1030,6 @@ QString VMConfig::toUIString(VMSpecs::GpuType type)
         return i18n("Cirrus Logic GD5430");
     case VMSpecs::GpuType::Virtio:
         return i18n("VirtIO VGA");
-    case VMSpecs::GpuType::Qxl:
-        return i18n("QXL");
     }
     return {};
 }
@@ -1223,8 +1216,6 @@ QString VMConfig::toString(VMSpecs::GpuType type)
         return u"vga_isa"_s;
     if (type == VMSpecs::GpuType::Virtio)
         return u"virtio"_s;
-    if (type == VMSpecs::GpuType::Qxl)
-        return u"qxl"_s;
     if (type == VMSpecs::GpuType::CirrusGD5446)
         return u"cirrus"_s;
     if (type == VMSpecs::GpuType::CirrusGD5430)
@@ -1481,12 +1472,12 @@ VMSpecs::GpuType VMConfig::parseGpuType(const QString &str)
         return VMSpecs::GpuType::VgaISA;
     if (str_l_t == u"virtio"_s)
         return VMSpecs::GpuType::Virtio;
-    if (str_l_t == u"qxl"_s)
-        return VMSpecs::GpuType::Qxl;
     if (str_l_t == u"cirrus"_s)
         return VMSpecs::GpuType::CirrusGD5446;
     if (str_l_t == u"cirrus_isa"_s)
         return VMSpecs::GpuType::CirrusGD5430;
+    // Also "qxl": KEMU no longer offers QXL, and such VMs start with
+    // standard VGA.
     return VMSpecs::GpuType::Vga;
 }
 

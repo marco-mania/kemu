@@ -35,8 +35,7 @@ enum class GpuType {
     VgaISA, // ISA
     CirrusGD5446, // PCI
     CirrusGD5430, // ISA
-    Virtio,
-    Qxl
+    Virtio
 };
 
 enum class AudioDevice {

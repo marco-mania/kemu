@@ -367,9 +367,7 @@ QStringList QemuCommandBuilder::buildArgs(const VMConfig &config,
 
     const int mem = VMConfig::normalizedVgaMemMb(config.gpuType(), config.gpuMemMb());
 
-    if (config.gpuType() == VMSpecs::GpuType::Qxl) {
-        args << u"-device"_s << u"qxl-vga,vgamem_mb=%1"_s.arg(mem);
-    } else if (config.gpuType() == VMSpecs::GpuType::Virtio) {
+    if (config.gpuType() == VMSpecs::GpuType::Virtio) {
         args << u"-device"_s << virtioGpuDevice(config, effective3d, effectiveBlob, viewer, effectiveVenus, effectiveNativeContext);
     } else if (config.gpuType() == VMSpecs::GpuType::CirrusGD5446) {
         args << u"-device"_s << u"cirrus-vga,vgamem_mb=%1"_s.arg(mem);

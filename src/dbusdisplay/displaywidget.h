@@ -45,8 +45,8 @@ public:
 
     void setScale(float scale);
     void setMultiheadMouseMapping(const QSharedPointer<MultiheadMouseMapping> &mapping, uint head);
-    // virtio-gpu reports where the cursor image starts, QXL where the
-    // pointer is.
+    // virtio-gpu reports where the cursor image starts, other adapters
+    // with a hardware cursor where the pointer is.
     void setCursorPositionIsImageOrigin(bool imageOrigin);
     QImage captureGuestFrame();
 

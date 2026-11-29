@@ -41,7 +41,6 @@ In the viewer, a status bar icon appears for VMs with 3D acceleration. Its toolt
 | Video memory, Standard VGA   | 4–256 MiB     | QEMU rounds up to a power of two      |
 | Video memory, ISA VGA        | 1–16 MiB      | QEMU rounds up to a power of two      |
 | Video memory, Cirrus VGA     | 4, 8, 16 MiB  | Other sizes snap to these             |
-| Video memory, QXL            | 8–256 MiB     | QEMU rounds up to a power of two      |
 | Video memory, VirtIO         | 16–2048 MiB   | Limits host memory for 2D resources   |
 | Video memory, VirtIO with 3D | Automatic     | Allocated dynamically by the host GPU |
 | Memory limit                 | 256 MiB–8 GiB | Powers of two only; 1 GiB by default  |

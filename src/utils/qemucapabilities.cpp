@@ -310,7 +310,7 @@ QString QemuCapabilities::collectOutput(KProcess &process, int remainingMs)
 
 QSet<QString> QemuCapabilities::collectDeviceProbe(KProcess &process, int remainingMs)
 {
-    // Lines read: name "qxl-vga", bus PCI, desc "…"
+    // Lines read: name "virtio-vga", bus PCI, desc "…"
     static constexpr QStringView prefix = u"name \"";
     QSet<QString> result;
     const QStringList lines = collectOutput(process, remainingMs).split(u'\n', Qt::SkipEmptyParts);

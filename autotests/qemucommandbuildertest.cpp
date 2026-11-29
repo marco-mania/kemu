@@ -158,8 +158,7 @@ private Q_SLOTS:
         QTest::newRow("isa-vga-dos") << VMSpecs::GpuType::VgaISA << 1 << u"isa-vga,vgamem_mb=1"_s;
         QTest::newRow("isa-vga-qemu-default") << VMSpecs::GpuType::VgaISA << 8 << u"isa-vga,vgamem_mb=8"_s;
         QTest::newRow("isa-vga-high") << VMSpecs::GpuType::VgaISA << 64 << u"isa-vga,vgamem_mb=16"_s;
-        QTest::newRow("qxl-low") << VMSpecs::GpuType::Qxl << 4 << u"qxl-vga,vgamem_mb=8"_s;
-        QTest::newRow("qxl-high") << VMSpecs::GpuType::Qxl << 1024 << u"qxl-vga,vgamem_mb=256"_s;
+        QTest::newRow("vga-high") << VMSpecs::GpuType::Vga << 1024 << u"VGA,vgamem_mb=256"_s;
         QTest::newRow("cirrus-snap-up") << VMSpecs::GpuType::CirrusGD5446 << 5 << u"cirrus-vga,vgamem_mb=8"_s;
         QTest::newRow("cirrus-isa-snap") << VMSpecs::GpuType::CirrusGD5430 << 12 << u"isa-cirrus-vga,vgamem_mb=16"_s;
         QTest::newRow("cirrus-low") << VMSpecs::GpuType::CirrusGD5446 << 1 << u"cirrus-vga,vgamem_mb=4"_s;
@@ -441,6 +440,9 @@ private Q_SLOTS:
         QCOMPARE(roundTrips(VMSpecs::OsFamily{}, &VMConfig::parseOsFamily), QString());
         QCOMPARE(roundTrips(VMSpecs::Architecture{}, &VMConfig::parseArchitecture), QString());
 
+        // KEMU no longer offers QXL; such VMs start with standard VGA.
+        QCOMPARE(VMConfig::parseGpuType(u"qxl"_s), VMSpecs::GpuType::Vga);
+
         // Templates spell the names out, in no language in particular.
         QCOMPARE(VMConfig::toString(VMSpecs::CpuModel::Haswell), u"corei4"_s);
         QCOMPARE(VMConfig::parseCpuModel(u" Pentium3 "_s), VMSpecs::CpuModel::Pentium3);
@@ -498,7 +500,7 @@ private Q_SLOTS:
         // is the same.
         QTest::newRow("3d") << true << true << u"virtio-vga-gl"_s << u"dbus,p2p=on,gl=on"_s;
         QTest::newRow("2d") << false << true << u"virtio-vga"_s << u"dbus,p2p=on"_s;
-        QTest::newRow("qxl") << true << false << u"qxl-vga"_s << u"dbus,p2p=on"_s;
+        QTest::newRow("vga") << true << false << u"VGA"_s << u"dbus,p2p=on"_s;
     }
 
     void graphicsDevice()
@@ -512,7 +514,7 @@ private Q_SLOTS:
         QVERIFY(dir.isValid());
         const QDir vmDir(dir.path());
         VMConfig config = testConfig(vmDir);
-        config.setGpuType(virtio ? VMSpecs::GpuType::Virtio : VMSpecs::GpuType::Qxl);
+        config.setGpuType(virtio ? VMSpecs::GpuType::Virtio : VMSpecs::GpuType::Vga);
         config.setGpu3dAcceleration(acceleration);
 
         const QStringList args = QemuCommandBuilder::build(config, vmDir, dir.filePath(u"monitor.sock"_s));
@@ -524,7 +526,7 @@ private Q_SLOTS:
 
         QStringList graphicsDevices;
         for (const QString &arg : args) {
-            if (arg.startsWith(u"virtio-vga"_s) || arg.startsWith(u"qxl-vga"_s))
+            if (arg.startsWith(u"virtio-vga"_s) || arg.startsWith(u"VGA,"_s))
                 graphicsDevices << arg;
         }
         QCOMPARE(graphicsDevices.size(), 1);
@@ -653,7 +655,7 @@ private Q_SLOTS:
         QTest::newRow("default") << true << true << 1 << false;
         QTest::newRow("3d") << true << true << 2 << true;
         QTest::newRow("2d") << true << false << 2 << true;
-        QTest::newRow("qxl") << false << false << 2 << false;
+        QTest::newRow("vga") << false << false << 2 << false;
         QTest::newRow("max-clamped") << true << false << 20 << true;
     }
 
@@ -668,14 +670,14 @@ private Q_SLOTS:
         QVERIFY(dir.isValid());
         const QDir vmDir(dir.path());
         VMConfig config = testConfig(vmDir);
-        config.setGpuType(virtio ? VMSpecs::GpuType::Virtio : VMSpecs::GpuType::Qxl);
+        config.setGpuType(virtio ? VMSpecs::GpuType::Virtio : VMSpecs::GpuType::Vga);
         config.setGpu3dAcceleration(acceleration);
         config.setMonitorCount(outputs);
 
         const QStringList args = QemuCommandBuilder::build(config, vmDir, dir.filePath(u"monitor.sock"_s));
         QString graphicsDevice;
         for (const QString &arg : args) {
-            if (arg.startsWith(u"virtio-vga"_s) || arg.startsWith(u"qxl-vga"_s)) {
+            if (arg.startsWith(u"virtio-vga"_s) || arg.startsWith(u"VGA,"_s)) {
                 graphicsDevice = arg;
                 break;
             }

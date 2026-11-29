@@ -28,7 +28,7 @@ public:
 
     bool hasDisplay(const QString &name) const;
     bool hasAudiodev(const QString &name) const;
-    // Device names as for -device, e.g. "qxl-vga", which needs SPICE.
+    // Device names as for -device, e.g. "isa-cirrus-vga".
     bool hasDevice(const QString &name) const;
     bool hasChardev(const QString &name) const;
 

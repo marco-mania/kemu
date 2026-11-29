@@ -594,12 +594,6 @@ void SettingsDialog::listCapabilities()
                 "otherwise they can hang."),
            fromQemu(qemu.hasKvmHonorGuestPat() && QemuCapabilities::hostKernelHonorsGuestPat()),
            guestPatMissing},
-          {i18n("QXL graphics"),
-           u"-device qxl-vga"_s,
-           i18n("Recommended for Windows guests with the SPICE guest tools."),
-           fromQemu(qemu.hasDevice(u"qxl-vga"_s)),
-           i18n("This QEMU was built without SPICE, or ships it in a package of its own, "
-                "for example qemu-system-modules-spice on Debian and Ubuntu.")},
           {i18n("Graphics for older guests"),
            u"-device cirrus-vga, isa-cirrus-vga, isa-vga"_s,
            i18n("Cirrus Logic and ISA VGA, for guests such as DOS or early Windows."),

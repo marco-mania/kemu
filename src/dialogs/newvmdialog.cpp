@@ -972,7 +972,7 @@ VMConfig NewVmDialog::getResult() const
             config.setArchitecture(VMConfig::parseArchitecture(hint));
         }
 
-        // The Windows templates ask for QXL, which needs a QEMU with SPICE.
+        // A template may ask for an adapter this QEMU lacks.
         if (!VMConfig::isGpuTypeAvailable(config.gpuType()))
             config.setGpuType(VMConfig::fallbackGpuType());
         if (!VMConfig::isGpu3dAvailable())

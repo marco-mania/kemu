@@ -64,7 +64,7 @@ Valid `os_family` values are `linux`, `windows`, `bsd`, `dos`, and `other`. Temp
 | `cpu_cores`           | Number of cores                                                                                                                                                     | `2`          |
 | `disk_size_gb`        | GiB                                                                                                                                                                 | `40`         |
 | `machine_type`        | `q35`, `pc`, `pc_isa`                                                                                                                                               | `q35`        |
-| `gpu_type`            | `virtio`, `qxl`, `vga`, `vga_isa`, `cirrus`, `cirrus_isa`                                                                                                           | `virtio`     |
+| `gpu_type`            | `virtio`, `vga`, `vga_isa`, `cirrus`, `cirrus_isa`                                                                                                                  | `virtio`     |
 | `gpu_mem`             | MiB, fitted to the adapter ([display.md](display.md))                                                                                                               | `64`         |
 | `monitor_count`       | `1`, `2`                                                                                                                                                            | `1`          |
 | `gpu_3d_acceleration` | `true`, `false` (*3D acceleration*, VirtIO only)                                                                                                                    | `true`       |
