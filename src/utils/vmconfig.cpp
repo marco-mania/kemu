@@ -303,10 +303,12 @@ bool VMConfig::loadCustomIcon(const QDir &dir)
         return false;
     }
 
+    // saveCustomIcon() always writes customIconFileName(). Older configs may
+    // name an icon set or theme icon instead, left over from before.
     QString iconPath;
     if (!m_iconIdentifier.isEmpty())
         iconPath = dir.absoluteFilePath(m_iconIdentifier);
-    else
+    if (iconPath.isEmpty() || !QFileInfo(iconPath).isFile())
         iconPath = dir.absoluteFilePath(customIconFileName());
 
     if (!QFile::exists(iconPath)) {
@@ -324,10 +326,11 @@ bool VMConfig::loadCustomIcon(const QDir &dir)
 
 bool VMConfig::removeCustomIcon(const QDir &dir)
 {
+    // As in loadCustomIcon().
     QString iconPath;
     if (!m_iconIdentifier.isEmpty())
         iconPath = dir.absoluteFilePath(m_iconIdentifier);
-    else
+    if (iconPath.isEmpty() || !QFileInfo(iconPath).isFile())
         iconPath = dir.absoluteFilePath(customIconFileName());
 
     m_iconSource = IconSource::SystemTheme;

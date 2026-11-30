@@ -74,6 +74,9 @@ void VmIconSelector::applyTo(VMConfig &config) const
     if (!m_customIcon.isNull()) {
         config.setIconSource(VMConfig::IconSource::Custom);
         config.setCustomIcon(m_customIcon);
+        // Where saveCustomIcon() writes it; an identifier left over from an
+        // icon set or theme icon would send loadCustomIcon() elsewhere.
+        config.setIconIdentifier(VMConfig::customIconFileName());
     } else if (!m_iconSetFilename.isEmpty()) {
         config.setIconSource(VMConfig::IconSource::IconSet);
         config.setIconIdentifier(m_iconSetFilename);
