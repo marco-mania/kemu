@@ -174,7 +174,7 @@ void updateInlineMessage(KMessageWidget *message, const QString &text, KMessageW
 
 QString accel3dToolTip()
 {
-    return i18n("Renders the guest's 3D graphics on the host GPU.");
+    return i18n("Accelerates 3D graphics in the guest using the host GPU.");
 }
 
 // Any size can be typed; the arrow buttons, keys and wheel move between
@@ -334,42 +334,44 @@ QToolButton *createDisclosure(const QString &text, QWidget *panel)
 // later versions do as well.
 QString universalHelp()
 {
-    return helpParagraphs({i18n("Forwards guest OpenGL calls to the host, which runs them via its own GPU driver."),
-                           i18n("Host requirements: any GPU with an OpenGL driver. Guest: Mesa (includes the virgl driver)."),
-                           i18n("Limitations: forwarding every call reduces performance, especially in games. Without direct GPU "
-                                "memory access, Linux guests are limited to OpenGL 4.3. Windows only has experimental community "
-                                "drivers.")});
+    return helpParagraphs({i18n("Translates guest OpenGL calls and executes them on the host GPU. Works with almost any host GPU."),
+                           i18n("Requirements: Any host GPU with OpenGL support. Linux guests need Mesa (which includes the virgl "
+                                "driver)."),
+                           i18n("Limitations: Command forwarding adds overhead, reducing performance in games. Without direct GPU "
+                                "memory access, Linux guests are limited to OpenGL 4.3. For Windows, only experimental community "
+                                "drivers exist.")});
 }
 
 QString nativeContextHelp()
 {
-    return helpParagraphs({i18n("Gives the guest direct, low-level access to the host GPU driver for near-native performance. "
-                                "The guest runs the GPU's own Mesa driver."),
-                           i18n("Host requirements: those of direct GPU memory access, plus QEMU 11.0+ and an Intel (i915), AMD, "
-                                "or Qualcomm GPU supported by virglrenderer. Guest: Linux 6.14+ and Mesa 26.1+ (Intel) or 25.0+ "
-                                "(AMD) built with native context support."),
-                           i18n("Limitations: Linux guests only. Debian and Ubuntu currently build Mesa without Intel support. "
-                                "KEMU cannot verify virglrenderer or the guest; if unsupported, the guest falls back to "
-                                "Universal.")});
+    return helpParagraphs({i18n("Gives the guest direct, low-level access to the host GPU for near-native 3D performance, using "
+                                "the hardware-specific Mesa driver inside the guest."),
+                           i18n("Requirements: Direct GPU memory access (enabled automatically), QEMU 11.0+, and an Intel (i915), "
+                                "AMD, or Qualcomm GPU supported by virglrenderer. The guest needs Linux 6.14+ and Mesa 26.1+ "
+                                "(Intel) or 25.0+ (AMD) built with native context support."),
+                           i18n("Limitations: Linux guests only (Debian and Ubuntu currently omit Intel support in their Mesa builds). "
+                                "KEMU cannot verify guest or virglrenderer support in advance; if unsupported, the guest falls back "
+                                "to Universal (virgl).")});
 }
 
 QString vulkanHelp()
 {
-    return helpParagraphs({i18n("Forwards guest Vulkan calls to the host, just as Universal does for OpenGL."),
-                           i18n("Host requirements: those of direct GPU memory access, plus a Vulkan driver and virglrenderer "
-                                "built with Venus. Guest: Linux 5.16+ and Mesa's Venus driver."),
-                           i18n("Limitations: disables QEMU's seccomp sandbox for this VM. Windows only has experimental drivers "
-                                "(such as vgpu3d), which recommend a 4 GiB memory limit.")});
+    return helpParagraphs({i18n("Forwards guest Vulkan calls to the host GPU via Venus, enabling hardware-accelerated Vulkan "
+                                "alongside OpenGL (useful for modern games and Proton)."),
+                           i18n("Requirements: Direct GPU memory access (enabled automatically), a host Vulkan driver, and "
+                                "virglrenderer built with Venus support. The guest needs Linux 5.16+ and Mesa's Venus driver."),
+                           i18n("Limitations: Disables QEMU's seccomp sandbox for this VM. For Windows, only experimental community "
+                                "drivers (such as vgpu3d) exist, which recommend a shared GPU memory limit of 4 GiB.")});
 }
 
 QString hostBlobsHelp()
 {
-    return helpParagraphs({i18n("Lets the guest access host GPU memory directly instead of copying every change, improving 3D "
-                                "performance and raising Universal to OpenGL 4.6 (from 4.3)."),
-                           i18n("Host requirements: QEMU 9.2+ with virglrenderer 1.0+, and Linux 6.13+ (required to map GPU memory "
-                                "into a VM). Guest: Mesa."),
-                           i18n("Limitations: currently used only by Linux guests. Automatically enabled when Native or Vulkan "
-                                "is selected.")});
+    return helpParagraphs({i18n("Allows the guest to access host GPU memory directly (zero-copy) instead of copying every change. "
+                                "This improves 3D performance and raises OpenGL support in Universal mode from 4.3 to 4.6."),
+                           i18n("Requirements: QEMU 9.2+, virglrenderer 1.0+, and Linux 6.13+ on the host (to map GPU memory into "
+                                "the VM), plus Mesa in the guest."),
+                           i18n("Note: Currently supported by Linux guests only. Automatically enabled and locked when Native "
+                                "context or Vulkan is active.")});
 }
 
 QString missingInQemuText()
@@ -782,7 +784,7 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
     openGlLayout->addLayout(ContextualHelp::beside(universalRadio, universalHelp()));
     openGlLayout->addLayout(ContextualHelp::beside(nativeContextRadio, nativeContextHelp()));
     // Set in under their heading, which they belong to.
-    accelLayout->addLayout(indented(openGlLayout, optionTextIndent(universalRadio)));
+    accelLayout->addLayout(indented(openGlLayout, style()->pixelMetric(QStyle::PM_LayoutLeftMargin)));
 
     vulkanCheck = new QCheckBox(i18n("Vulkan (Venus)"));
     vulkanDescription = createDescription();
@@ -807,13 +809,13 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
     connect(hostmemSpin, &QSpinBox::editingFinished, this, [this]() {
         hostmemSpin->setValue(static_cast<int>(std::bit_ceil(static_cast<unsigned>(hostmemSpin->value()))));
     });
-    hostmemLabel = new QLabel(i18n("Memory limit:"));
+    hostmemLabel = new QLabel(i18n("Shared GPU memory limit:"));
     hostmemLabel->setBuddy(hostmemSpin);
     auto *hostmemRow = new QHBoxLayout();
     hostmemRow->addWidget(hostmemLabel);
     hostmemRow->addLayout(ContextualHelp::beside(withSizeMenu(hostmemSpin, &hostmemPresetButton),
-                                                 i18n("Maximum host GPU memory the guest can access at once. Experimental Windows "
-                                                      "drivers recommend 4 GiB.")),
+                                                 i18n("Maximum host GPU memory the guest can access directly at once. "
+                                                      "Experimental Windows drivers recommend 4 GiB.")),
                           1);
     advancedLayout->addLayout(indented(hostmemRow, optionTextIndent(hostBlobsCheck)));
 
@@ -821,10 +823,11 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
     accelLayout->addWidget(advanced3dButton, 0, Qt::AlignLeft);
     accelLayout->addLayout(indented(advanced3dPanel, optionTextIndent(hostBlobsCheck)));
 
-    gpuMessage = createInlineMessage(KMessageWidget::Information);
-    accelLayout->addWidget(gpuMessage);
-
     hwLeftColumn->addWidget(accel3dGroup);
+
+    // Below the group box so it stays legible even while 3D is disabled.
+    gpuMessage = createInlineMessage(KMessageWidget::Information);
+    hwLeftColumn->addWidget(gpuMessage);
 
     // Input and USB: mouse and keyboard depend on the USB controller.
     const auto [inputGroup, inputLayout] = createFormGroup(i18n("Input and USB"));
@@ -1181,7 +1184,13 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
     connect(uefiCheck, &QCheckBox::toggled, this, updateSecureBootState);
     connect(machineCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, updateSecureBootState);
     connect(gpuCombo, &QComboBox::currentIndexChanged, this, &EditVmDialog::onGpuDisplayChanged);
-    connect(accel3dGroup, &QGroupBox::toggled, this, &EditVmDialog::onGpuDisplayChanged);
+    // QGroupBox emits toggled() before clicked(), so the choice is taken
+    // here. onGpuDisplayChanged() sets the box with signals blocked; what
+    // remains are clicks and setConfig(), which agree with the choice.
+    connect(accel3dGroup, &QGroupBox::toggled, this, [this](bool checked) {
+        m_accel3dChoice = checked;
+        onGpuDisplayChanged();
+    });
     // Only a click is the user's choice; onGpuDisplayChanged() sets it, too.
     connect(hostBlobsCheck, &QCheckBox::clicked, this, [this](bool checked) {
         m_hostBlobsChoice = checked;
@@ -1386,7 +1395,8 @@ void EditVmDialog::setConfig(const VMConfig &config)
         setCombo(gpuCombo, config.gpuType());
     }
     monitorCountSpin->setValue(config.monitorCount());
-    accel3dGroup->setChecked(config.gpu3dAcceleration());
+    m_accel3dChoice = config.gpu3dAcceleration();
+    accel3dGroup->setChecked(m_accel3dChoice);
     m_hostBlobsChoice = config.gpuHostBlobs();
     hostmemSpin->setValue(config.gpuHostmemMb());
     vulkanCheck->setChecked(config.gpuVulkan());
@@ -1617,8 +1627,10 @@ void EditVmDialog::onGpuDisplayChanged()
     const bool can3d = isVirtio && VMConfig::isGpu3dAvailable();
     accel3dGroup->setEnabled(can3d);
     accel3dGroup->setToolTip(!isVirtio ? i18n("Requires VirtIO graphics.") : VMConfig::isGpu3dAvailable() ? accel3dToolTip() : missingInQemuText());
-    if (!can3d)
-        accel3dGroup->setChecked(false);
+    {
+        const QSignalBlocker blocker(accel3dGroup);
+        accel3dGroup->setChecked(can3d && m_accel3dChoice);
+    }
     const bool with3d = accel3dGroup->isChecked();
 
     // The rules of QemuCommandBuilder::hostBlobsAvailable(),
@@ -1638,7 +1650,7 @@ void EditVmDialog::onGpuDisplayChanged()
     vulkanCheck->setEnabled(with3d && venus);
     if (!venus)
         vulkanCheck->setChecked(false);
-    QStringList vulkanText{i18n("For games and Proton.")};
+    QStringList vulkanText{i18n("Recommended for games and Proton.")};
     if (venus && SettingsDialog::qemuSeccompSandbox() && QemuCapabilities::instance().hasSeccompSandbox()) {
         // QemuCommandBuilder::sandboxArgs() leaves it out for Venus.
         vulkanText << i18n("Disables QEMU's seccomp sandbox for this VM.");
@@ -1654,11 +1666,11 @@ void EditVmDialog::onGpuDisplayChanged()
     // Only why it is locked on; why it is unavailable goes to gpuMessage.
     QString hostBlobsLocked;
     if (hostBlobs && nativeContext && vulkan)
-        hostBlobsLocked = i18n("Required by Native and Vulkan.");
+        hostBlobsLocked = i18n("Required when Native context and Vulkan are enabled.");
     else if (hostBlobs && nativeContext)
-        hostBlobsLocked = i18n("Required by Native.");
+        hostBlobsLocked = i18n("Required when Native context is enabled.");
     else if (hostBlobs && vulkan)
-        hostBlobsLocked = i18n("Required by Vulkan.");
+        hostBlobsLocked = i18n("Required when Vulkan is enabled.");
     describe(hostBlobsCheck, hostBlobsDescription, {hostBlobsLocked});
     const bool blobs = hostBlobsCheck->isChecked();
     hostmemLabel->setEnabled(blobs);
@@ -1671,22 +1683,26 @@ void EditVmDialog::onGpuDisplayChanged()
     // information, and what is unavailable comes with where to look.
     QStringList hints;
     auto type = KMessageWidget::Information;
-    if (with3d) {
+    if (!isVirtio) {
+        hints << i18n("3D acceleration requires the VirtIO graphics adapter.");
+    } else if (!VMConfig::isGpu3dAvailable()) {
+        hints << i18n("3D acceleration is not supported by the QEMU in use. See Settings → System → Capabilities.");
+    } else if (with3d) {
         if (isWindows) {
-            hints << i18n("Windows has no official VirtIO 3D driver; only experimental community drivers exist.");
+            hints << i18n("Windows has no official VirtIO 3D driver; 3D acceleration requires experimental third-party drivers.");
             type = KMessageWidget::Warning;
         }
         // Native and Vulkan need host blobs, so all three go together.
         bool capabilities = false;
         if (!hostBlobs) {
-            hints << i18n("Native, Vulkan and direct GPU memory access are not supported on this system.");
+            hints << i18n("Native context, Vulkan, and direct GPU memory access are not supported on this system.");
             capabilities = true;
         } else {
             if (!nativeContextInQemu) {
-                hints << i18n("The QEMU in use does not provide Native.");
+                hints << i18n("The installed QEMU version does not support Native context.");
                 capabilities = true;
             } else if (isWindows) {
-                hints << i18n("Native is for Linux guests only.");
+                hints << i18n("Native context is supported for Linux guests only.");
             }
             if (!venus) {
                 hints << i18n("Vulkan is not supported on this system.");
@@ -2830,7 +2846,8 @@ void EditVmDialog::resetToFactoryDefaults()
     setCombo(mouseCombo, GlobalDefaults.pointerDevice);
     setCombo(keyboardCombo, GlobalDefaults.keyboardDevice);
 
-    accel3dGroup->setChecked(GlobalDefaults.gpu3dAcceleration);
+    m_accel3dChoice = GlobalDefaults.gpu3dAcceleration;
+    accel3dGroup->setChecked(m_accel3dChoice);
     m_hostBlobsChoice = GlobalDefaults.gpuHostBlobs;
     vulkanCheck->setChecked(GlobalDefaults.gpuVulkan);
     (GlobalDefaults.gpuNativeContext ? nativeContextRadio : universalRadio)->setChecked(true);

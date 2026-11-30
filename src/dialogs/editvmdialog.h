@@ -237,6 +237,8 @@ private:
     QWidget *advanced3dPanel = nullptr;
     QCheckBox *hostBlobsCheck = nullptr;
     QLabel *hostBlobsDescription = nullptr;
+    // Whether 3D is wanted; it returns once the adapter allows it again.
+    bool m_accel3dChoice = GlobalDefaults.gpu3dAcceleration;
     // What hostBlobsCheck shows while neither Vulkan nor the native context
     // needs it.
     bool m_hostBlobsChoice = GlobalDefaults.gpuHostBlobs;
