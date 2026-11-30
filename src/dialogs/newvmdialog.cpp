@@ -433,7 +433,9 @@ void NewVmDialog::populateOsCombo()
         for (const auto &tpl : templates) {
             for (const auto &release : tpl.releases) {
                 const QString version = release.displayString();
-                const QString label = version.isEmpty() ? tpl.displayName : u"%1 %2"_s.arg(tpl.displayName, version);
+                // No "Windows 98 98" for a name that already ends in the version.
+                const bool named = version.isEmpty() || tpl.displayName.endsWith(u' ' + version) || tpl.displayName == version;
+                const QString label = named ? tpl.displayName : u"%1 %2"_s.arg(tpl.displayName, version);
                 osCombo->addItem(u"    "_s + label, QStringList{tpl.id, release.version});
             }
         }

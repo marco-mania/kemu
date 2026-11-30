@@ -10,7 +10,7 @@
       "icon_hint": "windows",
       "releases": [
         {
-          "version": "98 SE",
+          "version": "SE",
           "quick_deploy": false,
           "codename": "",
           "lts": false,
@@ -26,7 +26,7 @@
           "min_disk_gb": 1
         },
         {
-          "version": "98",
+          "version": "FE",
           "quick_deploy": false,
           "codename": "",
           "lts": false,
