@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "id": "windows98",
+      "display_name": "Windows 98",
+      "os_family": "windows",
+      "sort_order": 160,
+      "homepage": "https://en.wikipedia.org/wiki/Windows_98",
+      "icon_hint": "windows",
+      "releases": [
+        {
+          "version": "98 SE",
+          "quick_deploy": false,
+          "codename": "",
+          "lts": false,
+          "cloud_images": [],
+          "installer_isos": [
+            {
+              "arch": "i386",
+              "edition": "Second Edition",
+              "url": "",
+              "note": "Installation media required"
+            }
+          ],
+          "min_disk_gb": 1
+        },
+        {
+          "version": "98",
+          "quick_deploy": false,
+          "codename": "",
+          "lts": false,
+          "cloud_images": [],
+          "installer_isos": [
+            {
+              "arch": "i386",
+              "edition": "First Edition",
+              "url": "",
+              "note": "Installation media required"
+            }
+          ],
+          "min_disk_gb": 1
+        }
+      ],
+      "qemu_defaults": {
+        "use_kvm": false,
+        "ram": 256,
+        "use_balloon": false,
+        "cpu_model": "pentium2",
+        "cpu_cores": 1,
+        "disk_size_gb": 8,
+        "machine_type": "pc",
+        "gpu_type": "vga",
+        "gpu_3d_acceleration": false,
+        "gpu_mem": 64,
+        "audio_device": "sb16",
+        "disk_interface": "sataide",
+        "net_card": "pcnet",
+        "usb_controller": "none",
+        "pointer_device": "ps2",
+        "use_uefi": false,
+        "use_acpi": true,
+        "use_localtime": true,
+        "guest_agent": false,
+        "extra_args": "-serial none"
+      }
+    }
+  ]
+}
