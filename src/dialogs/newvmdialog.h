@@ -103,6 +103,7 @@ private:
     void buildUi();
     void populateOsCombo();
     void detectOsFromName();
+    [[nodiscard]] int osIndexForPartialName(const QString &name) const;
     void applyTemplateDefaults();
     void updateCloudImages();
     void updateIcon();

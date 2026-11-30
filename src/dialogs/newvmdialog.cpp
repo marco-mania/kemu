@@ -69,6 +69,17 @@ int firstStepIndexAtLeast(const QList<int> &steps, int minValue)
 // The OS family of a fallback entry, see populateOsCombo().
 constexpr int FallbackFamilyRole = Qt::UserRole + 1;
 
+// Letters and digits only, in lower case: "MS-DOS 6.22" gives "msdos622".
+QString matchKey(QStringView text)
+{
+    QString key;
+    for (const QChar c : text) {
+        if (c.isLetterOrNumber())
+            key += c.toLower();
+    }
+    return key;
+}
+
 QLabel *sectionLabel(const QString &text)
 {
     auto *label = new QLabel(text);
@@ -800,11 +811,51 @@ void NewVmDialog::detectOsFromName()
         }
     }
 
+    if (bestIndex < 0)
+        bestIndex = osIndexForPartialName(name);
+
     if (bestIndex >= 0 && bestIndex != osCombo->currentIndex()) {
         m_detectingOs = true;
         osCombo->setCurrentIndex(bestIndex);
         m_detectingOs = false;
     }
+}
+
+int NewVmDialog::osIndexForPartialName(const QString &name) const
+{
+    // A name that begins like the entries of one template only: "MS-DOS",
+    // "Kub" or "Windows 9". The longest shared beginning wins; a tie between
+    // templates picks none. The first word must match whole, so that
+    // "Archiv" does not pick Arch Linux.
+    const QString key = matchKey(name);
+    const qsizetype firstWord = matchKey(name.section(u' ', 0, 0, QString::SectionSkipEmpty)).size();
+    const qsizetype minLength = qMax<qsizetype>(firstWord, 3);
+
+    int bestIndex = -1;
+    QString bestId;
+    qsizetype bestLength = 0;
+    bool ambiguous = false;
+    for (int i = 0; i < osCombo->count(); ++i) {
+        // Group headers and fallback families have no template id.
+        const QString id = osCombo->itemData(i).toStringList().value(0);
+        if (id.isEmpty())
+            continue;
+        const QString label = matchKey(osCombo->itemText(i));
+        qsizetype length = 0;
+        while (length < key.size() && length < label.size() && key.at(length) == label.at(length))
+            ++length;
+        if (length < minLength)
+            continue;
+        if (length > bestLength) {
+            bestLength = length;
+            bestIndex = i;
+            bestId = id;
+            ambiguous = false;
+        } else if (length == bestLength && id != bestId) {
+            ambiguous = true;
+        }
+    }
+    return ambiguous ? -1 : bestIndex;
 }
 
 void NewVmDialog::applyTemplateDefaults()
