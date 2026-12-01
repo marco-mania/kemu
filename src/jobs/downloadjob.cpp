@@ -88,11 +88,17 @@ void DownloadJob::startDownload()
 
 void DownloadJob::onReadyRead()
 {
-    if (!m_reply || !m_outputFile)
+    if (!m_reply || !m_outputFile || !m_writeError.isEmpty())
         return;
 
     const QByteArray data = m_reply->readAll();
-    m_outputFile->write(data);
+    if (m_outputFile->write(data) != data.size()) {
+        // A full disk, for one: stop instead of downloading into nothing.
+        // abort() ends in onDownloadFinished(), which reports it.
+        m_writeError = m_outputFile->errorString();
+        m_reply->abort();
+        return;
+    }
     if (m_runningHash && m_checksumType != Utils::ChecksumType::NONE)
         m_runningHash->addData(data);
 }
@@ -120,7 +126,18 @@ void DownloadJob::onDownloadFinished()
     if (m_reply->bytesAvailable() > 0)
         onReadyRead();
 
+    // QFile buffers; the last block reaches the disk only here.
+    if (m_writeError.isEmpty() && !m_outputFile->flush())
+        m_writeError = m_outputFile->errorString();
     m_outputFile->close();
+
+    if (!m_writeError.isEmpty()) {
+        setError(6);
+        setErrorText(i18n("Writing %1 failed: %2", m_localPath, m_writeError));
+        QFile::remove(m_localPath + u".part"_s);
+        emitResult();
+        return;
+    }
 
     if (m_reply->error() != QNetworkReply::NoError) {
         setError(2);

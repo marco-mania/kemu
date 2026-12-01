@@ -98,6 +98,8 @@ private:
     QPointer<QNetworkReply> m_reply;
     QFile *m_outputFile = nullptr;
     QCryptographicHash *m_runningHash = nullptr;
+    // Set when writing to the .part file fails, e.g. on a full disk.
+    QString m_writeError;
 
     bool m_wasCached = false;
 };
