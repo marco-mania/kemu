@@ -1,0 +1,59 @@
+From 21f289c7defe659dccd8bca9a4f69d6edf7367d2 Mon Sep 17 00:00:00 2001
+From: Claude Opus 5.5 <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 09:49:32 +0100
+Subject: [PATCH 1/2] virtio-gpu-virgl: poll fences every millisecond while
+ pending
+
+Downstream patch for KEMU. It was written with an AI assistant and is
+therefore not for submission to QEMU (docs/devel/code-provenance.rst).
+
+With -display dbus, QEMU blocks the renderer after every frame until
+the client has taken it, and the guest then waits for the fences of the
+commands it queued meanwhile. Where asynchronous fence callbacks are not
+in effect, only the fence poll timer retires them, up to 10 ms later.
+This halves glmark2's score compared to SDL.
+
+v1 polled every millisecond only for ten polls after each unblock and
+reached about 4300 instead of 2400. Fences that are pending at other
+times still waited for the 10 ms timer. Polling every millisecond
+whenever commands or fences are pending reached about 4800.
+
+The timer is only rearmed while commands or fences are pending, so an
+idle guest causes no extra wakeups; a rendering guest causes up to 1000
+per second.
+---
+ hw/display/virtio-gpu-virgl.c | 11 ++++++++++-
+ 1 file changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/hw/display/virtio-gpu-virgl.c b/hw/display/virtio-gpu-virgl.c
+index 9bda572..6195df0 100644
+--- a/hw/display/virtio-gpu-virgl.c
++++ b/hw/display/virtio-gpu-virgl.c
+@@ -1381,6 +1381,14 @@ static void virtio_gpu_print_stats(void *opaque)
+     timer_mod(gl->print_stats, qemu_clock_get_ms(QEMU_CLOCK_VIRTUAL) + 1000);
+ }
+ 
++/*
++ * Downstream (KEMU): while commands or fences are pending, poll every
++ * millisecond instead of every 10 ms. Where asynchronous fence callbacks
++ * are not in effect, the poll timer is what retires most fences, and with
++ * -display dbus the guest waits for them after each frame.
++ */
++#define FENCE_POLL_INTERVAL_MS 1
++
+ static void virtio_gpu_fence_poll(void *opaque)
+ {
+     VirtIOGPU *g = opaque;
+@@ -1393,7 +1401,8 @@ static void virtio_gpu_fence_poll(void *opaque)
+     virgl_renderer_poll();
+     virtio_gpu_process_cmdq(g);
+     if (!QTAILQ_EMPTY(&g->cmdq) || !QTAILQ_EMPTY(&g->fenceq)) {
+-        timer_mod(gl->fence_poll, qemu_clock_get_ms(QEMU_CLOCK_VIRTUAL) + 10);
++        timer_mod(gl->fence_poll,
++                  qemu_clock_get_ms(QEMU_CLOCK_VIRTUAL) + FENCE_POLL_INTERVAL_MS);
+     }
+ }
+ 
+-- 
+2.43.0
+

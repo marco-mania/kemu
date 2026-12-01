@@ -1,0 +1,101 @@
+From 43343bfd30425c53875995b7da401bb70d3827fc Mon Sep 17 00:00:00 2001
+From: Claude Opus 5.5 <noreply@anthropic.com>
+Date: Tue, 1 Dec 2026 11:02:36 +0100
+Subject: [PATCH 2/2] virtio-gpu-gl: reset the scanouts in the main thread
+
+Downstream patch for KEMU. It was written with an AI assistant and is
+therefore not for submission to QEMU (docs/devel/code-provenance.rst).
+
+A guest that shuts down resets the device from a vCPU thread.
+virtio_gpu_gl_reset() then calls virtio_gpu_virgl_reset_scanout() right
+there. Disabling the scanout replaces the console surface with a
+placeholder, and the console has the display create a GL texture for it.
+The display's GL context is not current in the vCPU thread, so the
+texture stays 0, and with -display dbus,gl=on QEMU aborts:
+
+  dbus_scanout_texture: Assertion `tex_id' failed
+  dbus_gl_gfx_switch <- qemu_console_set_surface
+  <- virtio_gpu_disable_scanout <- virtio_gpu_virgl_reset_scanout
+  <- virtio_gpu_gl_reset <- virtio_reset <- virtio_pci_reset
+  <- kvm_vcpu_thread_fn
+
+virtio_gpu_reset() already moves its own surface changes to the main
+thread with a bottom half and waits for it. Do the same for the scanout
+reset of virtio-gpu-gl.
+---
+ hw/display/virtio-gpu-gl.c | 44 +++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 43 insertions(+), 1 deletion(-)
+
+diff --git a/hw/display/virtio-gpu-gl.c b/hw/display/virtio-gpu-gl.c
+index 2b7a41c..0f2220f 100644
+--- a/hw/display/virtio-gpu-gl.c
++++ b/hw/display/virtio-gpu-gl.c
+@@ -16,7 +16,9 @@
+ #include "qemu/mmap-alloc.h"
+ #include "qemu/module.h"
+ #include "qemu/error-report.h"
++#include "qemu/main-loop.h"
+ #include "qapi/error.h"
++#include "system/cpus.h"
+ #include "system/system.h"
+ #include "hw/virtio/virtio.h"
+ #include "hw/virtio/virtio-gpu.h"
+@@ -87,6 +89,46 @@ static void virtio_gpu_gl_handle_ctrl(VirtIODevice *vdev, VirtQueue *vq)
+     virtio_gpu_virgl_fence_poll(g);
+ }
+ 
++typedef struct VirtIOGPUGLResetScanout {
++    VirtIOGPU *g;
++    QemuCond cond;
++    bool done;
++} VirtIOGPUGLResetScanout;
++
++static void virtio_gpu_gl_reset_scanout_bh(void *opaque)
++{
++    VirtIOGPUGLResetScanout *rs = opaque;
++
++    virtio_gpu_virgl_reset_scanout(rs->g);
++    rs->done = true;
++    qemu_cond_signal(&rs->cond);
++}
++
++/*
++ * Disabling a scanout replaces the console surface, and the display then
++ * creates a GL texture for the new one. That needs the display's GL context,
++ * which is current in the main thread only. A guest that resets the device
++ * does so from a vCPU thread, so run it in the main thread and wait, as
++ * virtio_gpu_reset() does for its own part.
++ */
++static void virtio_gpu_gl_reset_scanout(VirtIOGPU *g)
++{
++    VirtIOGPUGLResetScanout rs = { .g = g };
++
++    if (!qemu_in_vcpu_thread()) {
++        virtio_gpu_virgl_reset_scanout(g);
++        return;
++    }
++
++    qemu_cond_init(&rs.cond);
++    aio_bh_schedule_oneshot(qemu_get_aio_context(),
++                            virtio_gpu_gl_reset_scanout_bh, &rs);
++    while (!rs.done) {
++        qemu_cond_wait_bql(&rs.cond);
++    }
++    qemu_cond_destroy(&rs.cond);
++}
++
+ static void virtio_gpu_gl_reset(VirtIODevice *vdev)
+ {
+     VirtIOGPU *g = VIRTIO_GPU(vdev);
+@@ -99,7 +141,7 @@ static void virtio_gpu_gl_reset(VirtIODevice *vdev)
+      * thread, and when the renderer is unblocked.
+      */
+     if (gl->renderer_state == RS_INITED) {
+-        virtio_gpu_virgl_reset_scanout(g);
++        virtio_gpu_gl_reset_scanout(g);
+         gl->renderer_state = RS_RESET;
+     }
+ }
+-- 
+2.43.0
+

@@ -247,12 +247,18 @@ modules:
       - rm -f ${FLATPAK_DEST}/share/icons/hicolor/*/apps/qemu.*
     sources:
       - type: archive
-        url: https://download.qemu.org/qemu-11.1.3.tar.xz
-        sha256: 5a8289c7940dc77d3873c81a6c29ba3afe1446fc9d36e77fa1658cdbecb84b22
+        url: https://download.qemu.org/qemu-11.1.4.tar.xz
+        sha256: 2ec793f6eb71425797906837e05f7539df2ba580810d5bcfcbb06f2dc9b07458
         x-checker-data:
           type: anitya
           project-id: 13607
           url-template: https://download.qemu.org/qemu-$version.tar.xz
+      # Downstream fixes for 3D with the D-Bus display; not sent to QEMU,
+      # see the commit messages. Check that they still apply on updates.
+      - type: patch
+        paths:
+          - flatpak/qemu/0001-virtio-gpu-virgl-poll-fences-every-millisecond-while.patch
+          - flatpak/qemu/0002-virtio-gpu-gl-reset-the-scanouts-in-the-main-thread.patch
 
   # --- TPM 2.0 emulation ------------------------------------------------------
   - name: libtpms
