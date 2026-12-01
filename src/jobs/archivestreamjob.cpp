@@ -6,6 +6,8 @@
 
 #include "archivestreamjob.h"
 
+#include "utils/utils.h"
+
 extern "C" {
 #include <archive.h>
 #include <archive_entry.h>
@@ -15,10 +17,8 @@ extern "C" {
 #include <QDateTime>
 #include <QFile>
 #include <QFileInfo>
-#include <QStorageInfo>
 #include <QtConcurrent/QtConcurrent>
 
-#include <KFormat>
 #include <KLocalizedString>
 
 using namespace Qt::StringLiterals;
@@ -299,17 +299,5 @@ QString ArchiveStreamJob::workerErrorText() const
 
 bool ArchiveStreamJob::hasFreeSpace(const QString &directory, qint64 requiredBytes, QString *message)
 {
-    const QStorageInfo storage(directory);
-    if (!storage.isValid() || !storage.isReady())
-        return true;
-    if (storage.bytesAvailable() >= requiredBytes)
-        return true;
-
-    if (message) {
-        const KFormat format;
-        *message = i18n("Not enough free disk space.\nRequired: %1\nAvailable: %2",
-                        format.formatByteSize(requiredBytes),
-                        format.formatByteSize(storage.bytesAvailable()));
-    }
-    return false;
+    return Utils::hasFreeSpace(directory, requiredBytes, message);
 }

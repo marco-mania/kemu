@@ -9,6 +9,7 @@
 #include "const.h"
 
 #include <KConfigGroup>
+#include <KFormat>
 #include <KLocalizedString>
 #include <KProcess>
 #include <KSharedConfig>
@@ -18,6 +19,7 @@
 #include <QPalette>
 #include <QRandomGenerator>
 #include <QStandardPaths>
+#include <QStorageInfo>
 #include <QWidget>
 
 #include "kemu_debug.h"
@@ -29,6 +31,7 @@ char *__crypt_sha512(const char *key, const char *setting, char *output);
 #include <fcntl.h>
 #include <signal.h>
 #include <sys/prctl.h>
+#include <sys/stat.h>
 }
 
 namespace Utils
@@ -419,6 +422,31 @@ void appendTail(QByteArray &tail, const QByteArray &data, int maxBytes)
     tail.append(data);
     if (tail.size() > maxBytes)
         tail.remove(0, tail.size() - maxBytes);
+}
+
+bool hasFreeSpace(const QString &path, qint64 requiredBytes, QString *message)
+{
+    const QStorageInfo storage(path);
+    if (!storage.isValid() || !storage.isReady())
+        return true;
+    if (storage.bytesAvailable() >= requiredBytes)
+        return true;
+
+    if (message) {
+        const KFormat format;
+        *message = i18n("Not enough free disk space.\nRequired: %1\nAvailable: %2",
+                        format.formatByteSize(requiredBytes),
+                        format.formatByteSize(storage.bytesAvailable()));
+    }
+    return false;
+}
+
+qint64 allocatedSize(const QString &path)
+{
+    struct stat st{};
+    if (::stat(QFile::encodeName(path).constData(), &st) != 0)
+        return QFileInfo(path).size();
+    return qint64(st.st_blocks) * 512;
 }
 
 void setTextColor(QWidget *widget, const QColor &color)

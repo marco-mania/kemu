@@ -88,7 +88,7 @@ void DownloadJob::startDownload()
 
 void DownloadJob::onReadyRead()
 {
-    if (!m_reply || !m_outputFile || !m_writeError.isEmpty())
+    if (!m_reply || !m_outputFile || !m_writeError.isEmpty() || !m_spaceError.isEmpty())
         return;
 
     const QByteArray data = m_reply->readAll();
@@ -105,6 +105,16 @@ void DownloadJob::onReadyRead()
 
 void DownloadJob::onDownloadProgress(qint64 received, qint64 total)
 {
+    if (total > 0 && !m_spaceChecked) {
+        // The first moment the size is known: fail now, not after an hour.
+        m_spaceChecked = true;
+        if (!Utils::hasFreeSpace(QFileInfo(m_localPath).absolutePath(), total - received, &m_spaceError)) {
+            if (m_reply)
+                m_reply->abort();
+            return;
+        }
+    }
+
     if (total > 0) {
         setTotalAmount(KJob::Bytes, total);
         setProcessedAmount(KJob::Bytes, received);
@@ -130,6 +140,14 @@ void DownloadJob::onDownloadFinished()
     if (m_writeError.isEmpty() && !m_outputFile->flush())
         m_writeError = m_outputFile->errorString();
     m_outputFile->close();
+
+    if (!m_spaceError.isEmpty()) {
+        setError(7);
+        setErrorText(m_spaceError);
+        QFile::remove(m_localPath + u".part"_s);
+        emitResult();
+        return;
+    }
 
     if (!m_writeError.isEmpty()) {
         setError(6);

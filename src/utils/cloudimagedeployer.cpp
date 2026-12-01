@@ -80,6 +80,13 @@ UnpackResult unpackImage(const QString &sourcePath, const QString &targetPath, Q
         }
     }
 
+    // QFile buffers; a full disk may only show here.
+    if (!out.flush()) {
+        errorOut = i18n("Writing %1 failed: %2", targetPath, out.errorString());
+        out.remove();
+        return UnpackResult::Failed;
+    }
+
     return UnpackResult::Unpacked;
 }
 
@@ -183,6 +190,12 @@ bool CloudImageDeployer::prepareImage(const QString &sourceImage,
         return false;
     }
     const QString srcFormat = inspection.format;
+
+    // The disk takes about what its source holds: a copy for qcow2, no more
+    // than the data for a conversion. An unpacked qcow2 is only renamed.
+    const bool renamed = diskKey.isEmpty() && srcFormat == u"qcow2"_s && sourcePath == unpackedPath;
+    if (!renamed && !Utils::hasFreeSpace(vmDir.absolutePath(), Utils::allocatedSize(sourcePath), &errorOut))
+        return false;
 
     if (QFile::exists(diskPathOut) && !QFile::remove(diskPathOut)) {
         errorOut = i18n("Could not remove the existing disk image at %1.", diskPathOut);

@@ -209,6 +209,14 @@ QProcessEnvironment environmentWithoutDbusAutolaunch();
 // Appends to a rolling tail, discarding the oldest bytes beyond maxBytes.
 void appendTail(QByteArray &tail, const QByteArray &data, int maxBytes);
 
+// Whether the file system holding `path` has requiredBytes free. If not,
+// `message` says how much is required and available. A file system that
+// cannot be queried counts as having room.
+bool hasFreeSpace(const QString &path, qint64 requiredBytes, QString *message = nullptr);
+
+// Bytes a file occupies on disk; less than its size if it is sparse.
+qint64 allocatedSize(const QString &path);
+
 // Colors a label's text through its palette rather than a style sheet,
 // which would override the style and the user's fonts. Text as well as
 // WindowText: on a Base background, labels draw with it.

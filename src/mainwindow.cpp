@@ -64,6 +64,7 @@
 
 #include <QProgressDialog>
 #include <QScopeGuard>
+#include <QStorageInfo>
 #include <QToolButton>
 #include <QtSvg>
 
@@ -5128,6 +5129,34 @@ void MainWindow::showNewVmDialog(const QString &isoPath)
 
     if (!requireTool(ExternalTools::QemuImg))
         return;
+
+    // A cloud image is copied or converted into the VM directory; that
+    // much must fit. An image still to be downloaded is checked by the
+    // download, once its size is known.
+    if (source == NewVmDialog::Source::CloudImage) {
+        const QString imagePath = ImageDatabase::localImagePath(dialog.selectedCloudImage().url);
+        QString spaceMessage;
+        if (QFile::exists(imagePath) && !Utils::hasFreeSpace(baseDir.absolutePath(), Utils::allocatedSize(imagePath), &spaceMessage)) {
+            KMessageBox::error(this, i18n("The virtual machine cannot be created.\n\n%1", spaceMessage));
+            return;
+        }
+    }
+
+    // The disk starts small and grows as the guest writes. Once the drive is
+    // full, QEMU pauses the VM, so warn while it is easy to choose another.
+    const qint64 diskBytes = qint64(newConfig.diskSizeGb()) * 1024 * 1024 * 1024;
+    const QStorageInfo storage(baseDir.absolutePath());
+    if (storage.isValid() && storage.isReady() && storage.bytesAvailable() < diskBytes) {
+        const KFormat format;
+        const QString text =
+            i18n("The disk for '%1' may grow up to %2, but only %3 is free on the storage drive. The virtual machine will pause if the drive becomes full.",
+                 newConfig.name(),
+                 format.formatByteSize(double(diskBytes)),
+                 format.formatByteSize(double(storage.bytesAvailable())));
+        if (KMessageBox::warningContinueCancel(this, text, i18n("Low Disk Space"), KStandardGuiItem::cont(), KStandardGuiItem::cancel())
+            != KMessageBox::Continue)
+            return;
+    }
 
     newConfig.ensureMacAddress(veModel->usedMacAddresses());
     if (newConfig.uuid().isNull())

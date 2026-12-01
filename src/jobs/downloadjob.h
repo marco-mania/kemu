@@ -100,6 +100,9 @@ private:
     QCryptographicHash *m_runningHash = nullptr;
     // Set when writing to the .part file fails, e.g. on a full disk.
     QString m_writeError;
+    // Set when the announced size does not fit on the disk.
+    QString m_spaceError;
+    bool m_spaceChecked = false;
 
     bool m_wasCached = false;
 };
