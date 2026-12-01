@@ -387,7 +387,9 @@ private:
     // main window up with vmName selected; without a name it only shows it.
     void notifyEvent(const QString &eventId, const QString &vmName, const QString &text, bool urgent = false);
     void bringUpMainWindow(const QString &vmName, const QString &activationToken);
-    QSet<QString> m_failedDeployments;
+    // Deployments that failed, with what to tell the user once the abort is
+    // done; empty if a dialog has already said it.
+    QHash<QString, QString> m_failedDeployments;
 
     // The VM a "kemu --start" process exists for; empty once disarmed.
     QString m_quitWhenDoneVm;

@@ -3907,7 +3907,8 @@ void MainWindow::onVmExited(const VmRuntimeManager::ExitInfo &info)
     }
 
     if (info.wasDeploying && info.abnormal && !info.userInitiated) {
-        m_failedDeployments.insert(info.vmName);
+        // showQemuFailureDialog() below tells the details.
+        m_failedDeployments.insert(info.vmName, QString());
         notifyEvent(u"deploymentFailed"_s, info.vmName, i18n("The deployment failed: QEMU ended unexpectedly (exit code %1).", info.exitCode), true);
         showQemuFailureDialog(info.vmName, /*startupFailed=*/false, info.exitCode, info.exitStatus, info.stderrTail);
         abortDeployment(info.vmName, false);
@@ -5257,7 +5258,7 @@ void MainWindow::showNewVmDialog(const QString &isoPath)
                     const QString message = i18n("Image download for '%1' failed: %2", vmName, dlJob->errorText());
                     statusBar()->showMessage(message);
                     // A failure, not a cancellation: the abort says nothing more.
-                    m_failedDeployments.insert(vmName);
+                    m_failedDeployments.insert(vmName, message);
                     notifyEvent(u"deploymentFailed"_s, vmName, message, true);
                     abortDeployment(vmName, false);
                 } else {
@@ -6491,7 +6492,21 @@ void MainWindow::abortDeployment(const QString &vmName, bool deleteVm)
 void MainWindow::finishDeploymentAbort(const QString &vmName, bool deleteVm)
 {
     // A failure has been notified already; only a cancellation is news here.
-    const bool cancelled = !m_failedDeployments.remove(vmName);
+    const bool cancelled = !m_failedDeployments.contains(vmName);
+    QString failure = m_failedDeployments.take(vmName);
+
+    // The notification is easily missed, and the VM may be gone with the
+    // reason: say it in the window, too. Queued, so that the dialog does not
+    // run nested inside the abort.
+    const auto reportFailure = [this, &failure, deleteVm]() {
+        if (failure.isEmpty())
+            return;
+        if (deleteVm)
+            failure += u"\n\n"_s + i18n("The virtual machine has been deleted.");
+        QTimer::singleShot(0, this, [this, failure]() {
+            KMessageBox::error(this, failure, i18n("Deployment Failed"));
+        });
+    };
 
     // Everything process related is gone by now: VmRuntimeManager::tearDown()
     // has stopped the helpers, removed the sockets, released the network and
@@ -6503,9 +6518,10 @@ void MainWindow::finishDeploymentAbort(const QString &vmName, bool deleteVm)
         veModel->clearRuntimeState(vmName);
         updateDetails();
         updateActionStates();
-        statusBar()->showMessage(i18n("Deployment of '%1' cancelled.", vmName));
+        statusBar()->showMessage(cancelled ? i18n("Deployment of '%1' cancelled.", vmName) : i18n("Deployment of '%1' failed.", vmName));
         if (cancelled)
             notifyEvent(u"deploymentFailed"_s, vmName, i18n("The deployment was cancelled."));
+        reportFailure();
         return;
     }
 
@@ -6530,9 +6546,10 @@ void MainWindow::finishDeploymentAbort(const QString &vmName, bool deleteVm)
 
     loadVmList();
     onVmSelectionChanged();
-    statusBar()->showMessage(i18n("Deployment of '%1' cancelled. VM deleted.", vmName));
+    statusBar()->showMessage(cancelled ? i18n("Deployment of '%1' cancelled. VM deleted.", vmName) : i18n("Deployment of '%1' failed. VM deleted.", vmName));
     if (cancelled)
         notifyEvent(u"deploymentFailed"_s, QString(), i18n("The deployment of '%1' was cancelled and the virtual machine deleted.", vmName));
+    reportFailure();
 }
 
 QString MainWindow::deploymentLogPath(const QString &vmName) const
@@ -6617,7 +6634,7 @@ void MainWindow::deployCloudImage(const QString &vmName)
 
         if (error) {
             statusBar()->showMessage(i18n("Deployment of '%1' failed.", name));
-            m_failedDeployments.insert(name);
+            m_failedDeployments.insert(name, i18n("The deployment of '%1' failed: %2", name, errorText));
             notifyEvent(u"deploymentFailed"_s, name, i18n("The deployment failed: %1", errorText), true);
             abortDeployment(name, /*deleteVm=*/true);
             return;
