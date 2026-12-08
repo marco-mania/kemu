@@ -10,7 +10,7 @@
       "icon_hint": "windows",
       "releases": [
         {
-          "version": "25H2",
+          "version": "26H2",
           "quick_deploy": true,
           "codename": "",
           "lts": false,
@@ -32,7 +32,7 @@
           "min_disk_gb": 60
         },
         {
-          "version": "24H2",
+          "version": "25H2",
           "quick_deploy": true,
           "codename": "",
           "lts": false,

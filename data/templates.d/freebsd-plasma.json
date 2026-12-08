@@ -36,23 +36,23 @@
           "min_disk_gb": 10
         },
         {
-          "version": "14.4",
+          "version": "14.5",
           "quick_deploy": true,
           "codename": "",
           "lts": false,
           "cloud_images": [
             {
               "arch": "x86_64",
-              "url": "https://download.freebsd.org/releases/VM-IMAGES/14.4-RELEASE/amd64/Latest/FreeBSD-14.4-RELEASE-amd64-BASIC-CLOUDINIT-ufs.qcow2.xz",
+              "url": "https://download.freebsd.org/releases/VM-IMAGES/14.5-RELEASE/amd64/Latest/FreeBSD-14.5-RELEASE-amd64-BASIC-CLOUDINIT-ufs.qcow2.xz",
               "format": "qcow2",
-              "checksum_url": "https://download.freebsd.org/releases/VM-IMAGES/14.4-RELEASE/amd64/Latest/CHECKSUM.SHA512",
+              "checksum_url": "https://download.freebsd.org/releases/VM-IMAGES/14.5-RELEASE/amd64/Latest/CHECKSUM.SHA512",
               "default_user": "freebsd"
             },
             {
               "arch": "aarch64",
-              "url": "https://download.freebsd.org/releases/VM-IMAGES/14.4-RELEASE/aarch64/Latest/FreeBSD-14.4-RELEASE-arm64-aarch64-BASIC-CLOUDINIT-ufs.qcow2.xz",
+              "url": "https://download.freebsd.org/releases/VM-IMAGES/14.5-RELEASE/aarch64/Latest/FreeBSD-14.5-RELEASE-arm64-aarch64-BASIC-CLOUDINIT-ufs.qcow2.xz",
               "format": "qcow2",
-              "checksum_url": "https://download.freebsd.org/releases/VM-IMAGES/14.4-RELEASE/aarch64/Latest/CHECKSUM.SHA512",
+              "checksum_url": "https://download.freebsd.org/releases/VM-IMAGES/14.5-RELEASE/aarch64/Latest/CHECKSUM.SHA512",
               "default_user": "freebsd"
             }
           ],
