@@ -1367,10 +1367,8 @@ void QemuDisplayWidget::mousePressEvent(QMouseEvent *event)
 
     // Relative: first click captures the pointer (SDL-style).
     if (!m_guestAbsolute && !m_relativeGrabActive) {
-        if (beginRelativeGrab()) {
-            m_grabClickPending = true;
-            return; // grab click is not forwarded
-        }
+        if (beginRelativeGrab())
+            return; // the capture click is not forwarded, nor its release
         // Capture unavailable: forward the click after all. Swallowing it
         // would leave a relative-pointer guest with no mouse input at all.
     }
@@ -1381,8 +1379,10 @@ void QemuDisplayWidget::mousePressEvent(QMouseEvent *event)
     flushMotion(); // the button event must not overtake the position
 
     const int btn = qtButtonToQemu(event->button());
-    if (btn >= 0 && m_ctrl)
+    if (btn >= 0 && m_ctrl) {
+        m_pressedButtons |= 1u << btn;
         m_ctrl->callAsync(m_consolePath, KemuDbusDisplayConst::MouseIface, u"Press"_s, g_variant_new("(u)", static_cast<uint>(btn)));
+    }
 }
 
 void QemuDisplayWidget::mouseReleaseEvent(QMouseEvent *event)
@@ -1390,16 +1390,28 @@ void QemuDisplayWidget::mouseReleaseEvent(QMouseEvent *event)
     if (m_dimmed)
         return;
 
-    if (m_grabClickPending) {
-        m_grabClickPending = false;
-        return; // belongs to the swallowed capture click
-    }
+    // Only what the guest saw pressed: not the capture click, not a press
+    // on a head the guest does not drive, nothing released already.
+    const int btn = qtButtonToQemu(event->button());
+    if (btn < 0 || !(m_pressedButtons & (1u << btn)))
+        return;
+    m_pressedButtons &= ~(1u << btn);
 
     flushMotion();
 
-    const int btn = qtButtonToQemu(event->button());
-    if (btn >= 0 && m_ctrl)
+    if (m_ctrl)
         m_ctrl->callAsync(m_consolePath, KemuDbusDisplayConst::MouseIface, u"Release"_s, g_variant_new("(u)", static_cast<uint>(btn)));
+}
+
+void QemuDisplayWidget::releaseAllButtons()
+{
+    const quint32 buttons = std::exchange(m_pressedButtons, 0u);
+    if (!m_ctrl)
+        return;
+    for (uint btn = 0; buttons >> btn; ++btn) {
+        if (buttons & (1u << btn))
+            m_ctrl->callAsync(m_consolePath, KemuDbusDisplayConst::MouseIface, u"Release"_s, g_variant_new("(u)", btn));
+    }
 }
 
 void QemuDisplayWidget::wheelEvent(QWheelEvent *event)
@@ -1483,8 +1495,11 @@ void QemuDisplayWidget::setDimmed(bool dimmed)
     if (m_dimmed == dimmed)
         return;
     m_dimmed = dimmed;
-    if (dimmed)
-        releaseAllKeys(); // key releases are swallowed while dimmed
+    if (dimmed) {
+        // Releases are swallowed while dimmed.
+        releaseAllKeys();
+        releaseAllButtons();
+    }
     scheduleRepaint();
 }
 

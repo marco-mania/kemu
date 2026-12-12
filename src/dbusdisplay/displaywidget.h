@@ -163,6 +163,9 @@ private:
     void sendKeyChord(const QList<uint32_t> &evdevKeys);
     void releaseAllKeys();
     QSet<uint32_t> m_pressedKeys;
+    // The same for mouse buttons, one bit per QEMU button.
+    void releaseAllButtons();
+    quint32 m_pressedButtons = 0;
     QPoint m_wheelAccum;
 
     QemuDisplayListener *m_listener;
@@ -243,10 +246,6 @@ private:
     // is deactivated and re-engaged on its own, for instance across a
     // focus change, without the request itself going away.
     bool m_pointerLocked = false;
-    // Set when a press was consumed as the capture click, so the matching
-    // release can be swallowed too. m_relativeGrabActive cannot serve here:
-    // the press has already flipped it by the time the release arrives.
-    bool m_grabClickPending = false;
     bool m_pointerModeProbed = false; // IsAbsolute re-checked after first scanout
 
     bool m_dimmed = false;
