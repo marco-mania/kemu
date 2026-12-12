@@ -8,8 +8,10 @@
 
 #include <QDeadlineTimer>
 
+#include <algorithm>
 #include <cstring>
 #include <glib.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #include <utility>
 
@@ -27,6 +29,8 @@
 
 // ~125 Hz - below the rate any guest input driver samples at.
 static constexpr int kMotionCoalesceMs = 8;
+// Imported guest buffers kept for reuse. Guests flip between two or three.
+static constexpr size_t kMaxDmaBufImports = 4;
 
 // =============================================================================
 // Shaders
@@ -389,12 +393,13 @@ void QemuDisplayWidget::releaseGL()
         m_glContext = nullptr;
     }
 
-    destroyEglImage();
+    // Images and textures go with the context. The current buffer stays, so
+    // that a new context can import it again (ensureDmaBufImported()).
+    for (DmaBufImport &import : m_imports)
+        destroyImport(import);
+    if (m_imports.size() > 1)
+        m_imports.erase(m_imports.begin(), m_imports.end() - 1);
 
-    if (m_importTexture) {
-        glDeleteTextures(1, &m_importTexture);
-        m_importTexture = 0;
-    }
     if (m_blitFbo) {
         glDeleteFramebuffers(1, &m_blitFbo);
         m_blitFbo = 0;
@@ -472,11 +477,36 @@ bool QemuDisplayWidget::initEglFunctions()
 // DMA-BUF Import
 // =============================================================================
 
-bool QemuDisplayWidget::importDmaBuf(const DmaBufScanout &buf)
+// Every dma-buf has an inode of its own. While we hold its fd open, the
+// same inode means the same buffer, whatever fd it arrives with.
+static std::array<ino_t, DmaBufScanout::kMaxPlanes> dmaBufInodes(const DmaBufScanout &buf)
 {
-    makeCurrent();
-    destroyEglImage();
+    std::array<ino_t, DmaBufScanout::kMaxPlanes> inodes = {};
+    for (int i = 0; i < buf.numFds; ++i) {
+        struct stat st;
+        if (fstat(buf.fds[i].get(), &st) != 0)
+            return {}; // not identifiable: never matches a cached import
+        inodes[i] = st.st_ino;
+    }
+    return inodes;
+}
 
+// The image depends on the buffer and its layout, not on the visible rect.
+static bool sameDmaBuf(const DmaBufScanout &a, const DmaBufScanout &b)
+{
+    if (a.numFds != b.numFds || a.numPlanes != b.numPlanes || a.fourcc != b.fourcc || a.modifier != b.modifier || a.backingWidth != b.backingWidth
+        || a.backingHeight != b.backingHeight)
+        return false;
+    for (int p = 0; p < a.numPlanes; ++p) {
+        if (a.offsets[p] != b.offsets[p] || a.strides[p] != b.strides[p])
+            return false;
+    }
+    return true;
+}
+
+bool QemuDisplayWidget::createImport(DmaBufImport &import)
+{
+    const DmaBufScanout &buf = import.buf;
     const bool hasModifier = buf.modifier != DRM_FORMAT_MOD_INVALID;
     const bool passModifier = hasModifier && m_hasDmaBufModifiers;
     if ((hasModifier && !passModifier && buf.modifier != DRM_FORMAT_MOD_LINEAR) || (buf.numPlanes > 3 && !m_hasDmaBufModifiers)) {
@@ -533,6 +563,53 @@ bool QemuDisplayWidget::importDmaBuf(const DmaBufScanout &buf)
     }
     attribs[i++] = EGL_NONE;
 
+    import.image = m_eglCreateImageKHR(m_eglDisplay, EGL_NO_CONTEXT, EGL_LINUX_DMA_BUF_EXT, nullptr, attribs);
+    if (import.image == EGL_NO_IMAGE_KHR) {
+        qCWarning(KEMU_DBUSDISPLAY).nospace() << "EGLImage import failed: EGL error 0x" << Qt::hex << eglGetError() << " fourcc=0x" << buf.fourcc
+                                              << " modifier=0x" << buf.modifier << Qt::dec << " planes=" << buf.numPlanes;
+        return false;
+    }
+
+    glGenTextures(1, &import.texture);
+    glBindTexture(GL_TEXTURE_2D, import.texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+    for (int n = 0; n < 8 && glGetError() != GL_NO_ERROR; ++n) { }
+    m_glEGLImageTargetTexture2DOES(GL_TEXTURE_2D, import.image);
+    if (const GLenum err = glGetError(); err != GL_NO_ERROR) {
+        // Typically a format/modifier pair the driver supports only as
+        // GL_TEXTURE_EXTERNAL_OES.
+        qCWarning(KEMU_DBUSDISPLAY).nospace() << "Binding DMA-BUF image failed: GL error 0x" << Qt::hex << err << " fourcc=0x" << buf.fourcc << " modifier=0x"
+                                              << buf.modifier << Qt::dec;
+        destroyImport(import);
+        return false;
+    }
+    return true;
+}
+
+void QemuDisplayWidget::destroyImport(DmaBufImport &import)
+{
+    if (import.image != EGL_NO_IMAGE_KHR && m_eglDestroyImageKHR)
+        m_eglDestroyImageKHR(m_eglDisplay, import.image);
+    import.image = EGL_NO_IMAGE_KHR;
+    if (import.texture) {
+        glDeleteTextures(1, &import.texture);
+        import.texture = 0;
+    }
+}
+
+bool QemuDisplayWidget::hasCurrentImport() const
+{
+    return !m_imports.empty() && m_imports.back().image != EGL_NO_IMAGE_KHR;
+}
+
+bool QemuDisplayWidget::importDmaBuf(DmaBufScanout &&buf)
+{
+    makeCurrent();
+
     if (buf.fourcc != m_importFourcc || buf.modifier != m_importModifier || buf.numPlanes != m_importPlanes) {
         qCDebug(KEMU_DBUSDISPLAY).nospace() << "DMA-BUF layout: fourcc=0x" << Qt::hex << buf.fourcc << " modifier=0x" << buf.modifier << Qt::dec
                                             << " planes=" << buf.numPlanes << " backing=" << buf.backingWidth << "x" << buf.backingHeight << " rect=" << buf.x
@@ -542,40 +619,58 @@ bool QemuDisplayWidget::importDmaBuf(const DmaBufScanout &buf)
         m_importPlanes = buf.numPlanes;
     }
 
-    m_eglImage = m_eglCreateImageKHR(m_eglDisplay, EGL_NO_CONTEXT, EGL_LINUX_DMA_BUF_EXT, nullptr, attribs);
-    if (m_eglImage == EGL_NO_IMAGE_KHR) {
-        qCWarning(KEMU_DBUSDISPLAY).nospace() << "EGLImage import failed: EGL error 0x" << Qt::hex << eglGetError() << " fourcc=0x" << buf.fourcc
-                                              << " modifier=0x" << buf.modifier << Qt::dec << " planes=" << buf.numPlanes;
-        return false;
-    }
-
-    if (m_importTexture == 0) {
-        glGenTextures(1, &m_importTexture);
-        glBindTexture(GL_TEXTURE_2D, m_importTexture);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    // Each page flip of the guest arrives as a new scanout with new fds,
+    // but the guest flips between a few buffers. Their imports are kept:
+    // an import for every flip would cost an EGLImage each time.
+    const auto inodes = dmaBufInodes(buf);
+    const bool identifiable = inodes[0] != 0;
+    auto cached = std::find_if(m_imports.begin(), m_imports.end(), [&](const DmaBufImport &import) {
+        return identifiable && import.inodes == inodes && sameDmaBuf(import.buf, buf);
+    });
+    if (cached != m_imports.end() && cached->image != EGL_NO_IMAGE_KHR) {
+        DmaBufImport import = std::move(*cached);
+        m_imports.erase(cached);
+        import.buf = std::move(buf); // same buffer; the visible rect may differ
+        m_imports.push_back(std::move(import));
     } else {
-        glBindTexture(GL_TEXTURE_2D, m_importTexture);
+        if (cached != m_imports.end()) {
+            destroyImport(*cached); // has no image after a context change
+            m_imports.erase(cached);
+        }
+
+        DmaBufImport import;
+        import.buf = std::move(buf);
+        import.inodes = inodes;
+        if (!createImport(import))
+            return false;
+
+        // The guest's buffers share size and format. Others are left over
+        // from an earlier mode, and holding them would keep them allocated.
+        for (auto it = m_imports.begin(); it != m_imports.end();) {
+            if (it->buf.backingWidth != import.buf.backingWidth || it->buf.backingHeight != import.buf.backingHeight || it->buf.fourcc != import.buf.fourcc
+                || it->buf.modifier != import.buf.modifier) {
+                destroyImport(*it);
+                it = m_imports.erase(it);
+            } else {
+                ++it;
+            }
+        }
+        while (m_imports.size() >= kMaxDmaBufImports) {
+            destroyImport(m_imports.front());
+            m_imports.erase(m_imports.begin());
+        }
+        m_imports.push_back(std::move(import));
+        // Once per buffer the guest uses; one per frame would mean the cache
+        // does not match.
+        qCDebug(KEMU_DBUSDISPLAY) << "DMA-BUF imported, imports kept:" << m_imports.size();
     }
 
-    for (int n = 0; n < 8 && glGetError() != GL_NO_ERROR; ++n) { }
-    m_glEGLImageTargetTexture2DOES(GL_TEXTURE_2D, m_eglImage);
-    if (const GLenum err = glGetError(); err != GL_NO_ERROR) {
-        // Typically a format/modifier pair the driver supports only as
-        // GL_TEXTURE_EXTERNAL_OES.
-        qCWarning(KEMU_DBUSDISPLAY).nospace() << "Binding DMA-BUF image failed: GL error 0x" << Qt::hex << err << " fourcc=0x" << buf.fourcc << " modifier=0x"
-                                              << buf.modifier << Qt::dec;
-        destroyEglImage();
-        return false;
-    }
-
-    m_fbSize = QSize(int(buf.width), int(buf.height));
-    m_importOrigin = QPoint(int(buf.x), int(buf.y));
-    m_importBackingSize = QSize(int(buf.backingWidth), int(buf.backingHeight));
+    const DmaBufScanout &current = m_imports.back().buf;
+    m_fbSize = QSize(int(current.width), int(current.height));
+    m_importOrigin = QPoint(int(current.x), int(current.y));
+    m_importBackingSize = QSize(int(current.backingWidth), int(current.backingHeight));
     m_usingDmaBuf = true;
-    m_flipY = buf.y0_top;
+    m_flipY = current.y0_top;
     // m_textureReady is set by the first blit into the present texture.
 
     return true;
@@ -587,23 +682,22 @@ bool QemuDisplayWidget::ensureDmaBufImported()
     if (m_dmaBufPending) {
         m_dmaBufPending = false;
         DmaBufScanout buf;
-        ok = m_listener->takeDmaBufScanout(buf) && importDmaBuf(buf);
-        m_dmaBuf = ok ? std::move(buf) : DmaBufScanout();
-    } else if (m_usingDmaBuf && m_eglImage == EGL_NO_IMAGE_KHR) {
+        ok = m_listener->takeDmaBufScanout(buf) && importDmaBuf(std::move(buf));
+    } else if (m_usingDmaBuf && !hasCurrentImport()) {
         // The GL context was replaced and took the image with it.
-        ok = m_dmaBuf.numFds > 0 && importDmaBuf(m_dmaBuf);
+        ok = !m_imports.empty() && createImport(m_imports.back());
     }
     if (!ok) {
         m_usingDmaBuf = false;
         m_textureReady = false;
-        m_dmaBuf = DmaBufScanout();
+        releaseDmaBufImport();
     }
-    return m_usingDmaBuf && m_eglImage != EGL_NO_IMAGE_KHR;
+    return m_usingDmaBuf && hasCurrentImport();
 }
 
 void QemuDisplayWidget::blitImportToPresent()
 {
-    if (!m_shader || !m_shader->isLinked() || m_fbSize.isEmpty())
+    if (!m_shader || !m_shader->isLinked() || m_fbSize.isEmpty() || !hasCurrentImport())
         return;
 
     if (m_blitFbo == 0)
@@ -629,7 +723,7 @@ void QemuDisplayWidget::blitImportToPresent()
 
     m_shader->bind();
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, m_importTexture);
+    glBindTexture(GL_TEXTURE_2D, m_imports.back().texture);
     m_shader->setUniformValue("uTexture", 0);
     m_shader->setUniformValue("uFlipX", 0.0f);
     // Rendering into an FBO lands NDC y=-1 on texture row 0, which inverts
@@ -657,23 +751,11 @@ void QemuDisplayWidget::presentDmaBufFrame()
     scheduleRepaint();
 }
 
-void QemuDisplayWidget::destroyEglImage()
-{
-    if (m_eglImage != EGL_NO_IMAGE_KHR && m_eglDestroyImageKHR) {
-        m_eglDestroyImageKHR(m_eglDisplay, m_eglImage);
-        m_eglImage = EGL_NO_IMAGE_KHR;
-    }
-}
-
 void QemuDisplayWidget::releaseDmaBufImport()
 {
-    destroyEglImage();
-    if (m_importTexture) {
-        glDeleteTextures(1, &m_importTexture);
-        m_importTexture = 0;
-    }
-    if (m_dmaBuf.numFds > 0)
-        m_dmaBuf = DmaBufScanout();
+    for (DmaBufImport &import : m_imports)
+        destroyImport(import);
+    m_imports.clear();
 }
 
 QImage QemuDisplayWidget::captureGuestFrame()

@@ -22,6 +22,11 @@
 #include <QSocketNotifier>
 #include <QTimer>
 
+#include <sys/types.h>
+
+#include <array>
+#include <vector>
+
 #include <EGL/egl.h>
 #include <EGL/eglext.h>
 
@@ -105,13 +110,22 @@ private Q_SLOTS:
 
 private:
     bool initEglFunctions();
-    bool importDmaBuf(const DmaBufScanout &buf);
+    // One imported guest buffer, see importDmaBuf().
+    struct DmaBufImport {
+        DmaBufScanout buf; // fds stay open: identity, and a new context imports it again
+        std::array<ino_t, DmaBufScanout::kMaxPlanes> inodes = {}; // all 0: never reused
+        EGLImageKHR image = EGL_NO_IMAGE_KHR;
+        GLuint texture = 0; // bound to image
+    };
+    bool importDmaBuf(DmaBufScanout &&buf);
+    bool createImport(DmaBufImport &import);
+    void destroyImport(DmaBufImport &import);
+    bool hasCurrentImport() const;
     bool ensureDmaBufImported();
     void blitImportToPresent();
     void presentDmaBufFrame();
-    void destroyEglImage();
-    // Drops the image, its texture and the kept buffer once the guest has
-    // left the DMA-BUF path. Expects the context to be current.
+    // Drops all imports once the guest has left the DMA-BUF path. Expects
+    // the context to be current.
     void releaseDmaBufImport();
     // Drops every GL object. releaseGL() expects the context to be
     // current; onContextLost() makes it current and is what the
@@ -183,10 +197,9 @@ private:
     GLuint m_textureId = 0;
     GLuint m_vbo = 0;
 
-    // Mailbox model: the EGLImage is bound to m_importTexture; each Update
-    // is copied into m_textureId (the presented texture) and acked
-    // immediately, decoupling QEMU from our paint/vsync cycle.
-    GLuint m_importTexture = 0;
+    // Mailbox model: the current import's EGLImage is bound to its own
+    // texture; each Update is copied into m_textureId (the presented
+    // texture) and acked, decoupling QEMU from our paint/vsync cycle.
     GLuint m_blitFbo = 0;
 
     // Guest cursor, drawn as a second quad while the pointer is captured
@@ -211,10 +224,8 @@ private:
 
     // EGL DMA-BUF
     EGLDisplay m_eglDisplay = EGL_NO_DISPLAY;
-    EGLImageKHR m_eglImage = EGL_NO_IMAGE_KHR;
-    // The buffer behind m_eglImage. Its fds stay open so that a new GL
-    // context can import it again; QEMU sends it only once per scanout.
-    DmaBufScanout m_dmaBuf;
+    // Imported guest buffers, the one shown last; at most kMaxDmaBufImports.
+    std::vector<DmaBufImport> m_imports;
     PFNEGLCREATEIMAGEKHRPROC m_eglCreateImageKHR = nullptr;
     PFNEGLDESTROYIMAGEKHRPROC m_eglDestroyImageKHR = nullptr;
     typedef void (*PFNGLEGLIMAGETARGETTEXTURE2DOESPROC)(GLenum, void *);
