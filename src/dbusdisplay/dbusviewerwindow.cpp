@@ -1804,8 +1804,10 @@ void DbusViewerWindow::fitContentToWindow()
 {
     if (m_scanoutSize.isEmpty())
         return; // no scanout yet (or display disabled) - nothing to fit
-    QSize availableSize = m_scrollArea->size() * devicePixelRatio();
-    qreal scale = qMin(qreal(availableSize.width()) / qreal(m_scanoutSize.width()), qreal(availableSize.height()) / m_scanoutSize.height());
+    // Inside the scroll area's frame, including the room of scroll bars
+    // that go away once the image fits.
+    const QSizeF availableSize = QSizeF(m_scrollArea->contentsRect().size()) * devicePixelRatio();
+    const qreal scale = qMin(availableSize.width() / m_scanoutSize.width(), availableSize.height() / m_scanoutSize.height());
     qCDebug(KEMU_DBUSDISPLAY) << "DbusViewerWindow::fitContentToWindow" << availableSize << m_scanoutSize << scale;
     m_display->setScale(scale);
 }
@@ -1816,8 +1818,9 @@ void DbusViewerWindow::fitWindowToContent(bool force)
 
     int menuH = menuBar()->isVisible() ? menuBar()->height() : 0;
     int statusH = statusBar()->isVisible() ? statusBar()->height() : 0;
-    int targetW = qMax(m_display->width(), 720); // Leave room for the status bar
-    int targetH = m_display->height() + menuH + statusH;
+    const int frame = 2 * m_scrollArea->frameWidth();
+    int targetW = qMax(m_display->width() + frame, 720); // Leave room for the status bar
+    int targetH = m_display->height() + frame + menuH + statusH;
     QSize windowSize = {targetW, targetH};
 
     // Prevent fighting with tiling window managers: Only resize if the target size actually changes.

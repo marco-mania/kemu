@@ -186,8 +186,10 @@ void DbusViewerSubWindow::updateDisplayScale()
         return;
     }
 
-    const QSize size = m_scrollArea->viewport()->size() * devicePixelRatio();
-    const qreal scale = qMin(qreal(size.width()) / m_scanoutSize.width(), qreal(size.height()) / m_scanoutSize.height());
+    // Not the viewport: while scroll bars are shown it is smaller than the
+    // area the fitted image gets once they are gone.
+    const QSizeF size = QSizeF(m_scrollArea->contentsRect().size()) * devicePixelRatio();
+    const qreal scale = qMin(size.width() / m_scanoutSize.width(), size.height() / m_scanoutSize.height());
     if (scale > 0)
         m_display->setScale(scale);
 }
