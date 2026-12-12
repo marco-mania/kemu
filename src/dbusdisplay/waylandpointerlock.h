@@ -67,9 +67,13 @@ Q_SIGNALS:
     void relativeMotion(double dx, double dy);
     // The compositor activated or dropped the lock.
     void lockedChanged(bool locked);
+    // The surface went away under a requested lock. Unlike a drop by the
+    // compositor, the lock cannot come back on its own; it is released.
+    void lockLost();
 
 private:
     void bindGlobals();
+    void onSurfaceDestroyed();
 
     // Called from the wayland listener trampolines in the .cpp.
     void handleGlobal(wl_registry *registry, uint32_t name, const char *interface);

@@ -141,6 +141,9 @@ QemuDisplayWidget::QemuDisplayWidget(QemuDisplayListener *listener, QemuControlC
     m_pointerLock = new WaylandPointerLock(this);
     connect(m_pointerLock, &WaylandPointerLock::relativeMotion, this, &QemuDisplayWidget::onRelativeMotion);
     connect(m_pointerLock, &WaylandPointerLock::lockedChanged, this, &QemuDisplayWidget::onPointerLockChanged);
+    // Without a surface there is no lock to wait for: drop the capture, so
+    // the next click (relative guests) or the menu can request a new one.
+    connect(m_pointerLock, &WaylandPointerLock::lockLost, this, &QemuDisplayWidget::endRelativeGrab);
 
     m_motionTimer.setSingleShot(true);
     m_motionTimer.setTimerType(Qt::PreciseTimer);

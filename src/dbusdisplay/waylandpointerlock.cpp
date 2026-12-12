@@ -153,7 +153,7 @@ bool WaylandPointerLock::lock(QWindow *window)
     zwp_locked_pointer_v1_add_listener(m_lockedPointer, &s_lockedPointerListener, this);
 
     // Hiding or reparenting the window destroys the surface under the lock.
-    connect(native, &QNativeInterface::Private::QWaylandWindow::surfaceDestroyed, this, &WaylandPointerLock::unlock, Qt::UniqueConnection);
+    connect(native, &QNativeInterface::Private::QWaylandWindow::surfaceDestroyed, this, &WaylandPointerLock::onSurfaceDestroyed, Qt::UniqueConnection);
 
     wl_display_flush(m_display);
     return true;
@@ -173,6 +173,15 @@ void WaylandPointerLock::unlock()
 
     if (m_display)
         wl_display_flush(m_display);
+}
+
+void WaylandPointerLock::onSurfaceDestroyed()
+{
+    // The connection outlives the lock: only report a lock that was held.
+    if (!m_lockedPointer)
+        return;
+    unlock();
+    Q_EMIT lockLost();
 }
 
 void WaylandPointerLock::setLocked(bool locked)
