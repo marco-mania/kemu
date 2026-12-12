@@ -1595,10 +1595,22 @@ void DbusViewerWindow::changeEvent(QEvent *event)
 
 void DbusViewerWindow::resizeEvent(QResizeEvent *event)
 {
-    if (m_contentFitsWindow) {
+    if (contentFollowsWindow()) {
         fitContentToWindow();
     }
     QWidget::resizeEvent(event);
+}
+
+bool DbusViewerWindow::event(QEvent *event)
+{
+    const bool result = QMainWindow::event(event);
+    // Moved to a screen with another scale factor: a fitted image needs a
+    // new scale. A window that follows the display keeps its size here;
+    // resizing it could push it back and forth between the two screens.
+    if (event->type() == QEvent::DevicePixelRatioChange && contentFollowsWindow()) {
+        fitContentToWindow();
+    }
+    return result;
 }
 
 // =============================================================================
@@ -1770,13 +1782,16 @@ void DbusViewerWindow::setUsbState(int attachedCount)
     updateStatusBar();
 }
 
+bool DbusViewerWindow::contentFollowsWindow() const
+{
+    // Fullscreen and maximized always scale the content to fit the window,
+    // because that's probably why the user entered these modes.
+    return m_contentFitsWindow || isFullScreen() || isMaximized();
+}
+
 void DbusViewerWindow::updateWindowAndDisplaySize()
 {
-    if (isFullScreen() || isMaximized()) {
-        // We always scale the content to fit the window, because that's probably
-        // why the user entered these modes.
-        fitContentToWindow();
-    } else if (m_contentFitsWindow) {
+    if (contentFollowsWindow()) {
         fitContentToWindow();
     } else if (m_windowFitsContent) {
         fitWindowToContent(false);

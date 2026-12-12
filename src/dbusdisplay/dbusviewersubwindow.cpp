@@ -277,6 +277,16 @@ void DbusViewerSubWindow::resizeEvent(QResizeEvent *event)
     });
 }
 
+bool DbusViewerSubWindow::event(QEvent *event)
+{
+    const bool result = QMainWindow::event(event);
+    // Moved to a screen with another scale factor: a fitted image needs a
+    // new scale.
+    if (event->type() == QEvent::DevicePixelRatioChange)
+        updateDisplayScale();
+    return result;
+}
+
 void DbusViewerSubWindow::changeEvent(QEvent *event)
 {
     QMainWindow::changeEvent(event);

@@ -196,6 +196,7 @@ protected:
     void closeEvent(QCloseEvent *event) override;
     void changeEvent(QEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
+    bool event(QEvent *event) override;
 
 private Q_SLOTS:
     void onToggleFullscreen(bool checked);
@@ -241,6 +242,7 @@ private:
     QString kemuAgentAwayText() const;
     void teardownClipboard();
     Q_INVOKABLE void updateWindowAndDisplaySize();
+    bool contentFollowsWindow() const;
     void fitContentToWindow();
     void fitWindowToContent(bool force);
     void updateViewActions();

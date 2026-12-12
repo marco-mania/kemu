@@ -1062,6 +1062,23 @@ bool QemuDisplayWidget::event(QEvent *event)
             return true;
         }
     }
+
+    // Moved to a screen with another scale factor. The image keeps its
+    // size in physical pixels, so its logical size changes, and so does
+    // the host cursor. Wayland keeps the window's logical size, so no
+    // resize event does this for us.
+    if (event->type() == QEvent::DevicePixelRatioChange) {
+        const bool result = QOpenGLWidget::event(event); // new FBOs first
+        // From scale 1 to 2 the cache's scale test still matches, but the
+        // pixmap needs the new device pixel ratio.
+        m_cachedCursorImageKey = -1;
+        if (m_fbSize.isEmpty())
+            updateCursor(); // no image: keep the widget as it is
+        else
+            updateWidgetSize(); // updates the cursor as well
+        return result;
+    }
+
     return QOpenGLWidget::event(event);
 }
 
