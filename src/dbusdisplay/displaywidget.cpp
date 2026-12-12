@@ -665,6 +665,17 @@ void QemuDisplayWidget::destroyEglImage()
     }
 }
 
+void QemuDisplayWidget::releaseDmaBufImport()
+{
+    destroyEglImage();
+    if (m_importTexture) {
+        glDeleteTextures(1, &m_importTexture);
+        m_importTexture = 0;
+    }
+    if (m_dmaBuf.numFds > 0)
+        m_dmaBuf = DmaBufScanout();
+}
+
 QImage QemuDisplayWidget::captureGuestFrame()
 {
     if (m_fbSize.isEmpty())
@@ -728,7 +739,7 @@ void QemuDisplayWidget::paintGL()
     glClear(GL_COLOR_BUFFER_BIT);
 
     if (m_fbSize.isEmpty()) {
-        destroyEglImage();
+        releaseDmaBufImport();
         m_listener->ackPendingFrame();
         return;
     }
@@ -739,6 +750,9 @@ void QemuDisplayWidget::paintGL()
         blitImportToPresent();
 
     if (!m_usingDmaBuf) {
+        // Coming from a DMA-BUF scanout, the old guest buffer would stay
+        // allocated until the next one.
+        releaseDmaBufImport();
         uploadSoftwareFrame();
     }
 

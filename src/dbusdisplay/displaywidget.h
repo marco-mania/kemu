@@ -110,6 +110,9 @@ private:
     void blitImportToPresent();
     void presentDmaBufFrame();
     void destroyEglImage();
+    // Drops the image, its texture and the kept buffer once the guest has
+    // left the DMA-BUF path. Expects the context to be current.
+    void releaseDmaBufImport();
     // Drops every GL object. releaseGL() expects the context to be
     // current; onContextLost() makes it current and is what the
     // context's aboutToBeDestroyed() is wired to.
