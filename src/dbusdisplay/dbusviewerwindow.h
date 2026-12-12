@@ -367,6 +367,7 @@ private:
     qreal m_scale = 1.0f;
     bool m_windowFitsContent = true;
     bool m_contentFitsWindow = false;
+    bool m_activatedOnce = false; // see changeEvent()
 
     bool m_suspended = false;
 };

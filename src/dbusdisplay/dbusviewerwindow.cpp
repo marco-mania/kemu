@@ -1590,6 +1590,24 @@ void DbusViewerWindow::changeEvent(QEvent *event)
         }
         Q_EMIT inhibitStateChanged();
     }
+
+    if (event->type() == QEvent::ActivationChange && isActiveWindow() && !m_activatedOnce) {
+        m_activatedOnce = true;
+        // A viewer opened for a running guest gets the resolution right
+        // after show(). The compositor activates the new window a moment
+        // later, and the configure that does so can carry the size the
+        // window was mapped with, undoing a fit made before. Fit once more
+        // after the first activation. A guest that is still booting sends
+        // its resolution later anyway, so nothing changes for it.
+        QTimer::singleShot(0, this, [this] {
+            if (m_scanoutSize.isEmpty()) {
+                return;
+            }
+            m_lastWindowSize = {}; // apply even if the target is unchanged
+            updateWindowAndDisplaySize();
+        });
+    }
+
     QWidget::changeEvent(event); // Always call the base class implementation
 }
 
