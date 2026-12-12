@@ -583,13 +583,20 @@ bool QemuDisplayWidget::importDmaBuf(const DmaBufScanout &buf)
 
 bool QemuDisplayWidget::ensureDmaBufImported()
 {
+    bool ok = true;
     if (m_dmaBufPending) {
         m_dmaBufPending = false;
         DmaBufScanout buf;
-        if (!m_listener->takeDmaBufScanout(buf) || !importDmaBuf(buf)) {
-            m_usingDmaBuf = false;
-            m_textureReady = false;
-        }
+        ok = m_listener->takeDmaBufScanout(buf) && importDmaBuf(buf);
+        m_dmaBuf = ok ? std::move(buf) : DmaBufScanout();
+    } else if (m_usingDmaBuf && m_eglImage == EGL_NO_IMAGE_KHR) {
+        // The GL context was replaced and took the image with it.
+        ok = m_dmaBuf.numFds > 0 && importDmaBuf(m_dmaBuf);
+    }
+    if (!ok) {
+        m_usingDmaBuf = false;
+        m_textureReady = false;
+        m_dmaBuf = DmaBufScanout();
     }
     return m_usingDmaBuf && m_eglImage != EGL_NO_IMAGE_KHR;
 }
@@ -670,7 +677,7 @@ QImage QemuDisplayWidget::captureGuestFrame()
         return {};
 
     makeCurrent();
-    if (m_dmaBufPending) {
+    if (m_dmaBufPending || !m_textureReady) {
         if (!m_eglAvailable || !ensureDmaBufImported()) {
             doneCurrent();
             return {};
@@ -726,7 +733,9 @@ void QemuDisplayWidget::paintGL()
         return;
     }
 
-    if (m_dmaBufPending && m_eglAvailable && ensureDmaBufImported())
+    // A new scanout, or the present texture is empty: after a context
+    // change, the guest may not send a frame for a while.
+    if ((m_dmaBufPending || (m_usingDmaBuf && !m_textureReady)) && m_eglAvailable && ensureDmaBufImported())
         blitImportToPresent();
 
     if (!m_usingDmaBuf) {

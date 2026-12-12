@@ -206,6 +206,9 @@ private:
     // EGL DMA-BUF
     EGLDisplay m_eglDisplay = EGL_NO_DISPLAY;
     EGLImageKHR m_eglImage = EGL_NO_IMAGE_KHR;
+    // The buffer behind m_eglImage. Its fds stay open so that a new GL
+    // context can import it again; QEMU sends it only once per scanout.
+    DmaBufScanout m_dmaBuf;
     PFNEGLCREATEIMAGEKHRPROC m_eglCreateImageKHR = nullptr;
     PFNEGLDESTROYIMAGEKHRPROC m_eglDestroyImageKHR = nullptr;
     typedef void (*PFNGLEGLIMAGETARGETTEXTURE2DOESPROC)(GLenum, void *);
