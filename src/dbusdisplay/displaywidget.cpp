@@ -111,9 +111,9 @@ QemuDisplayWidget::QemuDisplayWidget(QemuDisplayListener *listener, QemuControlC
 {
     // Must happen before the widget is first shown - the context inherits
     // the format at creation time; setting it in initializeGL() is a no-op.
+    // The swap interval stays the default one, see main().
     QSurfaceFormat fmt = QSurfaceFormat::defaultFormat();
     fmt.setSwapBehavior(QSurfaceFormat::DoubleBuffer);
-    fmt.setSwapInterval(1);
     setFormat(fmt);
 
     setMinimumSize(320, 240);

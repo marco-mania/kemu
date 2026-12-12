@@ -13,6 +13,7 @@
 
 #include <QApplication>
 #include <QGuiApplication>
+#include <QSurfaceFormat>
 #include <QCommandLineParser>
 #include <QUrl>
 #include <QDir>
@@ -30,6 +31,20 @@ int main(int argc, char *argv[])
     QemuAudioListener::requestShortPeriods();
 
     QApplication app(argc, argv);
+
+    // The viewer windows composite their display with OpenGL. With the
+    // default swap interval, Qt on Wayland waits in each buffer swap for the
+    // compositor's frame callback, up to one refresh, and the GUI thread is
+    // blocked meanwhile. QEMU's replies to the guest's frames are sent from
+    // that thread, and until a reply QEMU holds back all GPU work of the
+    // guest. Swap without waiting: the compositor shows the newest buffer
+    // anyway, and the viewer repaints only when something changes. Before
+    // any window exists, as each context takes the format on creation.
+    if (QGuiApplication::platformName().startsWith(u"wayland"_s)) {
+        QSurfaceFormat format = QSurfaceFormat::defaultFormat();
+        format.setSwapInterval(0);
+        QSurfaceFormat::setDefaultFormat(format);
+    }
 
     KLocalizedString::setApplicationDomain("kemu"_ba);
 
