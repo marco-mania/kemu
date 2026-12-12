@@ -761,8 +761,10 @@ void QemuDisplayWidget::paintGL()
         renderCursorQuad();
     }
 
-    // Releases pending UpdateMap replies; a no-op on the DMA-BUF path,
-    // where presentDmaBufFrame() has already acked.
+    // Only UpdateDMABUF waits for its reply; the software updates are
+    // answered on arrival. presentDmaBufFrame() normally acks right after
+    // the copy, so this is a no-op then. It releases a frame that arrived
+    // before the GL context existed, or without EGL import.
     m_listener->ackPendingFrame();
 }
 
