@@ -1301,7 +1301,10 @@ void QemuDisplayWidget::mouseMoveEvent(QMouseEvent *event)
 
 void QemuDisplayWidget::onRelativeMotion(double dx, double dy)
 {
-    if (!m_relativeGrabActive || m_dimmed)
+    // The relative pointer lives as long as the lock request and keeps
+    // reporting while the compositor suspends the lock. Then the ordinary
+    // mouse events are in charge (see mouseMoveEvent()).
+    if (!m_relativeGrabActive || !m_pointerLocked || m_dimmed)
         return;
 
     // The compositor reports logical widget pixels (the 1/256 fixed point is
