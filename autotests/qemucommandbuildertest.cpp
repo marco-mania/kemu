@@ -533,6 +533,59 @@ private Q_SLOTS:
         QCOMPARE(graphicsDevices.constFirst().section(u',', 0, 0), expectedDevice);
     }
 
+    void diskIoThreads_data()
+    {
+        QTest::addColumn<VMSpecs::DiskInterface>("systemDisk");
+        QTest::addColumn<VMSpecs::DiskInterface>("extraDisk");
+        QTest::newRow("virtio") << VMSpecs::DiskInterface::Virtio << VMSpecs::DiskInterface::Virtio;
+        QTest::newRow("nvme-and-virtio") << VMSpecs::DiskInterface::Nvme << VMSpecs::DiskInterface::Virtio;
+        QTest::newRow("virtio-and-sata") << VMSpecs::DiskInterface::Virtio << VMSpecs::DiskInterface::SataIde;
+    }
+
+    // VirtIO disks get an IOThread of their own; NVMe and SATA/IDE have none
+    // in QEMU. The -object has to come before the -device that names it.
+    void diskIoThreads()
+    {
+        QFETCH(VMSpecs::DiskInterface, systemDisk);
+        QFETCH(VMSpecs::DiskInterface, extraDisk);
+
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QDir vmDir(dir.path());
+        VMConfig config = testConfig(vmDir);
+        config.setDiskInterface(systemDisk);
+        DiskConfig disk;
+        disk.fileName = u"disk-2.qcow2"_s;
+        disk.diskInterface = extraDisk;
+        disk.serial = u"KEMU-DISK-2"_s;
+        config.setExtraDisks({disk});
+
+        const QStringList args = QemuCommandBuilder::build(config, vmDir, dir.filePath(u"monitor.sock"_s));
+        const auto check = [&args](VMSpecs::DiskInterface interface, const QString &driveId) {
+            const QString object = u"iothread,id=iothread-%1"_s.arg(driveId);
+            const qsizetype objectIndex = args.indexOf(object);
+            qsizetype deviceIndex = -1;
+            for (qsizetype i = 1; i < args.size(); ++i) {
+                if (args.at(i).contains(u",drive=%1"_s.arg(driveId)) && args.at(i - 1) == u"-device"_s)
+                    deviceIndex = i;
+            }
+            QVERIFY(deviceIndex > 0);
+            if (interface == VMSpecs::DiskInterface::Virtio) {
+                QVERIFY(objectIndex > 0);
+                QCOMPARE(args.at(objectIndex - 1), u"-object"_s);
+                QVERIFY(objectIndex < deviceIndex);
+                QVERIFY(args.at(deviceIndex).contains(u",iothread=iothread-%1"_s.arg(driveId)));
+            } else {
+                QCOMPARE(objectIndex, -1);
+                QVERIFY(!args.at(deviceIndex).contains(u"iothread"_s));
+            }
+        };
+        check(systemDisk, u"sysdisk"_s);
+        if (QTest::currentTestFailed())
+            return;
+        check(extraDisk, u"disk-2"_s);
+    }
+
     void scriptOpensSdlWindow_data()
     {
         QTest::addColumn<bool>("acceleration");

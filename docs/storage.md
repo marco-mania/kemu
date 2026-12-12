@@ -5,6 +5,7 @@
 Most VMs require only a system disk. Add extra disks under *Edit… → Hardware → Additional Disks*, either as empty images or by copying an existing image (`qcow2`, `raw`, VMDK, VDI, or VHD/VHDX) into the VM directory, leaving the original image unchanged.
 
 - Each disk uses a VirtIO, NVMe, or SATA/IDE controller; new disks default to the system disk's controller, for which the guest should already have a driver.
+- VirtIO disks, the system disk included, each run in an I/O thread of their own (`-object iothread`), so their I/O does not compete with the display, 3D, USB, and audio in QEMU's main thread. QEMU offers this for VirtIO only, not for NVMe or SATA/IDE, which makes VirtIO the fastest choice for disk-heavy guests.
 - SATA/IDE slots are shared with the CD/DVD drive (six slots on Q35/AHCI; four on PC chipsets), whereas VirtIO and NVMe require a PCI bus.
 - Each disk receives a stable serial number (`KEMU-DISK-2`, …) so Linux guests can identify it under `/dev/disk/by-id/`.
 - When removing a disk, you can delete its image or move it elsewhere.

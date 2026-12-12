@@ -263,16 +263,30 @@ QStringList QemuCommandBuilder::buildArgs(const VMConfig &config,
     // it shrinks on the host without compacting.
     const QString discard = u",discard=unmap,detect-zeroes=unmap"_s;
 
+    // VirtIO disks get an IOThread each: their I/O then leaves QEMU's main
+    // thread, which also runs the display, virgl, USB and audio. QEMU offers
+    // IOThreads for virtio-blk only, not for NVMe or SATA/IDE.
+    const auto ioThreadFor = [&args](VMSpecs::DiskInterface interface, const QString &driveId) {
+        if (interface != VMSpecs::DiskInterface::Virtio)
+            return QString();
+        const QString id = u"iothread-%1"_s.arg(driveId);
+        args << u"-object"_s << u"iothread,id=%1"_s.arg(id);
+        return u",iothread=%1"_s.arg(id);
+    };
+
     const QString driveId = u"sysdisk"_s;
     args << u"-drive"_s << u"file=%1,format=qcow2,if=none,id=%2"_s.arg(optPath(config.diskPath(), relativePaths), driveId) + discard + keySecret;
 
+    // Ahead of the -device: ioThreadFor() adds the -object itself.
+    const QString sysDiskIoThread = ioThreadFor(config.diskInterface(), driveId);
     if (config.diskInterface() == VMSpecs::DiskInterface::Nvme)
         args << u"-device"_s << u"%1,drive=%2,serial=serial0"_s.arg(VMConfig::toQemuString(config.diskInterface()), driveId) + bootIndexSuffix(diskBootIndex);
     else if (config.diskInterface() == VMSpecs::DiskInterface::SataIde)
         args << u"-device"_s
              << u"%1,drive=%2,%3"_s.arg(VMConfig::toQemuString(config.diskInterface()), driveId, takeIdeSlot()) + bootIndexSuffix(diskBootIndex);
     else
-        args << u"-device"_s << u"%1,drive=%2"_s.arg(VMConfig::toQemuString(config.diskInterface()), driveId) + bootIndexSuffix(diskBootIndex);
+        args << u"-device"_s
+             << u"%1,drive=%2"_s.arg(VMConfig::toQemuString(config.diskInterface()), driveId) + sysDiskIoThread + bootIndexSuffix(diskBootIndex);
 
     // --- ISO ---
     // Always AHCI/IDE, never virtio-scsi: Windows has no inbox virtio-scsi
@@ -533,6 +547,7 @@ QStringList QemuCommandBuilder::buildArgs(const VMConfig &config,
         QString device = u"%1,drive=%2,serial=%3"_s.arg(VMConfig::toQemuString(disk.diskInterface), id, Utils::escapeQemuOptionValue(disk.serial));
         if (disk.diskInterface == VMSpecs::DiskInterface::SataIde)
             device += u',' + takeIdeSlot();
+        device += ioThreadFor(disk.diskInterface, id); // adds the -object first
         args << u"-device"_s << device;
     }
 
