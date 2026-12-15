@@ -922,7 +922,7 @@ void AgentClipboard::startFetch(Selection selection, const QCborMap &sizes, cons
     fetch.active = true;
     fetch.serial = s.peerSerial;
 
-    // One image format is enough: Qt offers the others on the host.
+    // One image format is enough: from PNG, Qt offers the others on the host.
     const bool hasPng = s.peerTypes.contains(Mime::Png);
     bool imageTaken = false;
     for (const QString &type : std::as_const(s.peerTypes)) {
@@ -1185,9 +1185,13 @@ void AgentClipboard::finishFetch(Selection selection)
         data->setData(type, bytes);
         if (type == Mime::Utf8Text)
             text = bytes;
-        if (!imageSet && Mime::isImage(type)) {
+        // Only PNG becomes an image, read as PNG and nothing else: guessing
+        // the format from the content would hand the guest's bytes to any
+        // image plugin installed on the host. The agent offers every image
+        // as PNG; other types reach the host as they came.
+        if (!imageSet && type == Mime::Png) {
             QImage picture;
-            if (picture.loadFromData(bytes)) {
+            if (picture.loadFromData(bytes, "PNG")) {
                 data->setImageData(picture);
                 imageSet = true;
             }

@@ -8,8 +8,10 @@
 // docs/kemu-agent-protocol.md (section 6), through a real KemuAgentClient
 // on a socketpair and the application clipboard of the offscreen platform.
 
+#include <QBuffer>
 #include <QClipboard>
 #include <QGuiApplication>
+#include <QImage>
 #include <QMimeData>
 #include <QTemporaryDir>
 #include <QTest>
@@ -51,6 +53,17 @@ void setHost(const QList<std::pair<QString, QByteArray>> &entries)
 void setHostText(const QString &text)
 {
     hostClipboard()->setText(text);
+}
+
+QByteArray imageBytes(const char *format)
+{
+    QImage picture(4, 3, QImage::Format_RGB32);
+    picture.fill(Qt::red);
+    QByteArray bytes;
+    QBuffer buffer(&bytes);
+    buffer.open(QIODevice::WriteOnly);
+    picture.save(&buffer, format);
+    return bytes;
 }
 
 QStringList typesOf(const Frame &offer)
@@ -143,6 +156,17 @@ private:
         QVERIFY(req);
         rig.agent->send(ClipboardData, data(Fields::uint(req->body, "id"_L1).value(), text));
         QTRY_VERIFY(hostHasProxy());
+    }
+
+    // Guest content of one type on the host.
+    void putGuestData(Rig &rig, quint64 serial, const QString &type, const QByteArray &bytes)
+    {
+        rig.agent->send(ClipboardOffer, offer(serial, rig.clipboard->localSerial(Selection::Clipboard), {{type, bytes.size()}}));
+        const auto req = rig.agent->next(ClipboardRequest);
+        QVERIFY(req);
+        QCOMPARE(Fields::text(req->body, "type"_L1).value(), type);
+        rig.agent->send(ClipboardData, data(Fields::uint(req->body, "id"_L1).value(), bytes));
+        QTRY_VERIFY(hostHasProxy() && hostClipboard()->mimeData()->data(type) == bytes);
     }
 
 private Q_SLOTS:
@@ -371,6 +395,30 @@ private Q_SLOTS:
         const auto next = rig.agent->next(ClipboardOffer);
         QVERIFY(next);
         QCOMPARE(Fields::uint(next->body, "seen"_L1), std::optional<quint64>(1));
+    }
+
+    // Only a PNG becomes an image on the host, and only read as PNG: the
+    // guest's bytes reach no other image decoder.
+    void guestImagesOnlyAsPng()
+    {
+        Rig rig = makeRig();
+        QVERIFY(startSession(rig));
+        const QByteArray bmp = imageBytes("BMP");
+        const QByteArray png = imageBytes("PNG");
+        QVERIFY(!bmp.isEmpty() && !png.isEmpty());
+
+        // Another format arrives as it came, not as an image.
+        putGuestData(rig, 1, u"image/bmp"_s, bmp);
+        QVERIFY(!hostClipboard()->mimeData()->hasImage());
+
+        // Nor when it claims to be a PNG.
+        putGuestData(rig, 2, QString(Mime::Png), bmp);
+        QVERIFY(!hostClipboard()->mimeData()->hasImage());
+
+        // A PNG is an image, which Qt offers in other formats too.
+        putGuestData(rig, 3, QString(Mime::Png), png);
+        QVERIFY(hostClipboard()->mimeData()->hasImage());
+        QCOMPARE(qvariant_cast<QImage>(hostClipboard()->mimeData()->imageData()).size(), QSize(4, 3));
     }
 
     void releaseRemovesProxy()
