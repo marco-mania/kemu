@@ -275,6 +275,7 @@ private:
     QAction *m_actSendCAD = nullptr;
     QAction *m_actSendSysRq = nullptr;
     QAction *m_actSendAltSysRq = nullptr;
+    QAction *m_actSendCtrlAltShiftEsc = nullptr;
     QAction *m_actSnapshots = nullptr;
     QAction *m_actScreenshot = nullptr;
     QAction *m_actQuit = nullptr;

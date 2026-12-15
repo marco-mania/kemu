@@ -294,6 +294,10 @@ void DbusViewerWindow::createActions()
     m_actSendAltSysRq->setStatusTip(i18n("Send the Alt+SysRq key sequence to the guest"));
     connect(m_actSendAltSysRq, &QAction::triggered, m_display, &QemuDisplayWidget::sendAltSysRq);
 
+    m_actSendCtrlAltShiftEsc = new QAction(i18n("Send Ctrl+Alt+Shift+Esc"), this);
+    m_actSendCtrlAltShiftEsc->setStatusTip(i18n("Send the Ctrl+Alt+Shift+Esc key sequence to the guest"));
+    connect(m_actSendCtrlAltShiftEsc, &QAction::triggered, m_display, &QemuDisplayWidget::sendCtrlAltShiftEsc);
+
     m_actSnapshots = new QAction(QIcon::fromTheme(u"camera-photo"_s), i18n("Manage &Snapshots…"), this);
     m_actSnapshots->setStatusTip(i18n("Open the snapshot manager for this VM"));
     connect(m_actSnapshots, &QAction::triggered, this, &DbusViewerWindow::snapshotManagerRequested);
@@ -551,6 +555,7 @@ void DbusViewerWindow::createMenus()
     keyboardMenu->addAction(m_actKeyboardShortcutsInhibit);
     keyboardMenu->addSeparator();
     keyboardMenu->addAction(m_actSendCAD);
+    keyboardMenu->addAction(m_actSendCtrlAltShiftEsc);
     keyboardMenu->addSeparator();
     keyboardMenu->addAction(m_actSendAltSysRq);
     keyboardMenu->addAction(m_actSendSysRq);
