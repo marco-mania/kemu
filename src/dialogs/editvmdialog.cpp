@@ -568,13 +568,12 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
 
     ramContainer->addLayout(ramSliderLayout);
     ramContainer->addLayout(ContextualHelp::beside(balloonCheck,
-                                                   i18n("Allows the host system to dynamically adjust the VM's memory based "
-                                                        "on its actual usage.\nEnable this to efficiently share memory "
-                                                        "(RAM) among multiple virtual machines.")));
+                                                   i18n("Allows Linux guests (5.7+) to automatically return unused RAM to the "
+                                                        "host and lets KEMU read actual guest memory usage. Has no effect when "
+                                                        "memory is pre-allocated.")));
     ramContainer->addLayout(ContextualHelp::beside(preallocCheck,
-                                                   i18n("Allocates the full amount of configured memory (RAM) immediately "
-                                                        "when the VM starts.\nThis improves guest performance but strictly "
-                                                        "reserves the memory on the host.")));
+                                                   i18n("Allocates all configured RAM immediately at startup. Improves guest "
+                                                        "performance, but permanently reserves the memory on the host.")));
     sysLayout->addRow(i18n("Memory:"), ramContainer);
 
     addGroupGap();

@@ -586,6 +586,37 @@ private Q_SLOTS:
         check(extraDisk, u"disk-2"_s);
     }
 
+    void balloonFreePageReporting_data()
+    {
+        QTest::addColumn<bool>("prealloc");
+        QTest::addColumn<QString>("expected");
+        QTest::newRow("on-demand") << false << u"virtio-balloon-pci,free-page-reporting=on"_s;
+        QTest::newRow("preallocated") << true << u"virtio-balloon-pci"_s;
+    }
+
+    // Free page reporting gives freed guest memory back to the host, which
+    // preallocation is meant to prevent.
+    void balloonFreePageReporting()
+    {
+        QFETCH(bool, prealloc);
+        QFETCH(QString, expected);
+
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QDir vmDir(dir.path());
+        VMConfig config = testConfig(vmDir);
+        config.setMemoryBalloning(true);
+        config.setPreallocMemory(prealloc);
+
+        const QStringList args = QemuCommandBuilder::build(config, vmDir, dir.filePath(u"monitor.sock"_s));
+        QStringList balloons;
+        for (const QString &arg : args) {
+            if (arg.startsWith(u"virtio-balloon-pci"_s))
+                balloons << arg;
+        }
+        QCOMPARE(balloons, QStringList{expected});
+    }
+
     void scriptOpensSdlWindow_data()
     {
         QTest::addColumn<bool>("acceleration");

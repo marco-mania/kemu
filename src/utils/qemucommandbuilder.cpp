@@ -158,7 +158,14 @@ QStringList QemuCommandBuilder::buildArgs(const VMConfig &config,
     // --- RAM ---
     args << u"-m"_s << u"%1M"_s.arg(config.ramMb());
     if (config.useMemoryBallooning() && VMConfig::supportsPciBus(config.machineType())) {
-        args << u"-device"_s << u"virtio-balloon-pci"_s;
+        // Free-page reporting lets Linux 5.7+ guests return unused RAM blocks (>= 2 MB)
+        // to the host instead of retaining peak usage until shutdown. Disabled by
+        // default in QEMU to preserve guest ABI compatibility, and skipped when
+        // memory is pre-allocated (which requires keeping all guest RAM allocated).
+        QString balloon = u"virtio-balloon-pci"_s;
+        if (!config.preallocMemory())
+            balloon += u",free-page-reporting=on"_s;
+        args << u"-device"_s << balloon;
     }
 
     // virtio-fs (Windows shared folder) requires an explicit memory-backend
@@ -658,8 +665,9 @@ QString QemuCommandBuilder::buildShellScript(const VMConfig &config,
         // The state of an encrypted VM is encrypted with the same password.
         if (config.isEncrypted())
             script += u"printf '%s' \"$KEMU_DISK_PASSWORD\" | "_s;
-        script += u"%1 socket \\\n"_s.arg(Utils::quoteShellArg(swtpmPath)) + u"  --ctrl %1 \\\n"_s.arg(Utils::quoteShellArg(u"type=unixio,path=%1"_s.arg(sockArg)))
-            + u"  --terminate \\\n"_s + u"  --tpmstate %1 \\\n"_s.arg(Utils::quoteShellArg(u"dir=%1"_s.arg(stateArg)));
+        script += u"%1 socket \\\n"_s.arg(Utils::quoteShellArg(swtpmPath))
+            + u"  --ctrl %1 \\\n"_s.arg(Utils::quoteShellArg(u"type=unixio,path=%1"_s.arg(sockArg))) + u"  --terminate \\\n"_s
+            + u"  --tpmstate %1 \\\n"_s.arg(Utils::quoteShellArg(u"dir=%1"_s.arg(stateArg)));
         if (config.isEncrypted())
             script += u"  --key %1 \\\n"_s.arg(Utils::quoteShellArg(TpmState::keyOption(0)));
         script += u"  --tpm2 &\n"_s + u"sleep 1\n\n"_s;
@@ -672,8 +680,8 @@ QString QemuCommandBuilder::buildShellScript(const VMConfig &config,
 
         script += u"# Start virtiofsd for shared folder\n"_s;
         script += u"%1 \\\n"_s.arg(Utils::quoteShellArg(virtiofsdPath)) + u"  %1 \\\n"_s.arg(Utils::quoteShellArg(u"--socket-path=%1"_s.arg(sockArg)))
-            + u"  %1 \\\n"_s.arg(Utils::quoteShellArg(u"--shared-dir=%1"_s.arg(config.sharedPath()))) + u"  --cache=auto \\\n"_s
-            + u"  --sandbox=none &\n"_s + u"sleep 1\n\n"_s;
+            + u"  %1 \\\n"_s.arg(Utils::quoteShellArg(u"--shared-dir=%1"_s.arg(config.sharedPath()))) + u"  --cache=auto \\\n"_s + u"  --sandbox=none &\n"_s
+            + u"sleep 1\n\n"_s;
     }
 
     // --- Network ---
