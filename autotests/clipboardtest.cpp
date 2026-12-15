@@ -895,6 +895,40 @@ private Q_SLOTS:
         QTRY_VERIFY(!QFileInfo::exists(staged));
     }
 
+    // Closing the viewer leaves the guest's files on the host clipboard, so
+    // a paste can still read them until the grace time is over.
+    void guestFilesOutliveTheViewer()
+    {
+        QTemporaryDir root;
+        AgentClipboard::Config config = fastConfig();
+        config.stagingRoot = root.path();
+        config.stagingGraceMs = 300;
+        Rig rig = makeRig(ClipboardDirection::Both, config);
+        rig.clipboard->setShareFiles(true);
+        QVERIFY(startSession(rig, fileCaps()));
+
+        QCborMap guestOffer = offer(1, 0, {});
+        guestOffer.insert(u"files"_s, QCborMap{{u"count"_s, 1}, {u"size"_s, 1000}});
+        rig.agent->send(ClipboardOffer, guestOffer);
+        const auto list = rig.agent->next(ClipboardFileList);
+        QVERIFY(list);
+        rig.agent->send(ClipboardFileEntries,
+                        QCborMap{{u"id"_s, qint64(*Fields::uint(list->body, "id"_L1))},
+                                 {u"total"_s, 1},
+                                 {u"entries"_s, QCborArray{QCborMap{{u"path"_s, u"data.bin"_s}, {u"type"_s, u"file"_s}, {u"size"_s, 1000}}}}});
+        const auto read = rig.agent->next(ClipboardFileRead);
+        QVERIFY(read);
+        rig.agent->send(ClipboardFileData, QCborMap{{u"id"_s, qint64(*Fields::uint(read->body, "id"_L1))}, {u"data"_s, QByteArray(1000, 'g')}});
+        QTRY_VERIFY(hostHasProxy());
+        const QString file = rig.clipboard->stagedDirectory(Selection::Clipboard) + u"/data.bin"_s;
+        QVERIFY(QFileInfo::exists(file));
+
+        rig.clipboard.reset();
+        QVERIFY(hostHasProxy());
+        QVERIFY(QFileInfo::exists(file));
+        QTRY_VERIFY_WITH_TIMEOUT(!QFileInfo::exists(file), 3000);
+    }
+
     void hostileGuestListingWritesNothing()
     {
         QTemporaryDir root;

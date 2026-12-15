@@ -118,6 +118,17 @@ AgentClipboard::~AgentClipboard()
     // Without a viewer, nothing is shared.
     if (m_agent)
         m_agent->setPolicy({});
+
+    // The guest's files stay on the host clipboard, like its text, and a
+    // paste may still read them. They go after the grace time, as when the
+    // guest copies something new, not at once with the viewer.
+    if (m_staging && m_staging->isUsable() && QCoreApplication::instance()) {
+        for (State &s : m_states)
+            retireStaged(s);
+        ClipboardFiles::Staging *staging = m_staging.release();
+        staging->setParent(QCoreApplication::instance());
+        QTimer::singleShot(m_config.stagingGraceMs, staging, &QObject::deleteLater);
+    }
 }
 
 AgentClipboard::State &AgentClipboard::state(Selection selection)

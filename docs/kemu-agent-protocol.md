@@ -833,7 +833,7 @@ KEMU replaces the `qemu-vdagent` chardev and D-Bus clipboard bridge with a dedic
 - Prefetches guest offers eagerly up to 32 MiB before updating the host clipboard because `QMimeData` serves pasting applications synchronously; larger payloads remain on the guest.
 - Snapshots host clipboard data upon offer within the same 32 MiB budget and deduplicates identical content (as Wayland re-announces selections on every focus change).
 - Shares PRIMARY only when enabled by the user and supported by the host session.
-- Shares files only when *Share Files* is enabled (default off) up to the configured limit (default 256 MiB), staging guest files in a per-viewer cache directory removed when the viewer closes.
+- Shares files only when *Share Files* is enabled (default off) up to the configured limit (default 256 MiB), staging guest files in a per-viewer cache directory. Files that leave the host clipboard, or whose viewer closes, are removed after a grace time of ten minutes, so a paste in progress can still read them.
 
 ### 12.4 Removing SPICE support
 
