@@ -222,8 +222,19 @@ QemuAudioOutWorker::~QemuAudioOutWorker()
 
 void QemuAudioOutWorker::setDevice(const QAudioDevice &device)
 {
-    // Picked up by the next Init; running streams keep the sink they opened.
+    const bool changed = device.id() != m_device.id();
     m_device = device;
+    if (!changed || device.isNull())
+        return;
+
+    // QEMU sends Init once per voice, in practice once per viewer session,
+    // and a sink stays on the device it was opened on: the sound server does
+    // not move it when the default changes. So move the streams here, the
+    // way programs that play on the default device follow it.
+    qCDebug(KEMU_DBUSDISPLAY) << "Audio: default output is now" << device.description();
+    const QList<quint64> ids = m_streams.keys();
+    for (quint64 id : ids)
+        moveToDevice(id);
 }
 
 void QemuAudioOutWorker::setMuted(bool muted)
@@ -479,14 +490,28 @@ void QemuAudioOutWorker::handleInit(GVariant *parameters, GDBusMethodInvocation 
 
     auto *stream = new AudioStream;
     stream->format = format;
+    stream->sinkFormat = sinkFormat;
     stream->enabled = false;
 
     const double targetMs = AudioJitterBuffer::targetMsFromEnv();
     stream->jitter = new AudioJitterBuffer(format, sinkFormat, targetMs);
     stream->jitter->open(QIODevice::ReadOnly);
 
-    stream->sink = new QAudioSink(defaultDevice, sinkFormat);
-    stream->sink->setBufferSize(sinkFormat.bytesForDuration(kSinkBufferUs));
+    openSink(id, stream);
+
+    qCDebug(KEMU_DBUSDISPLAY) << "Audio: stream" << id << "pull mode, sink format" << sinkFormat.sampleFormat() << "reserve" << targetMs << "ms";
+
+    m_streams.insert(id, stream);
+
+    g_dbus_method_invocation_return_value(invocation, nullptr);
+}
+
+void QemuAudioOutWorker::openSink(quint64 id, AudioStream *stream)
+{
+    stream->sink = new QAudioSink(m_device, stream->sinkFormat);
+    stream->sink->setBufferSize(stream->sinkFormat.bytesForDuration(kSinkBufferUs));
+    stream->sink->setVolume(stream->volume);
+    stream->started = false;
 
     // In pull mode the jitter buffer never runs dry from the sink's view
     // (it hands out silence while prebuffering), so the only state change
@@ -498,12 +523,26 @@ void QemuAudioOutWorker::handleInit(GVariant *parameters, GDBusMethodInvocation 
         qCWarning(KEMU_DBUSDISPLAY) << "Audio: sink stopped with" << stream->sink->error() << "on stream" << id;
         scheduleRestart(id);
     });
+}
 
-    qCDebug(KEMU_DBUSDISPLAY) << "Audio: stream" << id << "pull mode, sink format" << sinkFormat.sampleFormat() << "reserve" << targetMs << "ms";
+void QemuAudioOutWorker::moveToDevice(quint64 id)
+{
+    auto *stream = m_streams.value(id, nullptr);
+    if (!stream || !stream->sink)
+        return;
 
-    m_streams.insert(id, stream);
+    // Same format as before: the jitter buffer was built for it, and the
+    // sound server converts where the new device wants something else.
+    // Disconnected first, so stopping the old sink cannot schedule a restart.
+    disconnect(stream->sink, nullptr, this, nullptr);
+    stream->sink->stop();
+    delete stream->sink;
+    openSink(id, stream);
 
-    g_dbus_method_invocation_return_value(invocation, nullptr);
+    // A disabled stream starts on SetEnabled(true), as after Init.
+    if (stream->enabled && !m_closed)
+        startStream(id);
+    qCDebug(KEMU_DBUSDISPLAY) << "Audio: stream" << id << "moved to" << m_device.description();
 }
 
 // =============================================================================
@@ -590,7 +629,7 @@ void QemuAudioOutWorker::handleSetVolume(GVariant *parameters, GDBusMethodInvoca
     auto *stream = m_streams.value(id, nullptr);
     if (stream && stream->sink) {
         if (mute) {
-            stream->sink->setVolume(0.0);
+            stream->volume = 0.0;
         } else if (volumeVariant) {
             gsize nVols = 0;
             const guint8 *vols = static_cast<const guint8 *>(g_variant_get_fixed_array(volumeVariant.get(), &nVols, sizeof(guint8)));
@@ -598,9 +637,10 @@ void QemuAudioOutWorker::handleSetVolume(GVariant *parameters, GDBusMethodInvoca
                 double sum = 0;
                 for (gsize i = 0; i < nVols; i++)
                     sum += vols[i];
-                stream->sink->setVolume(sum / (nVols * 255.0));
+                stream->volume = sum / (nVols * 255.0);
             }
         }
+        stream->sink->setVolume(stream->volume);
     }
 
     g_dbus_method_invocation_return_value(invocation, nullptr);

@@ -136,7 +136,8 @@ public:
     // Thread-safe, called straight from the GUI thread: it only stores an
     // atomic, so a mute takes effect on the very next Write.
     void setMuted(bool muted);
-    // Called from the GUI thread via Qt::QueuedConnection.
+    // Called from the GUI thread via Qt::QueuedConnection, with the current
+    // default output. Running streams move to it when it has changed.
     void setDevice(const QAudioDevice &device);
 
     GMainContext *mainContext() const
@@ -167,8 +168,10 @@ private:
     // jitter buffer, which QEMU's Write() blocks fill.
     struct AudioStream {
         QAudioFormat format; // what QEMU sends
+        QAudioFormat sinkFormat; // what the jitter buffer hands the sink
         QAudioSink *sink = nullptr;
         AudioJitterBuffer *jitter = nullptr;
+        qreal volume = 1.0; // last SetVolume, carried over to a new sink
         bool enabled = false;
         bool started = false; // sink->start(jitter) has run
         bool restartPending = false;
@@ -188,6 +191,8 @@ private:
             delete jitter;
         }
     };
+    void openSink(quint64 id, AudioStream *stream);
+    void moveToDevice(quint64 id);
     void startStream(quint64 id);
     void scheduleRestart(quint64 id);
     void logStats();

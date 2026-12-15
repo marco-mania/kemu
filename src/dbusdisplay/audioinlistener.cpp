@@ -216,8 +216,18 @@ QemuAudioInWorker::~QemuAudioInWorker()
 
 void QemuAudioInWorker::setDevice(const QAudioDevice &device)
 {
-    // Picked up by the next Init; running streams keep the source they opened.
+    const bool changed = device.id() != m_device.id();
     m_device = device;
+    if (!changed || device.isNull())
+        return;
+
+    // QEMU sends Init once per voice, in practice once per viewer session,
+    // and a source stays on the device it was opened on: the sound server
+    // does not move it when the default changes. So move the streams here.
+    qCDebug(KEMU_DBUSDISPLAY) << "AudioIn: default input is now" << device.description();
+    const QList<quint64> ids = m_streams.keys();
+    for (quint64 id : ids)
+        moveToDevice(id);
 }
 
 void QemuAudioInWorker::setMuted(bool muted)
@@ -492,16 +502,43 @@ void QemuAudioInWorker::handleInit(GVariant *parameters, GDBusMethodInvocation *
     const double targetMs = AudioJitterBuffer::targetMsFromEnv();
     stream->jitter = new AudioJitterBuffer(sourceFormat, format, targetMs);
 
-    stream->source = new QAudioSource(inputDevice, sourceFormat);
-    // Capture callbacks land on the audio thread, whose wakeups the host
-    // scheduler does not guarantee, so the source keeps slack of its own.
-    stream->source->setBufferSize(sourceFormat.bytesForDuration(kSourceBufferUs));
+    stream->sourceFormat = sourceFormat;
+    openSource(stream);
 
     qCDebug(KEMU_DBUSDISPLAY) << "AudioIn: stream" << id << "source format" << sourceFormat.sampleFormat() << "reserve" << targetMs << "ms";
 
     m_streams.insert(id, stream);
 
     g_dbus_method_invocation_return_value(invocation, nullptr);
+}
+
+void QemuAudioInWorker::openSource(AudioInStream *stream)
+{
+    stream->source = new QAudioSource(m_device, stream->sourceFormat);
+    // Capture callbacks land on the audio thread, whose wakeups the host
+    // scheduler does not guarantee, so the source keeps slack of its own.
+    stream->source->setBufferSize(stream->sourceFormat.bytesForDuration(kSourceBufferUs));
+    stream->source->setVolume(stream->volume);
+}
+
+void QemuAudioInWorker::moveToDevice(quint64 id)
+{
+    auto *stream = m_streams.value(id, nullptr);
+    if (!stream || !stream->source)
+        return;
+
+    // Same format as before: the jitter buffer was built for it, and the
+    // sound server converts where the new device wants something else.
+    disconnect(stream->readyReadConn);
+    stream->readyReadConn = {};
+    stream->ioDevice = nullptr;
+    stream->source->stop();
+    delete stream->source;
+    openSource(stream);
+
+    // Reopens the microphone if the guest records and it is switched on.
+    updateCapture(id);
+    qCDebug(KEMU_DBUSDISPLAY) << "AudioIn: stream" << id << "moved to" << m_device.description();
 }
 
 // =============================================================================
@@ -589,7 +626,7 @@ void QemuAudioInWorker::handleSetVolume(GVariant *parameters, GDBusMethodInvocat
     auto *stream = m_streams.value(id, nullptr);
     if (stream && stream->source) {
         if (mute) {
-            stream->source->setVolume(0.0);
+            stream->volume = 0.0;
         } else if (volumeVariant) {
             gsize nVols = 0;
             const guint8 *vols = static_cast<const guint8 *>(g_variant_get_fixed_array(volumeVariant.get(), &nVols, sizeof(guint8)));
@@ -597,9 +634,10 @@ void QemuAudioInWorker::handleSetVolume(GVariant *parameters, GDBusMethodInvocat
                 double sum = 0;
                 for (gsize i = 0; i < nVols; i++)
                     sum += vols[i];
-                stream->source->setVolume(sum / (nVols * 255.0));
+                stream->volume = sum / (nVols * 255.0);
             }
         }
+        stream->source->setVolume(stream->volume);
     }
 
     g_dbus_method_invocation_return_value(invocation, nullptr);

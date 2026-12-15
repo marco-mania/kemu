@@ -132,7 +132,8 @@ public:
     // mute take effect on the very next Read; opening or closing the
     // microphone follows on the audio thread.
     void setMuted(bool muted);
-    // Called from the GUI thread via Qt::QueuedConnection.
+    // Called from the GUI thread via Qt::QueuedConnection, with the current
+    // default input. Running streams move to it when it has changed.
     void setDevice(const QAudioDevice &device);
 
     GMainContext *mainContext() const
@@ -159,9 +160,11 @@ private:
 
     struct AudioInStream {
         QAudioFormat format;
+        QAudioFormat sourceFormat; // what the source captures
         QAudioSource *source = nullptr;
         QIODevice *ioDevice = nullptr;
         AudioJitterBuffer *jitter = nullptr; // source format in, QEMU's out
+        qreal volume = 1.0; // last SetVolume, carried over to a new source
         bool enabled = false;
 
         // Time since QEMU's last Read(). Invalid until the first one; while
@@ -184,6 +187,8 @@ private:
             delete jitter;
         }
     };
+    void openSource(AudioInStream *stream);
+    void moveToDevice(quint64 id);
     // Opens or closes the stream's source to match enabled and muted.
     void updateCapture(quint64 id);
     void logStats();
