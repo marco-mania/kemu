@@ -448,7 +448,8 @@ The requester sends CLIPBOARD\_REQUEST to the owner, which responds with one or 
 - **Images:** If any image format is available, the offer SHOULD include `image/png` (converted on demand if necessary).
 - Private implementation types prefixed with `application/x-kemu-` (such as echo-prevention markers) MUST NOT be offered.
 - File transfers follow Section 6.8; senders MUST NOT offer local file-operation types (`x-special/gnome-copied-files`, `application/x-kde-cutselection`, `application/vnd.portal.files`, `application/vnd.portal.filetransfer`).
-- When serving `text/uri-list`, the owner MUST strip `file:` URIs and respond with `unavailable` if none remain.
+- Senders MUST NOT offer KDE's URL list `application/x-kde4-urilist` either: its local URLs (`file:`, but also KIO's `desktop:/` and `trash:/`) mean nothing on the other side, and `text/uri-list` carries the others.
+- When serving `text/uri-list`, the owner MUST strip `file:` URIs and respond with `unavailable` if none remain. Receivers SHOULD drop `file:` URIs from a `text/uri-list` they receive as well.
 - `x-kde-passwordManagerHint` is the sole permitted type without `/` and passes through like any other type so receivers (such as KEMU's password filter) can enforce their own policy.
 
 ### 6.7 Rate limits

@@ -1155,6 +1155,19 @@ void AgentClipboard::finishFetch(Selection selection)
         if (m_staging)
             m_staging->discard(stagedDirectory);
     });
+    // file: URIs from the guest name guest paths; on the host they would
+    // open whatever lies there under the same name. The agent strips them
+    // (section 6.6), but the host does not rely on the guest for that.
+    for (auto it = fetch.done.begin(); it != fetch.done.end();) {
+        if (it->first == Mime::UriList) {
+            it->second = Mime::stripFileUris(it->second);
+            if (it->second.isEmpty()) {
+                it = fetch.done.erase(it);
+                continue;
+            }
+        }
+        ++it;
+    }
     if (fetch.done.isEmpty() && fetch.filePaths.isEmpty()) {
         qCDebug(KEMU_DBUSDISPLAY) << "Clipboard: nothing of the guest's offer arrived";
         return;

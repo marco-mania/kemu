@@ -584,6 +584,10 @@ bool isShareable(const QString &type)
         u"application/x-kde-cutselection"_s,
         u"application/vnd.portal.files"_s,
         u"application/vnd.portal.filetransfer"_s,
+        // KDE's URL list holds local URLs too, as file: or as KIO's
+        // desktop:/ and trash:/. What means something on the other side,
+        // text/uri-list carries as well.
+        u"application/x-kde4-urilist"_s,
     };
     return !fileOperations.contains(type);
 }

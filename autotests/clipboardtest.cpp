@@ -305,6 +305,7 @@ private Q_SLOTS:
     {
         setHost({
             {u"text/uri-list"_s, "file:///home/me/secret.txt\r\nhttps://kde.org/\r\n"},
+            {u"application/x-kde4-urilist"_s, "file:///home/me/secret.txt\r\nhttps://kde.org/\r\n"},
             {u"application/x-qt-image"_s, "x"},
             {u"application/x-kde-cutselection"_s, "1"},
             {u"image/bmp"_s, "BM"},
@@ -419,6 +420,34 @@ private Q_SLOTS:
         putGuestData(rig, 3, QString(Mime::Png), png);
         QVERIFY(hostClipboard()->mimeData()->hasImage());
         QCOMPARE(qvariant_cast<QImage>(hostClipboard()->mimeData()->imageData()).size(), QSize(4, 3));
+    }
+
+    // The guest's file: URIs name guest paths: the host drops them, and
+    // does not even ask for KDE's URL list.
+    void guestFileUrisStayInTheGuest()
+    {
+        Rig rig = makeRig();
+        QVERIFY(startSession(rig));
+        const QByteArray uris("file:///home/me/notes.txt\r\nhttps://kde.org/\r\n");
+        rig.agent->send(ClipboardOffer, offer(1, 0, {{u"application/x-kde4-urilist"_s, uris.size()}, {QString(Mime::UriList), uris.size()}}));
+        const auto req = rig.agent->next(ClipboardRequest);
+        QVERIFY(req);
+        QCOMPARE(Fields::text(req->body, "type"_L1).value(), QString(Mime::UriList));
+        rig.agent->send(ClipboardData, data(Fields::uint(req->body, "id"_L1).value(), uris));
+        QTRY_VERIFY(hostHasProxy());
+        QCOMPARE(hostClipboard()->mimeData()->data(Mime::UriList), QByteArray("https://kde.org/\r\n"));
+        QVERIFY(!hostClipboard()->mimeData()->hasFormat(u"application/x-kde4-urilist"_s));
+        QVERIFY(!rig.agent->has(ClipboardRequest));
+
+        // Nothing but file: URIs: nothing of them on the host.
+        const QByteArray local("file:///home/me/notes.txt\r\n");
+        rig.agent->send(ClipboardOffer, offer(2, 0, {{QString(Mime::UriList), local.size()}}));
+        const auto again = rig.agent->next(ClipboardRequest);
+        QVERIFY(again);
+        rig.agent->send(ClipboardData, data(Fields::uint(again->body, "id"_L1).value(), local));
+        QTRY_VERIFY(!rig.clipboard->isFetching(Selection::Clipboard));
+        QTest::qWait(30);
+        QVERIFY(!hostClipboard()->mimeData()->data(Mime::UriList).contains("file:"));
     }
 
     void releaseRemovesProxy()
