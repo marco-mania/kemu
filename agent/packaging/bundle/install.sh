@@ -136,7 +136,8 @@ put() {
 # put_rewritten SOURCE DEST: like put, with the Exec lines pointing to the
 # installed program and a marker saying which installation it belongs to.
 put_rewritten() {
-    tmp="${TMPDIR:-/tmp}/kemu-agent-install.$$"
+    # A fresh name: a fixed one in /tmp could be laid out by another user.
+    tmp=$(mktemp) || die "cannot create a temporary file"
     {
         echo "# Installed by kemu-agent's install.sh, prefix $prefix"
         sed -e "s|^ExecStart=.*|ExecStart=$prefix/bin/kemu-agent|" \

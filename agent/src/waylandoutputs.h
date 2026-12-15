@@ -60,10 +60,15 @@ public:
     void handleGlobalRemove(uint32_t name);
     void outputChanged();
 
+Q_SIGNALS:
+    // The compositor went away; the outputs are no longer followed.
+    void connectionLost();
+
 private:
     explicit WaylandOutputs(wl_display *display, QObject *parent);
     bool init();
     void dispatch();
+    void loseConnection();
     void addXdgOutput(Output &output);
     void destroyOutput(Output &output);
 
@@ -73,4 +78,5 @@ private:
     std::vector<std::unique_ptr<Output>> m_outputs;
     QSocketNotifier *m_notifier = nullptr;
     bool m_initialised = false;
+    bool m_lost = false;
 };

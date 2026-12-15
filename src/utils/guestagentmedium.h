@@ -32,7 +32,7 @@ inline constexpr char16_t VolumeLabel[] = u"KEMU_AGENT";
 /// One kemu-agent bundle.
 struct Bundle {
     QString path; // the directory with BUNDLE-INFO, or the tarball
-    QString version; // "0.4.0"
+    QString version; // "x.y.z"
     QString architecture; // as "uname -m" names it: "x86_64", "aarch64"
     bool isArchive = false;
     QString archiveRoot; // the tarball's top directory
@@ -59,8 +59,8 @@ struct Bundle {
 
 /// -1, 0 or 1 as version a is older than, the same as or newer than b, by the
 /// rules of the bundle's install.sh: dot-separated numbers, and an optional
-/// "-suffix" makes a version older than the same one without
-/// (0.4.0-rc1 < 0.4.0).
+/// "-suffix" makes a version older than the same one without, e.g.
+/// 0.4.0-rc1 < 0.4.0
 [[nodiscard]] int compareVersions(const QString &a, const QString &b);
 
 /// Where KEMU keeps the medium: a stable path, so that a VM configuration

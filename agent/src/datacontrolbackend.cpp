@@ -464,7 +464,8 @@ bool DataControlBackend::init()
         connect(dispatcher, &QAbstractEventDispatcher::aboutToBlock, this, [this] {
             if (m_lost)
                 return;
-            wl_display_dispatch_pending(m_display);
+            if (wl_display_dispatch_pending(m_display) < 0)
+                return loseConnection();
             wl_display_flush(m_display);
         });
     }
@@ -475,17 +476,24 @@ void DataControlBackend::dispatch()
 {
     if (m_lost)
         return;
-    while (wl_display_prepare_read(m_display) != 0)
-        wl_display_dispatch_pending(m_display);
-    wl_display_flush(m_display);
-    if (wl_display_read_events(m_display) < 0 || wl_display_dispatch_pending(m_display) < 0) {
-        qCWarning(KEMU_AGENT) << "Clipboard: lost the Wayland connection";
-        m_lost = true;
-        m_notifier->setEnabled(false);
-        Q_EMIT connectionLost();
-        return;
+    // A connection in error dispatches nothing, so its queue never empties:
+    // without the check, this loop would not end.
+    while (wl_display_prepare_read(m_display) != 0) {
+        if (wl_display_dispatch_pending(m_display) < 0)
+            return loseConnection();
     }
     wl_display_flush(m_display);
+    if (wl_display_read_events(m_display) < 0 || wl_display_dispatch_pending(m_display) < 0)
+        return loseConnection();
+    wl_display_flush(m_display);
+}
+
+void DataControlBackend::loseConnection()
+{
+    qCWarning(KEMU_AGENT) << "Clipboard: lost the Wayland connection";
+    m_lost = true;
+    m_notifier->setEnabled(false);
+    Q_EMIT connectionLost();
 }
 
 void DataControlBackend::flush() const

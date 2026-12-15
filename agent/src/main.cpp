@@ -18,6 +18,7 @@
 #include <cstring>
 #include <sys/socket.h>
 #include <unistd.h>
+#include <utility>
 
 #include "agent.h"
 #include "clipboardchoice.h"
@@ -164,24 +165,20 @@ int main(int argc, char **argv)
     }
 
     ClipboardBackend *backend = nullptr;
+    DataControlBackend *dataControlBackend = nullptr;
     if (choice.protocol == u"ext-data-control"_s || choice.protocol == u"wlr-data-control"_s) {
         const auto variant = choice.protocol == u"ext-data-control"_s ? DataControlBackend::Variant::Ext : DataControlBackend::Variant::Wlr;
-        if (auto *dataControlBackend = DataControlBackend::create(variant, &app)) {
-            // Without the compositor there is no clipboard; the session
-            // ends with it, and systemd stops the agent.
-            QObject::connect(dataControlBackend, &DataControlBackend::connectionLost, &app, [] {
-                qCWarning(KEMU_AGENT) << "Clipboard: sharing stopped";
-            });
-            backend = dataControlBackend;
-        }
+        dataControlBackend = DataControlBackend::create(variant, &app);
+        backend = dataControlBackend;
     } else if (choice.protocol == u"x11"_s) {
         backend = new QtClipboardBackend(&app);
     }
 
     DisplayLayoutSource *layout = nullptr;
+    WaylandOutputs *waylandOutputs = nullptr;
     if (layoutWanted) {
         if (hasWayland)
-            layout = WaylandOutputs::create(&app);
+            layout = waylandOutputs = WaylandOutputs::create(&app);
         if (!layout && QGuiApplication::platformName() == u"xcb"_s)
             layout = new ScreenLayout(&app);
     }
@@ -231,6 +228,23 @@ int main(int argc, char **argv)
         for (const int signal : {SIGTERM, SIGINT, SIGHUP})
             ::sigaction(signal, &action, nullptr);
     }
+
+    // Our own Wayland connections end with the compositor. The session may
+    // live on, though: KWin restarts after a crash, and Qt programs connect
+    // again. The agent ends with an error instead, so that systemd starts it
+    // again (Restart=on-failure) and it connects anew.
+    bool ending = false; // both connections go at once
+    const auto restart = [&agent, &app, &ending] {
+        if (std::exchange(ending, true))
+            return;
+        qCWarning(KEMU_AGENT) << "Lost the Wayland compositor; ending, to be started again";
+        agent.shutdown(u"restart"_s);
+        app.exit(1);
+    };
+    if (dataControlBackend)
+        QObject::connect(dataControlBackend, &DataControlBackend::connectionLost, &app, restart, Qt::QueuedConnection);
+    if (waylandOutputs)
+        QObject::connect(waylandOutputs, &WaylandOutputs::connectionLost, &app, restart, Qt::QueuedConnection);
 
     agent.start();
     return app.exec();

@@ -758,6 +758,7 @@ WantedBy=graphical-session.target
 
 - An XDG autostart entry with `X-systemd-skip=true` launches the agent in desktop sessions without systemd user units.
 - The agent acquires the D-Bus session name `org.kde.kemu.Agent` (exiting if already owned) and exits cleanly with status `0` if `/dev/virtio-ports/org.kde.kemu.agent.0` is absent.
+- When its own Wayland connections break, the agent sends GOODBYE with reason `restart` and exits with status `1`, so that systemd starts it again: the compositor may have restarted within the session (KWin does after a crash), and only a new connection reaches it.
 
 ### 11.3 Clipboard backends
 

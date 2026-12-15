@@ -75,13 +75,15 @@ public:
     QByteArray bytesFor(const QMimeData &data, const QString &type) const;
 
 Q_SIGNALS:
-    // The compositor went away; the backend no longer works.
+    // The compositor went away, or ended data-control for the seat; the
+    // backend no longer works.
     void connectionLost();
 
 private:
     DataControlBackend(Variant variant, wl_display *display, const Limits &limits, QObject *parent);
     bool init();
     void dispatch();
+    void loseConnection();
     void flush() const;
     void write(int fd, QByteArray bytes);
 

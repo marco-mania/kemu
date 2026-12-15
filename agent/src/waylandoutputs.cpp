@@ -195,7 +195,10 @@ bool WaylandOutputs::init()
     // Events read along with others must not wait for the next wakeup.
     if (auto *dispatcher = QCoreApplication::eventDispatcher()) {
         connect(dispatcher, &QAbstractEventDispatcher::aboutToBlock, this, [this] {
-            wl_display_dispatch_pending(m_display);
+            if (m_lost)
+                return;
+            if (wl_display_dispatch_pending(m_display) < 0)
+                return loseConnection();
             wl_display_flush(m_display);
         });
     }
@@ -204,16 +207,26 @@ bool WaylandOutputs::init()
 
 void WaylandOutputs::dispatch()
 {
-    while (wl_display_prepare_read(m_display) != 0)
-        wl_display_dispatch_pending(m_display);
-    wl_display_flush(m_display);
-    if (wl_display_read_events(m_display) < 0) {
-        qCWarning(KEMU_AGENT) << "Displays: lost the Wayland connection";
-        m_notifier->setEnabled(false);
+    if (m_lost)
         return;
+    // A connection in error dispatches nothing, so its queue never empties:
+    // without the check, this loop would not end.
+    while (wl_display_prepare_read(m_display) != 0) {
+        if (wl_display_dispatch_pending(m_display) < 0)
+            return loseConnection();
     }
-    wl_display_dispatch_pending(m_display);
     wl_display_flush(m_display);
+    if (wl_display_read_events(m_display) < 0 || wl_display_dispatch_pending(m_display) < 0)
+        return loseConnection();
+    wl_display_flush(m_display);
+}
+
+void WaylandOutputs::loseConnection()
+{
+    qCWarning(KEMU_AGENT) << "Displays: lost the Wayland connection";
+    m_lost = true;
+    m_notifier->setEnabled(false);
+    Q_EMIT connectionLost();
 }
 
 void WaylandOutputs::handleGlobal(wl_registry *registry, uint32_t name, const char *interface, uint32_t version)

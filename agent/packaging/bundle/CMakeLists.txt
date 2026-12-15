@@ -29,6 +29,10 @@ string(REGEX REPLACE "^project\\(kemu-agent VERSION ([^ )]+).*" "\\1" kemu_agent
 if(NOT kemu_agent_version)
     message(FATAL_ERROR "No kemu-agent version in ${kemu_agent_dir}/CMakeLists.txt")
 endif()
+# The bundles are named after the version, read here once. A new one has to
+# configure again, or the install would look for the old name and install
+# the old bundle, still lying in the build directory.
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${kemu_agent_dir}/CMakeLists.txt")
 
 project(kemu-agent-bundle VERSION ${kemu_agent_version} LANGUAGES NONE)
 
