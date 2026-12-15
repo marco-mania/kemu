@@ -489,16 +489,40 @@ private Q_SLOTS:
         QVERIFY(!f.sync.isFetching(Selection::Clipboard));
     }
 
+    // The host's file: URIs name host paths: the agent drops them, and
+    // does not even ask for KDE's URL list.
+    void hostFileUrisAreDropped()
+    {
+        Fixture f;
+        f.connect();
+        f.transport.feedFrame(Protocol::ClipboardOffer,
+                              offer(Selection::Clipboard, 1, 0, {u"application/x-kde4-urilist"_s, u"text/uri-list"_s}));
+        const QHash<QString, quint64> ids = requestIds(f.transport.takeFrames());
+        QCOMPARE(QSet<QString>(ids.keyBegin(), ids.keyEnd()), QSet<QString>({u"text/uri-list"_s}));
+        f.transport.feedFrame(Protocol::ClipboardData, data(ids.value(u"text/uri-list"_s), "file:///home/me/a.txt\r\nhttps://kde.org/\r\n"));
+        QCOMPARE(f.backend.setCount, 1);
+        QCOMPARE(f.backend.mimeData(Selection::Clipboard)->data(u"text/uri-list"_s), QByteArray("https://kde.org/\r\n"));
+
+        // Nothing but file: URIs: nothing to place.
+        f.transport.feedFrame(Protocol::ClipboardOffer, offer(Selection::Clipboard, 2, 0, {u"text/uri-list"_s}));
+        const quint64 id = requestIds(f.transport.takeFrames()).value(u"text/uri-list"_s);
+        f.transport.feedFrame(Protocol::ClipboardData, data(id, "file:///home/me/a.txt\r\n"));
+        QVERIFY(!f.sync.isFetching(Selection::Clipboard));
+        QCOMPARE(f.backend.setCount, 1);
+    }
+
     void fileUrisStayHome()
     {
         Fixture f;
         f.connect();
         auto *files = new QMimeData;
         files->setUrls({QUrl(u"file:///home/user/a.txt"_s)});
+        files->setData(u"application/x-kde4-urilist"_s, "file:///home/user/a.txt\r\n");
         f.backend.appCopy(Selection::Clipboard, files);
         const QList<Frame> offers = ofType(f.waitFor(Protocol::ClipboardOffer), Protocol::ClipboardOffer);
         QCOMPARE(offers.size(), 1);
         QVERIFY(!Fields::textList(offers.first().body, "types"_L1)->contains(u"text/uri-list"_s));
+        QVERIFY(!Fields::textList(offers.first().body, "types"_L1)->contains(u"application/x-kde4-urilist"_s));
 
         auto *links = new QMimeData;
         links->setUrls({QUrl(u"https://kde.org/"_s), QUrl(u"file:///etc/passwd"_s)});

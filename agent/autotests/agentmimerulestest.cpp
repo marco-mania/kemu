@@ -35,6 +35,7 @@ private Q_SLOTS:
         QTest::newRow("cut") << u"application/x-kde-cutselection"_s << true << false;
         QTest::newRow("gnome files") << u"x-special/gnome-copied-files"_s << true << false;
         QTest::newRow("portal files") << u"application/vnd.portal.filetransfer"_s << true << false;
+        QTest::newRow("kde uri list") << u"application/x-kde4-urilist"_s << true << false;
         QTest::newRow("uri list") << u"text/uri-list"_s << true << true;
     }
 

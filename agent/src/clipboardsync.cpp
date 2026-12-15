@@ -951,6 +951,18 @@ void ClipboardSync::finishFetch(Selection selection)
         stagedDirectory = receiver->directory();
         receiver->deleteLater();
     }
+    // file: URIs from the host name host paths; here they would open
+    // whatever lies there under the same name (section 6.6).
+    for (auto it = fetch.done.begin(); it != fetch.done.end();) {
+        if (it->first == MimeRules::UriList) {
+            it->second = MimeRules::stripFileUris(it->second);
+            if (it->second.isEmpty()) {
+                it = fetch.done.erase(it);
+                continue;
+            }
+        }
+        ++it;
+    }
     if (fetch.done.isEmpty() && fetch.filePaths.isEmpty()) {
         if (m_staging)
             m_staging->discard(stagedDirectory);
