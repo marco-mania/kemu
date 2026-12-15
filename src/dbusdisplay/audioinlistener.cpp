@@ -224,7 +224,16 @@ void QemuAudioInWorker::setMuted(bool muted)
 {
     // Called straight from the GUI thread: muting the microphone has to bite
     // now, not after a round trip through the audio thread's event queue.
+    // Read() sees the atomic at once; the sources belong to the audio thread,
+    // so they are opened or closed there.
     m_muted.store(muted);
+    QMetaObject::invokeMethod(
+        this,
+        [this] {
+            for (auto it = m_streams.cbegin(); it != m_streams.cend(); ++it)
+                updateCapture(it.key());
+        },
+        Qt::QueuedConnection);
 }
 
 // =============================================================================
@@ -519,35 +528,51 @@ void QemuAudioInWorker::handleSetEnabled(GVariant *parameters, GDBusMethodInvoca
 
     auto *stream = m_streams.value(id, nullptr);
     if (stream && stream->source) {
-        bool wasEnabled = stream->enabled;
         stream->enabled = enabled;
-
-        if (enabled && !wasEnabled) {
-            stream->jitter->restartBuffering();
-            stream->lastRead.invalidate();
-            stream->ioDevice = stream->source->start();
-            if (stream->ioDevice) {
-                stream->readyReadConn = connect(stream->ioDevice, &QIODevice::readyRead, this, [stream]() {
-                    // Always drain the source, so its own buffer cannot fill.
-                    const QByteArray chunk = stream->ioDevice->readAll();
-                    // Queue only while QEMU is consuming. Otherwise the
-                    // backlog would just be stale audio to throw away later.
-                    if (stream->lastRead.isValid() && !stream->lastRead.hasExpired(kConsumerIdleMs))
-                        stream->jitter->push(chunk.constData(), chunk.size());
-                });
-            } else {
-                qCWarning(KEMU_DBUSDISPLAY) << "AudioIn: QAudioSource::start() failed:" << stream->source->error();
-            }
-        } else if (!enabled && wasEnabled) {
-            disconnect(stream->readyReadConn);
-            stream->readyReadConn = {};
-            stream->source->stop();
-            stream->ioDevice = nullptr;
-            stream->jitter->restartBuffering();
-        }
+        updateCapture(id);
     }
 
     g_dbus_method_invocation_return_value(invocation, nullptr);
+}
+
+// =============================================================================
+// Capture – the microphone is open only while the guest gets its audio
+// =============================================================================
+void QemuAudioInWorker::updateCapture(quint64 id)
+{
+    auto *stream = m_streams.value(id, nullptr);
+    if (!stream || !stream->source)
+        return;
+
+    // Muted, Read() returns silence anyway. Keeping the source closed then
+    // also keeps the host from showing the microphone as in use.
+    const bool capture = stream->enabled && !m_muted.load() && !m_closed;
+
+    if (capture && !stream->ioDevice) {
+        stream->jitter->restartBuffering();
+        stream->lastRead.invalidate();
+        stream->ioDevice = stream->source->start();
+        if (!stream->ioDevice) {
+            qCWarning(KEMU_DBUSDISPLAY) << "AudioIn: QAudioSource::start() failed:" << stream->source->error();
+            return;
+        }
+        stream->readyReadConn = connect(stream->ioDevice, &QIODevice::readyRead, this, [stream]() {
+            // Always drain the source, so its own buffer cannot fill.
+            const QByteArray chunk = stream->ioDevice->readAll();
+            // Queue only while QEMU is consuming. Otherwise the
+            // backlog would just be stale audio to throw away later.
+            if (stream->lastRead.isValid() && !stream->lastRead.hasExpired(kConsumerIdleMs))
+                stream->jitter->push(chunk.constData(), chunk.size());
+        });
+        qCDebug(KEMU_DBUSDISPLAY) << "AudioIn: stream" << id << "opened the microphone";
+    } else if (!capture && stream->ioDevice) {
+        disconnect(stream->readyReadConn);
+        stream->readyReadConn = {};
+        stream->source->stop();
+        stream->ioDevice = nullptr;
+        stream->jitter->restartBuffering();
+        qCDebug(KEMU_DBUSDISPLAY) << "AudioIn: stream" << id << "closed the microphone";
+    }
 }
 
 // =============================================================================

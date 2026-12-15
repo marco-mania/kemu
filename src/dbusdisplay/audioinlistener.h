@@ -67,7 +67,9 @@ public:
         return m_socketFd;
     }
 
-    // Stummschaltung: Wenn muted, gibt Read() nur Stille zurück.
+    // Muted, Read() returns silence and the host microphone stays closed.
+    // A new listener starts muted: the viewer applies its own setting once
+    // the listener is up, and until then nothing should open the microphone.
     void setMuted(bool muted);
     bool isMuted() const
     {
@@ -104,7 +106,7 @@ private:
     GMainContext *m_context = nullptr;
     int m_ourFd = -1;
     int m_socketFd = -1;
-    bool m_muted = false;
+    bool m_muted = true;
 };
 
 // =============================================================================
@@ -126,8 +128,9 @@ public:
     bool setup(int fd, const QAudioDevice &device);
     void shutdown();
 
-    // Thread-safe, called straight from the GUI thread: it only stores an
-    // atomic, so a mute takes effect on the very next Read.
+    // Thread-safe, called straight from the GUI thread. The atomic makes a
+    // mute take effect on the very next Read; opening or closing the
+    // microphone follows on the audio thread.
     void setMuted(bool muted);
     // Called from the GUI thread via Qt::QueuedConnection.
     void setDevice(const QAudioDevice &device);
@@ -181,6 +184,8 @@ private:
             delete jitter;
         }
     };
+    // Opens or closes the stream's source to match enabled and muted.
+    void updateCapture(quint64 id);
     void logStats();
 
     void cleanupConnection();
@@ -197,6 +202,6 @@ private:
 
     QAudioDevice m_device;
     QHash<quint64, AudioInStream *> m_streams;
-    std::atomic<bool> m_muted{false}; // written by the GUI thread
+    std::atomic<bool> m_muted{true}; // written by the GUI thread
     bool m_closed = false;
 };
