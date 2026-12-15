@@ -73,7 +73,14 @@ struct Bundle {
 /// errorOut on failure.
 bool build(const QList<Bundle> &bundles, const QString &isoPath, QString &errorOut);
 
-/// The command that installs the agent from the medium in the guest.
+/// The command that installs the agent from the medium in the guest, where
+/// udisks2 mounts it by default (Fedora, openSUSE, Arch and most others).
 [[nodiscard]] QString installCommand();
+
+/// The same where Debian and Ubuntu mount the medium.
+[[nodiscard]] QString debianInstallCommand();
+
+/// The same for a guest that has not mounted the medium: it mounts it first.
+[[nodiscard]] QString mountAndInstallCommand();
 
 }

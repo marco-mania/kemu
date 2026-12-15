@@ -456,6 +456,16 @@ QString GuestAgentMedium::installCommand()
     return u"sudo sh /run/media/$USER/%1/install.sh"_s.arg(QStringView(VolumeLabel));
 }
 
+QString GuestAgentMedium::debianInstallCommand()
+{
+    return u"sudo sh /media/$USER/%1/install.sh"_s.arg(QStringView(VolumeLabel));
+}
+
+QString GuestAgentMedium::mountAndInstallCommand()
+{
+    return u"sudo mount -o ro /dev/sr0 /mnt && sudo sh /mnt/install.sh"_s;
+}
+
 bool GuestAgentMedium::build(const QList<Bundle> &requested, const QString &isoPath, QString &errorOut)
 {
     const QList<Bundle> bundles = newestPerArchitecture(requested);

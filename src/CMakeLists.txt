@@ -223,6 +223,8 @@ target_sources(
           dialogs/clonevmdialog.h
           dialogs/licenseagreementdialog.cpp
           dialogs/licenseagreementdialog.h
+          dialogs/agentmediumdialog.cpp
+          dialogs/agentmediumdialog.h
           dialogs/cloudiniteditdialog.cpp
           dialogs/cloudiniteditdialog.h
           dialogs/cloudinittemplatestab.cpp

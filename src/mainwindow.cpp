@@ -9,6 +9,7 @@
 #include "const.h"
 #include "dbusdisplay/dbusdisplayconst.h"
 #include "dbusdisplay/displayconsoles.h"
+#include "dialogs/agentmediumdialog.h"
 #include "dialogs/clonevmdialog.h"
 #include "dialogs/deploymentabortdialog.h"
 #include "dialogs/diskpassworddialog.h"
@@ -2980,37 +2981,22 @@ void MainWindow::insertAgentMediumForVm(const QString &vmName)
     }
     statusBar()->showMessage(i18n("kemu-agent CD image inserted in '%1'.", vmName));
 
-    // How to go on in the guest, and what the guest runs now. The command has
-    // to be typed: there is no shared clipboard without the agent.
-    QString versionNote;
+    // How to go on in the guest, and what the guest runs now, if it says.
+    QString guestVersion;
     const VmRuntimeInfo *rt = m_runtimeManager ? m_runtimeManager->runtime(vmName) : nullptr;
     const KemuAgentClient *agent = rt ? rt->kemuAgent.data() : nullptr;
-    if (agent && agent->status() == KemuAgentClient::Status::Connected && !agent->agentInfo().version.isEmpty()) {
-        const QString inGuest = agent->agentInfo().version;
-        switch (GuestAgentMedium::compareVersions(mediumVersion, inGuest)) {
-        case 1:
-            versionNote = xi18nc("@info", "<para>The guest runs kemu-agent %1; the installer updates it to %2.</para>", inGuest, mediumVersion);
-            break;
-        case 0:
-            versionNote = xi18nc("@info", "<para>The guest runs kemu-agent %1 already, the version on this disc.</para>", inGuest);
-            break;
-        default:
-            versionNote = xi18nc("@info", "<para>The guest runs kemu-agent %1, which is newer than the %2 on this disc.</para>", inGuest, mediumVersion);
-            break;
-        }
-    }
-    const QString text = xi18nc("@info %3 and %5 are shell commands",
-                                "<para>The CD drive of '%1' holds kemu-agent %2. To install the agent, open a terminal in the guest and run:</para>"
-                                "<para><command>%3</command></para>"
-                                "<para>On Debian and Ubuntu the disc is mounted at <filename>%4</filename> instead. "
-                                "If the guest has not mounted it, run <command>%5</command>.</para>",
-                                vmName,
-                                mediumVersion,
-                                GuestAgentMedium::installCommand(),
-                                u"/media/$USER/%1"_s.arg(QStringView(GuestAgentMedium::VolumeLabel)),
-                                u"sudo mount -o ro /dev/sr0 /mnt && sudo sh /mnt/install.sh"_s)
-        + versionNote;
-    KMessageBox::information(parentW, text, title, u"AgentMediumInstructions"_s);
+    if (agent && agent->status() == KemuAgentClient::Status::Connected)
+        guestVersion = agent->agentInfo().version;
+
+    // Not modal: the command is typed in the guest while the dialog shows it.
+    // A dialog from an earlier insert into this VM makes way for the new one.
+    const QString dialogName = u"AgentMediumDialog:%1"_s.arg(vmName);
+    if (auto *previous = parentW->findChild<AgentMediumDialog *>(dialogName, Qt::FindDirectChildrenOnly))
+        previous->close();
+    auto *dialog = new AgentMediumDialog(vmName, mediumVersion, guestVersion, parentW);
+    dialog->setObjectName(dialogName);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->show();
 }
 
 void MainWindow::ejectISOForVm(const QString &vmName)
