@@ -953,7 +953,7 @@ void SettingsDialog::saveSettings()
 
     general.writeEntry("DeployInstallDesktop", deployInstallDesktopCheck->isChecked());
 
-    config->sync();
+    Utils::syncConfig(*config);
 
     ExternalTools::instance().refresh();
     QemuCapabilities::instance().refresh();

@@ -144,7 +144,7 @@ void VirtualNetworkManager::save() const
         grp.writeEntry(u"PortForwards"_s, net.portForwards);
     }
 
-    config->sync();
+    Utils::syncConfig(*config);
 }
 
 // ============================================================================

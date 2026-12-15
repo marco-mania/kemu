@@ -31,6 +31,7 @@
 #include <QUuid>
 
 #include "utils/sandboxcapabilities.h"
+#include "utils/utils.h"
 
 using namespace Qt::StringLiterals;
 
@@ -181,14 +182,14 @@ void VmLauncher::storeRecord(const QString &vmName, const Record &record)
 {
     KConfigGroup group = KSharedConfig::openConfig(u"kemurc"_s)->group(RegistryGroup);
     group.writeEntry(vmName, QStringList{record.fileId, record.vmRef});
-    group.sync();
+    Utils::syncConfig(group);
 }
 
 void VmLauncher::dropRecord(const QString &vmName)
 {
     KConfigGroup group = KSharedConfig::openConfig(u"kemurc"_s)->group(RegistryGroup);
     group.deleteEntry(vmName);
-    group.sync();
+    Utils::syncConfig(group);
 }
 
 bool VmLauncher::sandboxed()

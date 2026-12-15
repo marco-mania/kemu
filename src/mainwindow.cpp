@@ -758,7 +758,7 @@ void MainWindow::finishDbusViewer(const QString &vmName, QemuControlConnection *
             KConfigGroup geometryGroup = config->group(u"ViewerState"_s).group(vmName);
             geometryGroup.writeEntry(u"DetectedSecondaryX"_s, position.x());
             geometryGroup.writeEntry(u"DetectedSecondaryY"_s, position.y());
-            config->sync();
+            Utils::syncConfig(*config);
         });
         connect(state.mouseMapping.get(), &MultiheadMouseMapping::layoutDetectionFailed, this, [this, vmName] {
             qCInfo(KEMU) << "Guest layout of" << vmName << "not detected";
@@ -946,7 +946,7 @@ void MainWindow::finishDbusViewer(const QString &vmName, QemuControlConnection *
             auto config = KSharedConfig::openConfig(u"kemurc"_s);
             KConfigGroup geometryGroup = config->group(u"ViewerState"_s).group(vmName);
             geometryGroup.writeEntry(u"SecondaryPlacement"_s, int(placement));
-            config->sync();
+            Utils::syncConfig(*config);
             updateDbusDisplayMenu(vmName);
         });
         connect(state.window, &DbusViewerWindow::secondaryPositionChanged, this, [this, vmName](const QPoint &position) {
@@ -960,7 +960,7 @@ void MainWindow::finishDbusViewer(const QString &vmName, QemuControlConnection *
             geometryGroup.writeEntry(u"SecondaryPlacement"_s, int(MultiheadMouseMapping::SecondaryPlacement::Custom));
             geometryGroup.writeEntry(u"SecondaryX"_s, position.x());
             geometryGroup.writeEntry(u"SecondaryY"_s, position.y());
-            config->sync();
+            Utils::syncConfig(*config);
             updateDbusDisplayMenu(vmName);
         });
         connect(state.window, &DbusViewerWindow::subDisplayToggled, this, [this, vmName](uint consoleId, bool open) {
@@ -1016,7 +1016,7 @@ void saveSubDisplayPlacement(const QString &vmName, uint head, const DbusViewerS
     group.writeEntry(subDisplayKey(head, u"Geometry"_s), placement.geometry);
     group.writeEntry(subDisplayKey(head, u"Screen"_s), placement.screenName);
     group.writeEntry(subDisplayKey(head, u"Fullscreen"_s), placement.fullscreen);
-    config->sync();
+    Utils::syncConfig(*config);
 }
 
 DbusViewerSubWindow::Placement loadSubDisplayPlacement(const QString &vmName, uint head)
@@ -2889,7 +2889,7 @@ void MainWindow::insertAgentMediumForVm(const QString &vmName)
         paths << chosen;
     } else if (!chosen.isEmpty()) {
         group.deleteEntry("Bundle");
-        group.sync();
+        Utils::syncConfig(group);
     }
     paths << GuestAgentMedium::installedBundlePaths();
     QList<GuestAgentMedium::Bundle> bundles = GuestAgentMedium::findBundles(paths);
@@ -2942,7 +2942,7 @@ void MainWindow::insertAgentMediumForVm(const QString &vmName)
             continue;
         }
         group.writeEntry("Bundle", file);
-        group.sync();
+        Utils::syncConfig(group);
         bundles.prepend(*bundle);
     }
     const QString mediumVersion = bundleFor(bundles)->version;
@@ -5409,7 +5409,7 @@ void MainWindow::editVmSettings(const std::function<void(EditVmDialog &)> &prepa
             legacyGrp.deleteEntry(oldName);
             if (!folder.isEmpty())
                 assignGrp.writeEntry(newName, folder);
-            config->sync();
+            Utils::syncConfig(*config);
             // migrate per-VM viewer preferences to the new name
             if (config->group(u"ViewerState"_s).hasGroup(oldName)) {
                 const ViewerDevicePrefs vp = loadViewerPrefs(oldName);
@@ -5430,7 +5430,7 @@ void MainWindow::editVmSettings(const std::function<void(EditVmDialog &)> &prepa
                     if (key.startsWith(u"Display"_s))
                         newViewerGroup.writeEntry(key, oldViewerGroup.readEntry(key, QString()));
                 }
-                config->sync();
+                Utils::syncConfig(*config);
                 removeViewerPrefs(oldName);
             }
         }
@@ -6023,7 +6023,7 @@ void MainWindow::saveViewerPrefs(const QString &vmName, const ViewerDevicePrefs 
     grp.writeEntry(u"ClipboardFilesLimitMiB"_s, prefs.clipboardFilesLimitMiB);
     grp.writeEntry(u"NetworkLinkUp"_s, prefs.networkLinkUp);
 
-    config->sync();
+    Utils::syncConfig(*config);
 }
 
 // One choice for the viewer windows of all VMs.
@@ -6042,7 +6042,7 @@ void MainWindow::setSubDisplayStatusBarShown(bool shown)
 {
     KSharedConfig::Ptr config = KSharedConfig::openConfig(u"kemurc"_s);
     config->group(u"ViewerState"_s).writeEntry(u"ShowSubDisplayStatusBar"_s, shown);
-    config->sync();
+    Utils::syncConfig(*config);
     const QStringList vmNames = m_runtimeManager->vmNamesWithViewer();
     for (const QString &vmName : vmNames) {
         const auto *rt = m_runtimeManager->runtime(vmName);
@@ -6059,7 +6059,7 @@ void MainWindow::setViewerStatusBarShown(bool shown)
 {
     KSharedConfig::Ptr config = KSharedConfig::openConfig(u"kemurc"_s);
     config->group(u"ViewerState"_s).writeEntry(u"ShowStatusBar"_s, shown);
-    config->sync();
+    Utils::syncConfig(*config);
     const QList<DbusViewerWindow *> windows = m_runtimeManager->viewerWindows();
     for (DbusViewerWindow *window : windows)
         window->setStatusBarShown(shown);
@@ -6070,7 +6070,7 @@ void MainWindow::removeViewerPrefs(const QString &vmName) const
     KSharedConfig::Ptr config = KSharedConfig::openConfig(u"kemurc"_s);
     KConfigGroup grp = config->group(u"ViewerState"_s);
     grp.deleteGroup(vmName);
-    config->sync();
+    Utils::syncConfig(*config);
 }
 
 void MainWindow::saveFolderStructure() const
@@ -6105,7 +6105,7 @@ void MainWindow::saveFolderStructure() const
     }
     grp.writeEntry(u"collapsed"_s, collapsedFolders);
 
-    config->sync();
+    Utils::syncConfig(*config);
 }
 
 bool MainWindow::handleWrongDiskPassword(const QString &vmName, const QByteArray &stderrTail)

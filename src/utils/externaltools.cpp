@@ -9,6 +9,7 @@
 #include "const.h"
 
 #include "utils/sandboxcapabilities.h"
+#include "utils/utils.h"
 
 // --- Singleton ---
 
@@ -298,7 +299,7 @@ void ExternalTools::setWarningSuppressed(FeatureGroupId id, bool suppressed)
     KConfigGroup grp = config->group(u"MissingToolWarnings"_s);
 
     grp.writeEntry(suppressionConfigKey(id), suppressed);
-    config->sync();
+    Utils::syncConfig(*config);
 }
 
 QList<ExternalTools::FeatureGroupId> ExternalTools::suppressedFeatureGroups()
@@ -315,5 +316,5 @@ void ExternalTools::resetAllSuppressions()
 {
     KSharedConfig::Ptr config = KSharedConfig::openConfig(u"kemurc"_s);
     config->deleteGroup(u"MissingToolWarnings"_s);
-    config->sync();
+    Utils::syncConfig(*config);
 }

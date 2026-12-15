@@ -6,7 +6,9 @@
 
 #pragma once
 
+#include <KConfigBase>
 #include <KProcess>
+#include <kconfig_version.h>
 
 #include <QApplication>
 #include <QByteArray>
@@ -221,5 +223,17 @@ qint64 allocatedSize(const QString &path);
 // which would override the style and the user's fonts. Text as well as
 // WindowText: on a Base background, labels draw with it.
 void setTextColor(QWidget *widget, const QColor &color);
+
+// Writes pending changes to disk before returning. KConfig 6.33 renamed
+// sync() to syncNow() and deprecated the old name, while KEMU still builds
+// against older frameworks.
+inline bool syncConfig(KConfigBase &config)
+{
+#if KCONFIG_VERSION >= QT_VERSION_CHECK(6, 33, 0)
+    return config.syncNow();
+#else
+    return config.sync();
+#endif
+}
 
 } // namespace Utils
