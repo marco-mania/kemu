@@ -75,6 +75,7 @@ public:
     void sendCtrlAltNumber(int number);
     void sendSysRq();
     void sendAltSysRq();
+    void sendCtrlAltShiftEsc();
 
     void setPointerCaptured(bool capture);
     bool isPointerCaptureSupported() const;

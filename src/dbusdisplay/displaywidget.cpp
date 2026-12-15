@@ -1622,6 +1622,11 @@ void QemuDisplayWidget::sendAltSysRq()
     sendKeyChord({56u, 99u});
 }
 
+void QemuDisplayWidget::sendCtrlAltShiftEsc()
+{
+    sendKeyChord({29u, 56u, 42u, 1u});
+}
+
 void QemuDisplayWidget::setPointerCaptured(bool capture)
 {
     // Public entry point for the menu toggle; works for both pointer modes.
