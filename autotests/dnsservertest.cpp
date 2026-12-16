@@ -110,6 +110,12 @@ QByteArray answerTo(const QByteArray &question, quint32 address, qsizetype size 
     return answer;
 }
 
+/// The MAC of another guest on the network.
+QByteArray guest(int index)
+{
+    return mac("5254000001") + QByteArray(1, char(index));
+}
+
 QByteArray queryFrame(const QByteArray &message, const QByteArray &from = Client, quint32 fromIp = ClientIp, quint16 fromPort = ClientPort)
 {
     return udpFrame(from, DnsMac, fromIp, DnsIp, fromPort, 53, message);
@@ -793,26 +799,72 @@ private Q_SLOTS:
         QCOMPARE(get16(datagram.data(), datagram.data().size() - 8), forwarded);
     }
 
+    void oneGuestCannotTakeAllSlots()
+    {
+        Network network(true);
+        Upstream upstream;
+        upstream.attach(network.dns);
+        QList<QNetworkDatagram> received;
+        for (int i = 0; i < 129; ++i) {
+            network.deliver(queryFrame(query(u"host%1.example"_s.arg(i), TypeA, quint16(i))));
+            received += upstream.take();
+        }
+        QTRY_COMPARE((received += upstream.take(), received.size()), 128);
+        QTest::qWait(50);
+        QCOMPARE(upstream.take().size(), 0);
+
+        // Another guest still gets through.
+        network.deliver(queryFrame(query(u"other.example"_s, TypeA), guest(1), ClientIp + 1));
+        QVERIFY(upstream.next().isValid());
+
+        // An answered query makes room for the next.
+        upstream.reply(received.constFirst(), answerTo(received.constFirst().data(), ipv4(203, 0, 113, 7)));
+        QTRY_COMPARE(network.sent.size(), 1);
+        network.deliver(queryFrame(query(u"late.example"_s, TypeA)));
+        QVERIFY(upstream.next().isValid());
+    }
+
     void pendingQueriesAreBounded()
     {
         Network network(true);
         Upstream upstream;
         upstream.attach(network.dns);
         QList<QNetworkDatagram> received;
-        for (int i = 0; i < 513; ++i) {
-            network.deliver(queryFrame(query(u"host%1.example"_s.arg(i), TypeA, quint16(i))));
+        for (int i = 0; i < 4 * 128; ++i) {
+            network.deliver(queryFrame(query(u"host%1.example"_s.arg(i), TypeA, quint16(i)), guest(i / 128), ClientIp + i / 128));
             received += upstream.take();
         }
         QTRY_COMPARE_WITH_TIMEOUT((received += upstream.take(), received.size()), 512, 5000);
-        QTest::qWait(100);
-        received += upstream.take();
-        QCOMPARE(received.size(), 512);
+
+        network.deliver(queryFrame(query(u"fifth.example"_s, TypeA), guest(4), ClientIp + 4));
+        QTest::qWait(50);
+        QCOMPARE(upstream.take().size(), 0);
         QVERIFY(network.sent.isEmpty());
 
-        // An answered query makes room for the next.
         upstream.reply(received.constFirst(), answerTo(received.constFirst().data(), ipv4(203, 0, 113, 7)));
         QTRY_COMPARE(network.sent.size(), 1);
-        network.deliver(queryFrame(query(u"late.example"_s, TypeA)));
+        network.deliver(queryFrame(query(u"fifth.example"_s, TypeA), guest(4), ClientIp + 4));
+        QVERIFY(upstream.next().isValid());
+    }
+
+    void unansweredQueriesFreeTheirSlots()
+    {
+        Network network(true);
+        Upstream upstream;
+        upstream.attach(network.dns);
+        int received = 0;
+        for (int i = 0; i < 128; ++i) {
+            network.deliver(queryFrame(query(u"host%1.example"_s.arg(i), TypeA, quint16(i))));
+            received += int(upstream.take().size());
+        }
+        QTRY_COMPARE((received += int(upstream.take().size()), received), 128);
+        network.deliver(queryFrame(query(u"again.example"_s, TypeA)));
+        QTest::qWait(50);
+        QCOMPARE(upstream.take().size(), 0);
+
+        // After the upstream timeout of 4 s, the guest may ask again.
+        QTest::qWait(4300);
+        network.deliver(queryFrame(query(u"again.example"_s, TypeA)));
         QVERIFY(upstream.next().isValid());
     }
 };

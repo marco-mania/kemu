@@ -43,6 +43,8 @@ constexpr quint16 kDnsClassAny = 255;
 constexpr quint32 kDefaultTtl = 30;
 constexpr int kUpstreamTimeoutMs = 4000;
 constexpr int kMaxPendingQueries = 512;
+// A share for each guest, so that one cannot block the others.
+constexpr int kMaxPendingPerClient = 128;
 
 // Answers must fit into one Ethernet frame: no IP fragmentation here.
 constexpr int kMaxUdpPayload = 1500 - 20 - 8;
@@ -470,7 +472,7 @@ void DnsServer::forwardQuery(const QByteArray &clientMac, quint32 clientIp, quin
         return;
     }
 
-    if (m_pending.size() >= kMaxPendingQueries) {
+    if (m_pending.size() >= kMaxPendingQueries || m_pendingByClient.value(clientMac) >= kMaxPendingPerClient) {
         qCDebug(KEMU) << "DnsServer: too many pending queries, dropping id" << id;
         return;
     }
@@ -487,14 +489,23 @@ void DnsServer::forwardQuery(const QByteArray &clientMac, quint32 clientIp, quin
 
     const quint64 serial = ++m_nextSerial;
     m_pending.insert(upstreamId, {clientMac, clientIp, clientPort, id, dnsPayload.mid(12, questionEnd + 4 - 12), serial});
+    ++m_pendingByClient[clientMac];
     QTimer::singleShot(kUpstreamTimeoutMs, this, [this, upstreamId, serial]() {
-        const auto it = m_pending.constFind(upstreamId);
-        if (it != m_pending.cend() && it->serial == serial)
-            m_pending.erase(it);
+        const auto it = m_pending.find(upstreamId);
+        if (it != m_pending.end() && it->serial == serial)
+            erasePending(it);
     });
 
     qCDebug(KEMU) << "DnsServer: forwarding query id" << id << "as" << upstreamId << "to" << QHostAddress(m_upstreamIp).toString();
     m_upstream->writeDatagram(query, QHostAddress(m_upstreamIp), m_upstreamPort);
+}
+
+void DnsServer::erasePending(QHash<quint16, PendingQuery>::iterator it)
+{
+    const auto count = m_pendingByClient.find(it->clientMac);
+    if (count != m_pendingByClient.end() && --count.value() <= 0)
+        m_pendingByClient.erase(count);
+    m_pending.erase(it);
 }
 
 void DnsServer::onUpstreamReadyRead()
@@ -512,7 +523,7 @@ void DnsServer::onUpstreamReadyRead()
         if (it == m_pending.end() || answer.mid(12, it->question.size()) != it->question)
             continue;
         const PendingQuery pending = it.value();
-        m_pending.erase(it);
+        erasePending(it);
 
         qToBigEndian(pending.clientId, answer.data());
         if (answer.size() > kMaxUdpPayload) {

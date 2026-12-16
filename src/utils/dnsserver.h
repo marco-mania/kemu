@@ -74,6 +74,7 @@ private:
     void sendResponse(const QByteArray &clientMac, quint32 clientIp, quint16 clientPort, const QByteArray &dnsPayload);
     void forwardQuery(const QByteArray &clientMac, quint32 clientIp, quint16 clientPort, const QByteArray &dnsPayload, qsizetype questionEnd);
     void openUpstream();
+    void erasePending(QHash<quint16, PendingQuery>::iterator it);
     void onUpstreamReadyRead();
 
     /// A record for hostname if it has a valid lease, 0 otherwise.
@@ -93,5 +94,6 @@ private:
     quint32 m_upstreamIp = 0;
     quint16 m_upstreamPort = 53;
     QHash<quint16, PendingQuery> m_pending; // key: upstream transaction id
+    QHash<QByteArray, int> m_pendingByClient; // client MAC -> entries in m_pending
     quint64 m_nextSerial = 0;
 };
