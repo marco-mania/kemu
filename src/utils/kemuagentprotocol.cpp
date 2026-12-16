@@ -578,7 +578,7 @@ bool isShareable(const QString &type)
     // Private to an implementation: ours, and Qt's internal image type.
     if (type.startsWith("application/x-kemu-"_L1) || type.startsWith("application/x-qt-"_L1))
         return false;
-    // Local file operations; version 1 moves no files.
+    // Local file operations
     static const QStringList fileOperations{
         u"x-special/gnome-copied-files"_s,
         u"application/x-kde-cutselection"_s,
