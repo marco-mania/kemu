@@ -72,11 +72,14 @@ private Q_SLOTS:
         QCOMPARE(types.first(), u"application/x-format-0"_s);
     }
 
-    void stripsFileUris()
+    void keepsShareableUris()
     {
-        QCOMPARE(MimeRules::stripFileUris("file:///a\r\nhttps://kde.org/\r\n# comment\r\nFILE:///b\n"), QByteArray("https://kde.org/\r\n# comment\r\n"));
-        QCOMPARE(MimeRules::stripFileUris("file:///a\r\n# only a comment\r\n"), QByteArray());
-        QCOMPARE(MimeRules::stripFileUris(""), QByteArray());
+        QCOMPARE(MimeRules::shareableUris("file:///a\r\nhttps://kde.org/\r\n# comment\r\nFILE:///b\n"), QByteArray("https://kde.org/\r\n# comment\r\n"));
+        QCOMPARE(MimeRules::shareableUris("HTTP://kde.org/\nmailto:a@kde.org\nhttp://x/\n"), QByteArray("HTTP://kde.org/\r\nmailto:a@kde.org\r\nhttp://x/\r\n"));
+        QCOMPARE(MimeRules::shareableUris("desktop:/a\ntrash:/b\nrecentlyused:/\nsftp://host/etc\nsmb://host/share\nfish://host/\n"), QByteArray());
+        QCOMPARE(MimeRules::shareableUris("/home/user/.ssh/id_rsa\n:https://x\nhttps\n"), QByteArray());
+        QCOMPARE(MimeRules::shareableUris("file:///a\r\n# only a comment\r\n"), QByteArray());
+        QCOMPARE(MimeRules::shareableUris(""), QByteArray());
     }
 };
 

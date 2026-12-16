@@ -38,6 +38,8 @@ bool isImage(const QString &type);
 // in other forms; the total stays within the protocol's limit.
 QStringList outgoingTypes(const QStringList &formats, bool hasText, bool hasImage);
 
-// text/uri-list without file: URIs, which mean nothing on the other side.
-QByteArray stripFileUris(const QByteArray &uriList);
+// text/uri-list with only http, https and mailto URIs. Others name local
+// files (file:, KIO's desktop:/ or trash:/) or open with local credentials
+// (sftp://, smb://); empty when nothing remains.
+QByteArray shareableUris(const QByteArray &uriList);
 }

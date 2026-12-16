@@ -343,7 +343,7 @@ std::optional<QByteArray> ClipboardSync::readType(const QMimeData *data, const Q
         return std::nullopt;
     QByteArray bytes = data->data(type);
     if (type == MimeRules::UriList) {
-        bytes = MimeRules::stripFileUris(bytes);
+        bytes = MimeRules::shareableUris(bytes);
         if (bytes.isEmpty())
             return std::nullopt;
     }
@@ -950,10 +950,11 @@ void ClipboardSync::finishFetch(Selection selection)
         receiver->deleteLater();
     }
     // file: URIs from the host name host paths; here they would open
-    // whatever lies there under the same name (section 6.6).
+    // whatever lies there under the same name. Other local schemes are
+    // dropped as well (section 6.6).
     for (auto it = fetch.done.begin(); it != fetch.done.end();) {
         if (it->first == MimeRules::UriList) {
-            it->second = MimeRules::stripFileUris(it->second);
+            it->second = MimeRules::shareableUris(it->second);
             if (it->second.isEmpty()) {
                 it = fetch.done.erase(it);
                 continue;

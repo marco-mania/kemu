@@ -569,9 +569,9 @@ std::optional<AgentClipboard::Content> AgentClipboard::snapshot(const QMimeData 
         } else {
             bytes = data->data(type);
             if (type == MimeRules::UriList) {
-                bytes = MimeRules::stripFileUris(bytes);
+                bytes = MimeRules::shareableUris(bytes);
                 if (bytes.isEmpty())
-                    continue; // only local files
+                    continue; // nothing to share
             }
         }
         if (total + bytes.size() > m_config.snapshotBudget) {
@@ -1167,11 +1167,13 @@ void AgentClipboard::finishFetch(Selection selection)
             m_staging->discard(stagedDirectory);
     });
     // file: URIs from the guest name guest paths; on the host they would
-    // open whatever lies there under the same name. The agent strips them
-    // (section 6.6), but the host does not rely on the guest for that.
+    // open whatever lies there under the same name, and KIO schemes such as
+    // desktop:/ or sftp:// would reach host files or use host credentials.
+    // The agent filters them (section 6.6), but the host does not rely on
+    // the guest for that.
     for (auto it = fetch.done.begin(); it != fetch.done.end();) {
         if (it->first == MimeRules::UriList) {
-            it->second = MimeRules::stripFileUris(it->second);
+            it->second = MimeRules::shareableUris(it->second);
             if (it->second.isEmpty()) {
                 it = fetch.done.erase(it);
                 continue;

@@ -33,7 +33,7 @@ bool isShareable(const QString &type)
         u"application/vnd.portal.files"_s,
         u"application/vnd.portal.filetransfer"_s,
         // KDE's URL list holds local URLs too, as file: or as KIO's
-        // desktop:/ and trash:/. What means something on the other side,
+        // desktop:/ and trash:/. What is safe on the other side,
         // text/uri-list carries as well.
         u"application/x-kde4-urilist"_s,
     };
@@ -84,7 +84,16 @@ QStringList outgoingTypes(const QStringList &formats, bool hasText, bool hasImag
     return types;
 }
 
-QByteArray stripFileUris(const QByteArray &uriList)
+static bool isShareableUri(const QByteArray &uri)
+{
+    const qsizetype colon = uri.indexOf(':');
+    if (colon <= 0)
+        return false;
+    const QByteArray scheme = uri.left(colon).toLower();
+    return scheme == "http" || scheme == "https" || scheme == "mailto";
+}
+
+QByteArray shareableUris(const QByteArray &uriList)
 {
     QByteArray result;
     const QList<QByteArray> lines = uriList.split('\n');
@@ -92,7 +101,7 @@ QByteArray stripFileUris(const QByteArray &uriList)
         const QByteArray trimmed = line.trimmed();
         if (trimmed.isEmpty())
             continue;
-        if (trimmed.startsWith('#') || !trimmed.toLower().startsWith("file:")) {
+        if (trimmed.startsWith('#') || isShareableUri(trimmed)) {
             result += trimmed;
             result += "\r\n";
         }

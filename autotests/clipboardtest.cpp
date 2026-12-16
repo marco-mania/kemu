@@ -431,13 +431,14 @@ private Q_SLOTS:
         QCOMPARE(qvariant_cast<QImage>(hostClipboard()->mimeData()->imageData()).size(), QSize(4, 3));
     }
 
-    // The guest's file: URIs name guest paths: the host drops them, and
-    // does not even ask for KDE's URL list.
+    // The guest's file: URIs name guest paths, and KIO schemes would reach
+    // host files or credentials: the host keeps only http(s) and mailto,
+    // and does not even ask for KDE's URL list.
     void guestFileUrisStayInTheGuest()
     {
         Rig rig = makeRig();
         QVERIFY(startSession(rig));
-        const QByteArray uris("file:///home/me/notes.txt\r\nhttps://kde.org/\r\n");
+        const QByteArray uris("file:///home/me/notes.txt\r\nhttps://kde.org/\r\ndesktop:/notes.txt\r\nsftp://build/etc/\r\n/etc/passwd\r\n");
         rig.agent->send(ClipboardOffer, offer(1, 0, {{u"application/x-kde4-urilist"_s, uris.size()}, {QString(MimeRules::UriList), uris.size()}}));
         const auto req = rig.agent->next(ClipboardRequest);
         QVERIFY(req);
@@ -448,8 +449,8 @@ private Q_SLOTS:
         QVERIFY(!hostClipboard()->mimeData()->hasFormat(u"application/x-kde4-urilist"_s));
         QVERIFY(!rig.agent->has(ClipboardRequest));
 
-        // Nothing but file: URIs: nothing of them on the host.
-        const QByteArray local("file:///home/me/notes.txt\r\n");
+        // Nothing shareable: nothing of it on the host.
+        const QByteArray local("file:///home/me/notes.txt\r\nsmb://server/share\r\n");
         rig.agent->send(ClipboardOffer, offer(2, 0, {{QString(MimeRules::UriList), local.size()}}));
         const auto again = rig.agent->next(ClipboardRequest);
         QVERIFY(again);
@@ -457,6 +458,7 @@ private Q_SLOTS:
         QTRY_VERIFY(!rig.clipboard->isFetching(Selection::Clipboard));
         QTest::qWait(30);
         QVERIFY(!hostClipboard()->mimeData()->data(MimeRules::UriList).contains("file:"));
+        QVERIFY(!hostClipboard()->mimeData()->data(MimeRules::UriList).contains("smb:"));
     }
 
     void releaseRemovesProxy()

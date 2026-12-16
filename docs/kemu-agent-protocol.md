@@ -449,7 +449,7 @@ The requester sends CLIPBOARD\_REQUEST to the owner, which responds with one or 
 - Private implementation types prefixed with `application/x-kemu-` (such as echo-prevention markers) MUST NOT be offered.
 - File transfers follow Section 6.8; senders MUST NOT offer local file-operation types (`x-special/gnome-copied-files`, `application/x-kde-cutselection`, `application/vnd.portal.files`, `application/vnd.portal.filetransfer`).
 - Senders MUST NOT offer KDE's URL list `application/x-kde4-urilist` either: its local URLs (`file:`, but also KIO's `desktop:/` and `trash:/`) mean nothing on the other side, and `text/uri-list` carries the others.
-- When serving `text/uri-list`, the owner MUST strip `file:` URIs and respond with `unavailable` if none remain. Receivers SHOULD drop `file:` URIs from a `text/uri-list` they receive as well.
+- When serving `text/uri-list`, the owner MUST keep only `http:`, `https:` and `mailto:` URIs (schemes compared case-insensitively) and respond with `unavailable` if none remain. Other URIs name local files (`file:`, KIO's `desktop:/` or `trash:/`) or open with local credentials (`sftp:`, `smb:`). Receivers SHOULD apply the same rule to a `text/uri-list` they receive.
 - `x-kde-passwordManagerHint` is the sole permitted type without `/` and passes through like any other type so receivers (such as KEMU's password filter) can enforce their own policy.
 
 ### 6.7 Rate limits
@@ -483,7 +483,7 @@ The owner includes `files` in CLIPBOARD\_OFFER (Section 6.3) only if:
 - All paths satisfy the path validation rules.
 - The listing contains at most 10,000 entries and total file bytes do not exceed `clipboard.files_limit`.
 
-Otherwise, the offer is sent without `files`. Offers with `files` MAY have an empty `types` list; `text/uri-list` continues to strip `file:` URIs (Section 6.6). Cut operations are treated identically to copy operations, leaving source files untouched.
+Otherwise, the offer is sent without `files`. Offers with `files` MAY have an empty `types` list; `text/uri-list` continues to carry only the URIs of Section 6.6. Cut operations are treated identically to copy operations, leaving source files untouched.
 
 #### 6.8.2 Messages
 
