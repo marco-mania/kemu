@@ -15,6 +15,7 @@
 #include <QUdpSocket>
 #include <QtEndian>
 
+#include <algorithm>
 #include <cstring>
 
 #include "utils/dhcpserver.h"
@@ -435,13 +436,11 @@ void DnsServer::handleQuery(const QByteArray &frame)
         addr = addressForHost(label);
 
     if (addr == 0) {
-        // Known zone, unknown name (or zone apex): NXDOMAIN / NODATA.
-        const bool exists = !label.isEmpty() && !label.contains(u'.') && [&]() {
-            for (const QString &host : m_hostByMac)
-                if (host == label)
-                    return true;
-            return false;
-        }();
+        // NXDOMAIN for unknown names, NODATA for known ones without an
+        // address. The apex always exists: NXDOMAIN for it would deny every
+        // name below (RFC 8020).
+        const bool known = !label.contains(u'.') && std::find(m_hostByMac.cbegin(), m_hostByMac.cend(), label) != m_hostByMac.cend();
+        const bool exists = label.isEmpty() || known;
         buildResponse(exists ? 0 : 3, true, {}, 0);
         if (exists)
             qCDebug(KEMU) << "DnsServer: NODATA for" << qname;

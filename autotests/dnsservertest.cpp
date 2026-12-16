@@ -380,6 +380,28 @@ private Q_SLOTS:
         QCOMPARE(response.answers, 0);
     }
 
+    void zoneApexGetsNoData_data()
+    {
+        QTest::addColumn<quint16>("type");
+        QTest::newRow("A") << TypeA;
+        QTest::newRow("AAAA") << TypeAaaa;
+        QTest::newRow("ANY") << TypeAny;
+        QTest::newRow("MX") << TypeMx;
+    }
+
+    void zoneApexGetsNoData()
+    {
+        // NXDOMAIN would tell resolvers that no host exists (RFC 8020).
+        QFETCH(quint16, type);
+        Network network;
+        network.dns.addHost(u"web"_s, Web);
+        network.lease(Web, First);
+        const Response response = network.ask(query(u"Test-Net.Internal"_s, type));
+        QCOMPARE(response.rcode(), NoError);
+        QVERIFY(response.hasFlag(Aa));
+        QCOMPARE(response.answers, 0);
+    }
+
     void hostWithoutLeaseGetsNoData()
     {
         Network network;
