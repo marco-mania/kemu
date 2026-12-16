@@ -85,6 +85,8 @@ target_sources(
           utils/qmpclient.h
           ${CMAKE_SOURCE_DIR}/agent/common/clipboardfiles.cpp
           ${CMAKE_SOURCE_DIR}/agent/common/clipboardfiles.h
+          ${CMAKE_SOURCE_DIR}/agent/common/mimerules.cpp
+          ${CMAKE_SOURCE_DIR}/agent/common/mimerules.h
           utils/guestagentclient.cpp
           utils/guestagentclient.h
           utils/kemuagentclient.cpp

@@ -115,10 +115,19 @@ ecm_add_test(${CMAKE_SOURCE_DIR}/agent/autotests/agentclipboardfilestest.cpp
              LINK_LIBRARIES Qt6::Core Qt6::Test)
 target_include_directories(clipboardfilestest PRIVATE ${CMAKE_SOURCE_DIR}/agent/common)
 
+# Which clipboard types cross the port. The test is kemu-agent's, as is the
+# code.
+ecm_add_test(${CMAKE_SOURCE_DIR}/agent/autotests/agentmimerulestest.cpp
+             ${CMAKE_SOURCE_DIR}/agent/common/mimerules.cpp
+             TEST_NAME mimerulestest
+             LINK_LIBRARIES Qt6::Core Qt6::Test)
+target_include_directories(mimerulestest PRIVATE ${CMAKE_SOURCE_DIR}/agent/common)
+
 # Clipboard sharing through kemu-agent, against a scripted agent.
 ecm_add_test(clipboardtest.cpp
              ${CMAKE_SOURCE_DIR}/src/dbusdisplay/clipboard.cpp
              ${CMAKE_SOURCE_DIR}/agent/common/clipboardfiles.cpp
+             ${CMAKE_SOURCE_DIR}/agent/common/mimerules.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/kemuagentclient.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/kemuagentprotocol.cpp
              TEST_NAME clipboardtest

@@ -42,6 +42,9 @@ class ClipboardSync : public QObject
     Q_OBJECT
 
 public:
+    // Marks what this agent put on the guest clipboard for the host.
+    static constexpr auto ProxyMarker = "application/x-kemu-agent-proxy"_L1;
+
     struct Config {
         int settleMs = 50;
         int primarySettleMs = 250;

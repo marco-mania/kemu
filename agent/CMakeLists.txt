@@ -51,7 +51,7 @@ add_library(kemuagent_core STATIC
     src/graphicsinfo.cpp
     src/layoutreporter.cpp
     src/logging.cpp
-    src/mimerules.cpp
+    common/mimerules.cpp
     src/portconnection.cpp
     src/session.cpp)
 target_include_directories(kemuagent_core PUBLIC src common)

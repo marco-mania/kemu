@@ -35,8 +35,6 @@ inline constexpr quint32 MaxBodySize = 1024 * 1024; // section 4.1
 inline constexpr quint32 MaxHandshakeBodySize = 4096; // section 5.3
 inline constexpr int MaxNesting = 8; // section 4.2
 inline constexpr qsizetype MaxTextSize = 4096; // section 4.2
-inline constexpr qsizetype MaxMimeTypeSize = 255; // section 6.6
-inline constexpr int MaxOfferTypes = 64; // section 6.3
 inline constexpr int MaxOutputs = 16; // section 7.1
 inline constexpr int MaxCapsets = 64; // section 7.5
 inline constexpr quint64 MaxCapsetId = 63; // section 7.5
@@ -240,21 +238,4 @@ inline constexpr uint Drm = 6; // DRM native context
 
 // Refuses reports outside the limits of section 7.5.
 std::optional<GuestGraphics> parseGraphicsInfo(const QCborMap &body);
-
-// Which clipboard types cross the port (section 6.6).
-namespace Mime
-{
-inline constexpr auto Utf8Text = "text/plain;charset=utf-8"_L1;
-inline constexpr auto PlainText = "text/plain"_L1;
-inline constexpr auto Png = "image/png"_L1;
-inline constexpr auto UriList = "text/uri-list"_L1;
-inline constexpr auto PasswordHint = "x-kde-passwordManagerHint"_L1;
-
-bool isWellFormed(const QString &type);
-// Well formed, not private to an implementation, not a local file operation.
-bool isShareable(const QString &type);
-bool isImage(const QString &type);
-// text/uri-list without file: URIs; empty when nothing else remains.
-QByteArray stripFileUris(const QByteArray &uriList);
-}
 }

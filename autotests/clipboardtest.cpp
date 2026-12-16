@@ -21,6 +21,7 @@
 #include <sys/socket.h>
 
 #include "dbusdisplay/clipboard.h"
+#include "mimerules.h"
 #include "scriptedagent.h"
 
 using namespace Qt::StringLiterals;
@@ -159,7 +160,7 @@ private:
     // Guest content on the host: offer, requests answered, proxy set.
     void putGuestText(Rig &rig, quint64 serial, const QByteArray &text)
     {
-        rig.agent->send(ClipboardOffer, offer(serial, rig.clipboard->localSerial(Selection::Clipboard), {{QString(Mime::Utf8Text), text.size()}}));
+        rig.agent->send(ClipboardOffer, offer(serial, rig.clipboard->localSerial(Selection::Clipboard), {{QString(MimeRules::Utf8Text), text.size()}}));
         const auto req = rig.agent->next(ClipboardRequest);
         QVERIFY(req);
         rig.agent->send(ClipboardData, data(Fields::uint(req->body, "id"_L1).value(), text));
@@ -195,10 +196,10 @@ private Q_SLOTS:
         QCOMPARE(Fields::uint(first->body, "selection"_L1), std::optional<quint64>(0));
         QCOMPARE(serialOf(*first), quint64(1));
         QCOMPARE(Fields::uint(first->body, "seen"_L1), std::optional<quint64>(0));
-        QVERIFY(typesOf(*first).contains(Mime::Utf8Text));
-        QVERIFY(typesOf(*first).contains(Mime::PlainText));
+        QVERIFY(typesOf(*first).contains(MimeRules::Utf8Text));
+        QVERIFY(typesOf(*first).contains(MimeRules::PlainText));
         const QCborMap sizes = Fields::map(first->body, "sizes"_L1).value();
-        QCOMPARE(Fields::uint(sizes, Mime::Utf8Text), std::optional<quint64>(5));
+        QCOMPARE(Fields::uint(sizes, MimeRules::Utf8Text), std::optional<quint64>(5));
         QCOMPARE(rig.clipboard->owner(Selection::Clipboard), AgentClipboard::Owner::Local);
         // The offscreen platform has no selection to share.
         QTest::qWait(50);
@@ -212,7 +213,7 @@ private Q_SLOTS:
         QVERIFY(startSession(rig, {u"clipboard"_s}, 1000));
         const quint64 serial = serialOf(*rig.agent->next(ClipboardOffer));
 
-        rig.agent->send(ClipboardRequest, request(7, serial, Mime::Utf8Text));
+        rig.agent->send(ClipboardRequest, request(7, serial, MimeRules::Utf8Text));
         const auto reply = rig.agent->next(ClipboardData);
         QVERIFY(reply);
         QCOMPARE(Fields::uint(reply->body, "id"_L1), std::optional<quint64>(7));
@@ -225,16 +226,16 @@ private Q_SLOTS:
             const auto fail = rig.agent->next(ClipboardFail);
             return fail ? Fields::text(fail->body, "reason"_L1).value_or(QString()) : QString();
         };
-        QCOMPARE(failure(request(8, serial + 1, Mime::Utf8Text)), QString(Reason::Stale));
+        QCOMPARE(failure(request(8, serial + 1, MimeRules::Utf8Text)), QString(Reason::Stale));
         QCOMPARE(failure(request(9, serial, Html)), QString(Reason::NotOffered));
 
         setHostText(QString(2000, u'x'));
         const quint64 bigSerial = serialOf(*rig.agent->next(ClipboardOffer));
-        QCOMPARE(failure(request(10, bigSerial, Mime::Utf8Text)), QString(Reason::TooLarge));
-        QCOMPARE(failure(request(11, serial, Mime::Utf8Text)), QString(Reason::Stale));
+        QCOMPARE(failure(request(10, bigSerial, MimeRules::Utf8Text)), QString(Reason::TooLarge));
+        QCOMPARE(failure(request(11, serial, MimeRules::Utf8Text)), QString(Reason::Stale));
 
         rig.clipboard->setDirection(ClipboardDirection::ToHost);
-        QCOMPARE(failure(request(12, bigSerial, Mime::Utf8Text)), QString(Reason::Denied));
+        QCOMPARE(failure(request(12, bigSerial, MimeRules::Utf8Text)), QString(Reason::Denied));
 
         // A request without id is answered with ERROR.
         rig.agent->send(ClipboardRequest, QCborMap{{u"selection"_s, 0}, {u"serial"_s, 1}, {u"type"_s, u"text/plain"_s}});
@@ -325,7 +326,7 @@ private Q_SLOTS:
         QVERIFY(first);
         // Text for everything Qt reads as text (the URLs here), one image
         // with PNG preferred at the end, no private types.
-        QCOMPARE(typesOf(*first), QStringList({QString(Mime::Utf8Text), u"text/uri-list"_s, u"image/png"_s}));
+        QCOMPARE(typesOf(*first), QStringList({QString(MimeRules::Utf8Text), u"text/uri-list"_s, u"image/png"_s}));
 
         // The guest cannot open the host's files.
         rig.agent->send(ClipboardRequest, request(1, serialOf(*first), u"text/uri-list"_s));
@@ -357,7 +358,7 @@ private Q_SLOTS:
         rig.agent->send(ClipboardOffer,
                         offer(1,
                               0,
-                              {{QString(Mime::Utf8Text), 10},
+                              {{QString(MimeRules::Utf8Text), 10},
                                {QString(Html), 17},
                                {u"application/x-kemu-agent-proxy"_s, -1},
                                {u"TARGETS"_s, -1},
@@ -372,14 +373,14 @@ private Q_SLOTS:
             asked.append(type);
             ids.insert(type, Fields::uint(req->body, "id"_L1).value());
         }
-        QCOMPARE(asked, QList<QString>({QString(Mime::Utf8Text), QString(Html)}));
+        QCOMPARE(asked, QList<QString>({QString(MimeRules::Utf8Text), QString(Html)}));
         QVERIFY(rig.clipboard->isFetching(Selection::Clipboard));
 
         rig.agent->send(ClipboardData, data(ids.value(Html), "<b>guest</b> text"));
         QTest::qWait(30);
         // Nothing on the host until everything arrived.
         QVERIFY(!hostHasProxy());
-        rig.agent->send(ClipboardData, data(ids.value(QString(Mime::Utf8Text)), "guest text"));
+        rig.agent->send(ClipboardData, data(ids.value(QString(MimeRules::Utf8Text)), "guest text"));
 
         QTRY_VERIFY(hostHasProxy());
         const QMimeData *onHost = hostClipboard()->mimeData();
@@ -421,11 +422,11 @@ private Q_SLOTS:
         QVERIFY(!hostClipboard()->mimeData()->hasImage());
 
         // Nor when it claims to be a PNG.
-        putGuestData(rig, 2, QString(Mime::Png), bmp);
+        putGuestData(rig, 2, QString(MimeRules::Png), bmp);
         QVERIFY(!hostClipboard()->mimeData()->hasImage());
 
         // A PNG is an image, which Qt offers in other formats too.
-        putGuestData(rig, 3, QString(Mime::Png), png);
+        putGuestData(rig, 3, QString(MimeRules::Png), png);
         QVERIFY(hostClipboard()->mimeData()->hasImage());
         QCOMPARE(qvariant_cast<QImage>(hostClipboard()->mimeData()->imageData()).size(), QSize(4, 3));
     }
@@ -437,25 +438,25 @@ private Q_SLOTS:
         Rig rig = makeRig();
         QVERIFY(startSession(rig));
         const QByteArray uris("file:///home/me/notes.txt\r\nhttps://kde.org/\r\n");
-        rig.agent->send(ClipboardOffer, offer(1, 0, {{u"application/x-kde4-urilist"_s, uris.size()}, {QString(Mime::UriList), uris.size()}}));
+        rig.agent->send(ClipboardOffer, offer(1, 0, {{u"application/x-kde4-urilist"_s, uris.size()}, {QString(MimeRules::UriList), uris.size()}}));
         const auto req = rig.agent->next(ClipboardRequest);
         QVERIFY(req);
-        QCOMPARE(Fields::text(req->body, "type"_L1).value(), QString(Mime::UriList));
+        QCOMPARE(Fields::text(req->body, "type"_L1).value(), QString(MimeRules::UriList));
         rig.agent->send(ClipboardData, data(Fields::uint(req->body, "id"_L1).value(), uris));
         QTRY_VERIFY(hostHasProxy());
-        QCOMPARE(hostClipboard()->mimeData()->data(Mime::UriList), QByteArray("https://kde.org/\r\n"));
+        QCOMPARE(hostClipboard()->mimeData()->data(MimeRules::UriList), QByteArray("https://kde.org/\r\n"));
         QVERIFY(!hostClipboard()->mimeData()->hasFormat(u"application/x-kde4-urilist"_s));
         QVERIFY(!rig.agent->has(ClipboardRequest));
 
         // Nothing but file: URIs: nothing of them on the host.
         const QByteArray local("file:///home/me/notes.txt\r\n");
-        rig.agent->send(ClipboardOffer, offer(2, 0, {{QString(Mime::UriList), local.size()}}));
+        rig.agent->send(ClipboardOffer, offer(2, 0, {{QString(MimeRules::UriList), local.size()}}));
         const auto again = rig.agent->next(ClipboardRequest);
         QVERIFY(again);
         rig.agent->send(ClipboardData, data(Fields::uint(again->body, "id"_L1).value(), local));
         QTRY_VERIFY(!rig.clipboard->isFetching(Selection::Clipboard));
         QTest::qWait(30);
-        QVERIFY(!hostClipboard()->mimeData()->data(Mime::UriList).contains("file:"));
+        QVERIFY(!hostClipboard()->mimeData()->data(MimeRules::UriList).contains("file:"));
     }
 
     void releaseRemovesProxy()
@@ -476,7 +477,7 @@ private Q_SLOTS:
         Rig rig = makeRig();
         QVERIFY(startSession(rig));
         putGuestText(rig, 5, "five");
-        rig.agent->send(ClipboardOffer, offer(4, 0, {{QString(Mime::Utf8Text), 4}}));
+        rig.agent->send(ClipboardOffer, offer(4, 0, {{QString(MimeRules::Utf8Text), 4}}));
         QTest::qWait(50);
         QVERIFY(!rig.agent->has(ClipboardRequest));
         QCOMPARE(rig.clipboard->peerSerial(Selection::Clipboard), quint64(5));
@@ -490,14 +491,14 @@ private Q_SLOTS:
         QVERIFY(startSession(rig));
         QCOMPARE(serialOf(*rig.agent->next(ClipboardOffer)), quint64(1));
 
-        rig.agent->send(ClipboardOffer, offer(1, 0, {{QString(Mime::Utf8Text), 5}}));
+        rig.agent->send(ClipboardOffer, offer(1, 0, {{QString(MimeRules::Utf8Text), 5}}));
         QTest::qWait(50);
         QVERIFY(!rig.agent->has(ClipboardRequest));
         QCOMPARE(rig.clipboard->owner(Selection::Clipboard), AgentClipboard::Owner::Local);
         QCOMPARE(rig.clipboard->peerSerial(Selection::Clipboard), quint64(1));
 
         // Having seen the host's offer, the guest's next one is accepted.
-        rig.agent->send(ClipboardOffer, offer(2, 1, {{QString(Mime::Utf8Text), 5}}));
+        rig.agent->send(ClipboardOffer, offer(2, 1, {{QString(MimeRules::Utf8Text), 5}}));
         QVERIFY(rig.agent->next(ClipboardRequest));
     }
 
@@ -505,7 +506,7 @@ private Q_SLOTS:
     {
         Rig rig = makeRig();
         QVERIFY(startSession(rig));
-        rig.agent->send(ClipboardOffer, offer(1, 0, {{QString(Mime::Utf8Text), 5}}));
+        rig.agent->send(ClipboardOffer, offer(1, 0, {{QString(MimeRules::Utf8Text), 5}}));
         const auto req = rig.agent->next(ClipboardRequest);
         QVERIFY(req);
         setHostText(u"host wins"_s);
@@ -526,7 +527,7 @@ private Q_SLOTS:
         config.settleMs = 200;
         Rig rig = makeRig(ClipboardDirection::Both, config);
         QVERIFY(startSession(rig));
-        rig.agent->send(ClipboardOffer, offer(1, 0, {{QString(Mime::Utf8Text), 5}}));
+        rig.agent->send(ClipboardOffer, offer(1, 0, {{QString(MimeRules::Utf8Text), 5}}));
         const auto req = rig.agent->next(ClipboardRequest);
         QVERIFY(req);
         setHostText(u"newer on the host"_s);
@@ -558,7 +559,7 @@ private Q_SLOTS:
     {
         Rig rig = makeRig();
         QVERIFY(startSession(rig));
-        rig.agent->send(ClipboardOffer, offer(1, 0, {{QString(Mime::Utf8Text), 2}, {QString(Html), 9}}));
+        rig.agent->send(ClipboardOffer, offer(1, 0, {{QString(MimeRules::Utf8Text), 2}, {QString(Html), 9}}));
         const auto first = rig.agent->next(ClipboardRequest);
         const auto second = rig.agent->next(ClipboardRequest);
         QVERIFY(first && second);
@@ -573,7 +574,7 @@ private Q_SLOTS:
     {
         Rig rig = makeRig();
         QVERIFY(startSession(rig));
-        rig.agent->send(ClipboardOffer, offer(1, 0, {{QString(Mime::Utf8Text), 2}}));
+        rig.agent->send(ClipboardOffer, offer(1, 0, {{QString(MimeRules::Utf8Text), 2}}));
         const auto req = rig.agent->next(ClipboardRequest);
         QVERIFY(req);
         const auto cancel = rig.agent->next(ClipboardCancel, 2000);
@@ -590,10 +591,10 @@ private Q_SLOTS:
         QVERIFY(startSession(rig));
 
         // Announced too large: not even asked for.
-        rig.agent->send(ClipboardOffer, offer(1, 0, {{QString(Html), 1000}, {QString(Mime::Utf8Text), 4}}));
+        rig.agent->send(ClipboardOffer, offer(1, 0, {{QString(Html), 1000}, {QString(MimeRules::Utf8Text), 4}}));
         const auto req = rig.agent->next(ClipboardRequest);
         QVERIFY(req);
-        QCOMPARE(Fields::text(req->body, "type"_L1), std::optional(QString(Mime::Utf8Text)));
+        QCOMPARE(Fields::text(req->body, "type"_L1), std::optional(QString(MimeRules::Utf8Text)));
         QTest::qWait(30);
         QVERIFY(!rig.agent->has(ClipboardRequest));
 
@@ -612,7 +613,7 @@ private Q_SLOTS:
         QVERIFY(startSession(rig));
         QVERIFY(rig.agent->next(ClipboardOffer));
 
-        setHost({{QString(Mime::Utf8Text), "hunter2"}, {QString(Mime::PasswordHint), "secret"}});
+        setHost({{QString(MimeRules::Utf8Text), "hunter2"}, {QString(MimeRules::PasswordHint), "secret"}});
         // The older offer is withdrawn, the password not offered.
         QVERIFY(rig.agent->next(ClipboardRelease));
         QTest::qWait(50);
@@ -622,7 +623,7 @@ private Q_SLOTS:
         rig.clipboard->setFilterPasswords(false);
         const auto shared = rig.agent->next(ClipboardOffer);
         QVERIFY(shared);
-        QVERIFY(typesOf(*shared).contains(Mime::PasswordHint));
+        QVERIFY(typesOf(*shared).contains(MimeRules::PasswordHint));
 
         // And on again withdraws it.
         rig.clipboard->setFilterPasswords(true);
@@ -635,12 +636,12 @@ private Q_SLOTS:
         QVERIFY(startSession(rig));
         putGuestText(rig, 1, "older guest copy");
 
-        rig.agent->send(ClipboardOffer, offer(2, 0, {{QString(Mime::Utf8Text), 7}, {QString(Mime::PasswordHint), 6}}));
+        rig.agent->send(ClipboardOffer, offer(2, 0, {{QString(MimeRules::Utf8Text), 7}, {QString(MimeRules::PasswordHint), 6}}));
         for (int i = 0; i < 2; ++i) {
             const auto req = rig.agent->next(ClipboardRequest);
             QVERIFY(req);
             const QString type = Fields::text(req->body, "type"_L1).value();
-            rig.agent->send(ClipboardData, data(Fields::uint(req->body, "id"_L1).value(), type == Mime::PasswordHint ? "secret" : "hunter2"));
+            rig.agent->send(ClipboardData, data(Fields::uint(req->body, "id"_L1).value(), type == MimeRules::PasswordHint ? "secret" : "hunter2"));
         }
         // The older proxy goes; the password never arrives.
         QTRY_VERIFY(!hostHasProxy());
@@ -678,7 +679,7 @@ private Q_SLOTS:
 
         rig.clipboard->setDirection(ClipboardDirection::ToGuest);
         QVERIFY(rig.agent->next(Policy));
-        rig.agent->send(ClipboardOffer, offer(3, 0, {{QString(Mime::Utf8Text), 3}}));
+        rig.agent->send(ClipboardOffer, offer(3, 0, {{QString(MimeRules::Utf8Text), 3}}));
         QTRY_COMPARE(rig.clipboard->peerSerial(Selection::Clipboard), quint64(3));
         QVERIFY(!rig.agent->has(ClipboardRequest));
     }
@@ -688,7 +689,7 @@ private Q_SLOTS:
         Rig rig = makeRig();
         QVERIFY(startSession(rig));
         // Not shared by default: a PRIMARY offer is refused.
-        rig.agent->send(ClipboardOffer, offer(1, 0, {{QString(Mime::Utf8Text), 3}}, 1));
+        rig.agent->send(ClipboardOffer, offer(1, 0, {{QString(MimeRules::Utf8Text), 3}}, 1));
         QTRY_COMPARE(rig.clipboard->peerSerial(Selection::Primary), quint64(1));
         QVERIFY(!rig.agent->has(ClipboardRequest));
 
@@ -776,7 +777,7 @@ private Q_SLOTS:
         const auto fail = rig.agent->next(ClipboardFail);
         QVERIFY(fail);
         QCOMPARE(Fields::text(fail->body, "reason"_L1), std::optional(QString(Reason::Denied)));
-        QCborMap guestOffer = offer(1, 1, {{QString(Mime::Utf8Text), 2}});
+        QCborMap guestOffer = offer(1, 1, {{QString(MimeRules::Utf8Text), 2}});
         guestOffer.insert(u"files"_s, QCborMap{{u"count"_s, 1}, {u"size"_s, 5}});
         rig.agent->send(ClipboardOffer, guestOffer);
         QVERIFY(rig.agent->next(ClipboardRequest));
@@ -1010,7 +1011,7 @@ private Q_SLOTS:
         rig.clipboard->setShareFiles(true);
         QVERIFY(startSession(rig, fileCaps()));
 
-        QCborMap guestOffer = offer(1, 0, {{QString(Mime::Utf8Text), 5}});
+        QCborMap guestOffer = offer(1, 0, {{QString(MimeRules::Utf8Text), 5}});
         guestOffer.insert(u"files"_s, QCborMap{{u"count"_s, 1}, {u"size"_s, 4}});
         rig.agent->send(ClipboardOffer, guestOffer);
         const auto request = rig.agent->next(ClipboardRequest);

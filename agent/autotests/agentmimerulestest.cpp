@@ -30,7 +30,8 @@ private Q_SLOTS:
         QTest::newRow("longest") << (u"text/"_s + QString(250, u'a')) << true << true;
         QTest::newRow("non-ascii") << u"text/plän"_s << false << false;
         QTest::newRow("control") << u"text/pl\tain"_s << false << false;
-        QTest::newRow("our marker") << u"application/x-kemu-agent-proxy"_s << true << false;
+        QTest::newRow("agent marker") << u"application/x-kemu-agent-proxy"_s << true << false;
+        QTest::newRow("viewer marker") << u"application/x-kemu-guest-proxy"_s << true << false;
         QTest::newRow("qt internal") << u"application/x-qt-image"_s << true << false;
         QTest::newRow("cut") << u"application/x-kde-cutselection"_s << true << false;
         QTest::newRow("gnome files") << u"x-special/gnome-copied-files"_s << true << false;

@@ -16,6 +16,7 @@
 #include <QStandardPaths>
 
 #include "kemu_dbusdisplay_debug.h"
+#include "mimerules.h"
 
 using namespace KemuAgentProtocol;
 
@@ -302,9 +303,9 @@ int AgentClipboard::openFileRequests() const
 
 QStringList AgentClipboard::localFilePaths(const QMimeData *data) const
 {
-    if (!data || !data->hasFormat(Mime::UriList))
+    if (!data || !data->hasFormat(MimeRules::UriList))
         return {};
-    return ClipboardFiles::localFiles(data->data(Mime::UriList));
+    return ClipboardFiles::localFiles(data->data(MimeRules::UriList));
 }
 
 bool AgentClipboard::isStagedEcho(const QStringList &paths) const
@@ -512,7 +513,7 @@ bool AgentClipboard::isSecret(const Content &content)
 {
     // Convention of KeePassXC, Klipper and others for password entries.
     for (const auto &[type, data] : content) {
-        if (type == Mime::PasswordHint && data == "secret")
+        if (type == MimeRules::PasswordHint && data == "secret")
             return true;
     }
     return false;
@@ -530,35 +531,35 @@ std::optional<AgentClipboard::Content> AgentClipboard::snapshot(const QMimeData 
     QStringList types;
     QString image;
     for (const QString &format : formats) {
-        if (!Mime::isShareable(format) || types.contains(format))
+        if (!MimeRules::isShareable(format) || types.contains(format))
             continue;
         // One image format is enough: the guest converts on demand, and
         // every further one costs the source an encoding.
-        if (Mime::isImage(format)) {
-            if (image.isEmpty() || (format == Mime::Png && image != Mime::Png))
+        if (MimeRules::isImage(format)) {
+            if (image.isEmpty() || (format == MimeRules::Png && image != MimeRules::Png))
                 image = format;
             continue;
         }
         types.append(format);
     }
     if (image.isEmpty() && data->hasImage())
-        image = Mime::Png;
+        image = MimeRules::Png;
     if (!image.isEmpty())
         types.append(image);
-    if (data->hasText() && !types.contains(Mime::Utf8Text)) {
-        const qsizetype plain = types.indexOf(Mime::PlainText);
-        types.insert(plain >= 0 ? plain : 0, QString(Mime::Utf8Text));
+    if (data->hasText() && !types.contains(MimeRules::Utf8Text)) {
+        const qsizetype plain = types.indexOf(MimeRules::PlainText);
+        types.insert(plain >= 0 ? plain : 0, QString(MimeRules::Utf8Text));
     }
-    while (types.size() > MaxOfferTypes)
+    while (types.size() > MimeRules::MaxOfferTypes)
         types.removeAt(types.size() - (image.isEmpty() ? 1 : 2)); // the image at the end stays
 
     Content content;
     qint64 total = 0;
     for (const QString &type : std::as_const(types)) {
         QByteArray bytes;
-        if (type == Mime::Utf8Text && !data->hasFormat(type)) {
+        if (type == MimeRules::Utf8Text && !data->hasFormat(type)) {
             bytes = data->text().toUtf8();
-        } else if (type == Mime::Png && !data->hasFormat(type)) {
+        } else if (type == MimeRules::Png && !data->hasFormat(type)) {
             const QImage picture = qvariant_cast<QImage>(data->imageData());
             if (picture.isNull())
                 continue;
@@ -567,8 +568,8 @@ std::optional<AgentClipboard::Content> AgentClipboard::snapshot(const QMimeData 
             picture.save(&buffer, "PNG");
         } else {
             bytes = data->data(type);
-            if (type == Mime::UriList) {
-                bytes = Mime::stripFileUris(bytes);
+            if (type == MimeRules::UriList) {
+                bytes = MimeRules::stripFileUris(bytes);
                 if (bytes.isEmpty())
                     continue; // only local files
             }
@@ -639,7 +640,7 @@ void AgentClipboard::examineHost(Selection selection, bool force)
     }
     if (s.owner == Owner::Peer && !s.peerText.isNull()) {
         for (const auto &[type, bytes] : shared) {
-            if (type == Mime::Utf8Text && bytes == s.peerText) {
+            if (type == MimeRules::Utf8Text && bytes == s.peerText) {
                 qCDebug(KEMU_DBUSDISPLAY) << "Clipboard: host holds the guest's content again, not offered";
                 return;
             }
@@ -854,7 +855,7 @@ void AgentClipboard::handleOffer(const QCborMap &body)
     const auto serial = Fields::uint(body, "serial"_L1);
     const auto seen = Fields::uint(body, "seen"_L1);
     const auto types = Fields::textList(body, "types"_L1);
-    if (!selection || !serial || !seen || !types || types->size() > MaxOfferTypes) {
+    if (!selection || !serial || !seen || !types || types->size() > MimeRules::MaxOfferTypes) {
         badMessage(ClipboardOffer);
         return;
     }
@@ -888,7 +889,7 @@ void AgentClipboard::handleOffer(const QCborMap &body)
     s.offeredSecret = false;
     s.peerTypes.clear();
     for (const QString &type : *types) {
-        if (Mime::isWellFormed(type))
+        if (MimeRules::isWellFormed(type))
             s.peerTypes.append(type);
     }
     qCDebug(KEMU_DBUSDISPLAY) << "Clipboard: the guest offers" << selectionName(*selection) << *serial << s.peerTypes;
@@ -935,13 +936,13 @@ void AgentClipboard::startFetch(Selection selection, const QCborMap &sizes, cons
     fetch.serial = s.peerSerial;
 
     // One image format is enough: from PNG, Qt offers the others on the host.
-    const bool hasPng = s.peerTypes.contains(Mime::Png);
+    const bool hasPng = s.peerTypes.contains(MimeRules::Png);
     bool imageTaken = false;
     for (const QString &type : std::as_const(s.peerTypes)) {
-        if (!Mime::isShareable(type))
+        if (!MimeRules::isShareable(type))
             continue;
-        if (Mime::isImage(type)) {
-            if (imageTaken || (hasPng && type != Mime::Png))
+        if (MimeRules::isImage(type)) {
+            if (imageTaken || (hasPng && type != MimeRules::Png))
                 continue;
             imageTaken = true;
         }
@@ -1169,8 +1170,8 @@ void AgentClipboard::finishFetch(Selection selection)
     // open whatever lies there under the same name. The agent strips them
     // (section 6.6), but the host does not rely on the guest for that.
     for (auto it = fetch.done.begin(); it != fetch.done.end();) {
-        if (it->first == Mime::UriList) {
-            it->second = Mime::stripFileUris(it->second);
+        if (it->first == MimeRules::UriList) {
+            it->second = MimeRules::stripFileUris(it->second);
             if (it->second.isEmpty()) {
                 it = fetch.done.erase(it);
                 continue;
@@ -1206,13 +1207,13 @@ void AgentClipboard::finishFetch(Selection selection)
     bool imageSet = false;
     for (const auto &[type, bytes] : fetch.done) {
         data->setData(type, bytes);
-        if (type == Mime::Utf8Text)
+        if (type == MimeRules::Utf8Text)
             text = bytes;
         // Only PNG becomes an image, read as PNG and nothing else: guessing
         // the format from the content would hand the guest's bytes to any
         // image plugin installed on the host. The agent offers every image
         // as PNG; other types reach the host as they came.
-        if (!imageSet && type == Mime::Png) {
+        if (!imageSet && type == MimeRules::Png) {
             QImage picture;
             if (picture.loadFromData(bytes, "PNG")) {
                 data->setImageData(picture);
@@ -1220,12 +1221,12 @@ void AgentClipboard::finishFetch(Selection selection)
             }
         }
     }
-    if (!text.isNull() && !data->hasFormat(Mime::PlainText))
+    if (!text.isNull() && !data->hasFormat(MimeRules::PlainText))
         data->setText(QString::fromUtf8(text));
     if (!fetch.filePaths.isEmpty()) {
         // The staged copies, ahead of whatever other URIs the guest sent.
         const QByteArray uris = ClipboardFiles::uriList(fetch.filePaths);
-        data->setData(Mime::UriList, uris + data->data(Mime::UriList));
+        data->setData(MimeRules::UriList, uris + data->data(MimeRules::UriList));
         data->setData(GnomeCopiedFiles, "copy\n" + uris.trimmed().replace("\r\n", "\n"));
     }
     data->setData(ProxyMarker, QByteArray::number(fetch.serial));

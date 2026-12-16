@@ -12,16 +12,18 @@
 
 using namespace Qt::StringLiterals;
 
-// Which clipboard types cross the port, and how (section 6.6).
+// Which clipboard types cross the port, and how (section 6.6). Qt Core only
+// and shared with KEMU, so it must build with Qt 6.5.
 namespace MimeRules
 {
+inline constexpr qsizetype MaxTypeSize = 255; // section 6.6
+inline constexpr int MaxOfferTypes = 64; // section 6.3
+
 inline constexpr auto Utf8Text = "text/plain;charset=utf-8"_L1;
 inline constexpr auto PlainText = "text/plain"_L1;
 inline constexpr auto Png = "image/png"_L1;
 inline constexpr auto UriList = "text/uri-list"_L1;
 inline constexpr auto PasswordHint = "x-kde-passwordManagerHint"_L1;
-// Marks what this agent put on the guest clipboard for the host (private).
-inline constexpr auto ProxyMarker = "application/x-kemu-agent-proxy"_L1;
 
 // A MIME type as the protocol carries it: printable ASCII, at most 255
 // bytes, with a "/" - or KDE's password manager hint.

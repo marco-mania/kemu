@@ -438,47 +438,6 @@ private Q_SLOTS:
         QFETCH(QCborMap, body);
         QVERIFY(!parseGraphicsInfo(body));
     }
-
-    void mimeTypes_data()
-    {
-        QTest::addColumn<QString>("type");
-        QTest::addColumn<bool>("wellFormed");
-        QTest::addColumn<bool>("shareable");
-        QTest::newRow("text") << u"text/plain;charset=utf-8"_s << true << true;
-        QTest::newRow("custom") << u"application/x-openoffice-embed-source-xml;windows_formatname=\"Star Embed Source (XML)\""_s << true << true;
-        QTest::newRow("password hint") << u"x-kde-passwordManagerHint"_s << true << true;
-        QTest::newRow("x11 target") << u"TARGETS"_s << false << false;
-        QTest::newRow("utf8 atom") << u"UTF8_STRING"_s << false << false;
-        QTest::newRow("empty") << QString() << false << false;
-        QTest::newRow("too long") << (u"text/"_s + QString(251, u'a')) << false << false;
-        QTest::newRow("longest") << (u"text/"_s + QString(250, u'a')) << true << true;
-        QTest::newRow("non-ascii") << u"text/plän"_s << false << false;
-        QTest::newRow("control") << u"text/pl\tain"_s << false << false;
-        QTest::newRow("our marker") << u"application/x-kemu-guest-proxy"_s << true << false;
-        QTest::newRow("agent marker") << u"application/x-kemu-agent-proxy"_s << true << false;
-        QTest::newRow("qt internal") << u"application/x-qt-image"_s << true << false;
-        QTest::newRow("cut") << u"application/x-kde-cutselection"_s << true << false;
-        QTest::newRow("gnome files") << u"x-special/gnome-copied-files"_s << true << false;
-        QTest::newRow("portal files") << u"application/vnd.portal.filetransfer"_s << true << false;
-        QTest::newRow("kde uri list") << u"application/x-kde4-urilist"_s << true << false;
-        QTest::newRow("uri list") << u"text/uri-list"_s << true << true;
-    }
-
-    void mimeTypes()
-    {
-        QFETCH(QString, type);
-        QFETCH(bool, wellFormed);
-        QFETCH(bool, shareable);
-        QCOMPARE(Mime::isWellFormed(type), wellFormed);
-        QCOMPARE(Mime::isShareable(type), shareable);
-    }
-
-    void stripsFileUris()
-    {
-        QCOMPARE(Mime::stripFileUris("file:///a\r\nhttps://kde.org/\r\n# comment\r\nFILE:///b\n"), QByteArray("https://kde.org/\r\n# comment\r\n"));
-        QCOMPARE(Mime::stripFileUris("file:///a\r\n# only a comment\r\n"), QByteArray());
-        QCOMPARE(Mime::stripFileUris(""), QByteArray());
-    }
 };
 
 QTEST_GUILESS_MAIN(KemuAgentProtocolTest)

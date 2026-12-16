@@ -326,7 +326,7 @@ private Q_SLOTS:
         QCOMPARE(placed->text(), u"host text"_s);
         QCOMPARE(placed->data(u"image/png"_s), png);
         QVERIFY(placed->hasImage());
-        QCOMPARE(placed->data(MimeRules::ProxyMarker), QByteArray("1"));
+        QCOMPARE(placed->data(ClipboardSync::ProxyMarker), QByteArray("1"));
         QVERIFY(!f.sync.isFetching(Selection::Clipboard));
 
         // Our own proxy is not offered back.
@@ -678,7 +678,7 @@ private Q_SLOTS:
         }
         QTRY_COMPARE(f.backend.setCount, 1);
         const QMimeData *onGuest = f.backend.mimeData(Selection::Clipboard);
-        QVERIFY(onGuest->hasFormat(MimeRules::ProxyMarker));
+        QVERIFY(onGuest->hasFormat(ClipboardSync::ProxyMarker));
         const QString staged = f.sync.stagedDirectory(Selection::Clipboard);
         QVERIFY(staged.startsWith(root.path()));
         QCOMPARE(onGuest->data(u"text/uri-list"_s), QUrl::fromLocalFile(staged + u"/from host"_s).toEncoded() + "\r\nhttps://kde.org/\r\n");

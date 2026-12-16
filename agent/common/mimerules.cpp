@@ -6,13 +6,11 @@
 
 #include "mimerules.h"
 
-#include "protocol.h"
-
 namespace MimeRules
 {
 bool isWellFormed(const QString &type)
 {
-    if (type.isEmpty() || type.size() > Protocol::MaxMimeTypeSize)
+    if (type.isEmpty() || type.size() > MaxTypeSize)
         return false;
     for (const QChar c : type) {
         if (c.unicode() < 0x20 || c.unicode() > 0x7e)
@@ -68,9 +66,9 @@ QStringList outgoingTypes(const QStringList &formats, bool hasText, bool hasImag
         types.insert(firstImage >= 0 ? firstImage : types.size(), QString(Png));
     }
 
-    if (types.size() > Protocol::MaxOfferTypes) {
+    if (types.size() > MaxOfferTypes) {
         // Cut the tail, but keep the two every receiver understands.
-        QStringList kept = types.mid(0, Protocol::MaxOfferTypes);
+        QStringList kept = types.mid(0, MaxOfferTypes);
         for (const auto essential : {Utf8Text, Png}) {
             if (!types.contains(essential) || kept.contains(essential))
                 continue;

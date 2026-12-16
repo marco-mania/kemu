@@ -363,7 +363,7 @@ void ClipboardSync::examineLocal(Selection selection)
             sendRelease(selection);
         return;
     }
-    if (formats.contains(MimeRules::ProxyMarker))
+    if (formats.contains(ProxyMarker))
         return; // the host's content, put there by us
 
     // Files (section 6.8). The host's files, staged here and taken over by
@@ -521,7 +521,7 @@ void ClipboardSync::handleRequest(const QCborMap &body)
         data = s.cache.value(*type);
     } else {
         const QMimeData *current = m_backend->mimeData(*selection);
-        if (current && !current->hasFormat(MimeRules::ProxyMarker))
+        if (current && !current->hasFormat(ProxyMarker))
             data = readType(current, *type);
     }
     if (!data)
@@ -653,7 +653,7 @@ void ClipboardSync::handleOffer(const QCborMap &body)
     const auto serial = Fields::uint(body, "serial"_L1);
     const auto seen = Fields::uint(body, "seen"_L1);
     const auto types = Fields::textList(body, "types"_L1);
-    if (!selection || !serial || !seen || !types || types->size() > Protocol::MaxOfferTypes) {
+    if (!selection || !serial || !seen || !types || types->size() > MimeRules::MaxOfferTypes) {
         badMessage(Protocol::ClipboardOffer);
         return;
     }
@@ -702,7 +702,7 @@ void ClipboardSync::handleRelease(const QCborMap &body)
 
     // Our proxy for that offer goes too, unless something replaced it.
     const QMimeData *current = m_backend->mimeData(*selection);
-    if (current && current->data(MimeRules::ProxyMarker) == QByteArray::number(*serial)) {
+    if (current && current->data(ProxyMarker) == QByteArray::number(*serial)) {
         qCDebug(KEMU_AGENT) << "Clipboard: the host withdrew" << selectionName(*selection);
         m_backend->clear(*selection);
     }
@@ -992,7 +992,7 @@ void ClipboardSync::finishFetch(Selection selection)
         data->setData(MimeRules::UriList, uris + data->data(MimeRules::UriList));
         data->setData(GnomeCopiedFiles, "copy\n" + uris.trimmed().replace("\r\n", "\n"));
     }
-    data->setData(MimeRules::ProxyMarker, QByteArray::number(fetch.serial));
+    data->setData(ProxyMarker, QByteArray::number(fetch.serial));
     if (m_staging)
         m_staging->retire(s.stagedDirectory);
     s.stagedDirectory = fetch.filePaths.isEmpty() ? QString() : stagedDirectory;
