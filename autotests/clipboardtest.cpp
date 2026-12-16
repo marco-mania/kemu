@@ -175,7 +175,9 @@ private:
         QVERIFY(req);
         QCOMPARE(Fields::text(req->body, "type"_L1).value(), type);
         rig.agent->send(ClipboardData, data(Fields::uint(req->body, "id"_L1).value(), bytes));
-        QTRY_VERIFY(hostHasProxy() && hostClipboard()->mimeData()->data(type) == bytes);
+        QTRY_VERIFY(hostHasProxy() && hostClipboard()->mimeData()->data(AgentClipboard::ProxyMarker) == QByteArray::number(serial));
+        if (type != MimeRules::Png)
+            QCOMPARE(hostClipboard()->mimeData()->data(type), bytes);
     }
 
 private Q_SLOTS:
@@ -407,8 +409,8 @@ private Q_SLOTS:
         QCOMPARE(Fields::uint(next->body, "seen"_L1), std::optional<quint64>(1));
     }
 
-    // Only a PNG becomes an image on the host, and only read as PNG: the
-    // guest's bytes reach no other image decoder.
+    // Images come only as PNG, read as PNG: the guest's bytes reach no
+    // other image decoder, on the host clipboard or behind it.
     void guestImagesOnlyAsPng()
     {
         Rig rig = makeRig();
@@ -417,13 +419,21 @@ private Q_SLOTS:
         const QByteArray png = imageBytes("PNG");
         QVERIFY(!bmp.isEmpty() && !png.isEmpty());
 
-        // Another format arrives as it came, not as an image.
-        putGuestData(rig, 1, u"image/bmp"_s, bmp);
+        // Another format is not even fetched.
+        rig.agent->send(ClipboardOffer, offer(1, 0, {{u"image/bmp"_s, bmp.size()}, {QString(MimeRules::Utf8Text), 4}}));
+        const auto req = rig.agent->next(ClipboardRequest);
+        QVERIFY(req);
+        QCOMPARE(Fields::text(req->body, "type"_L1).value(), QString(MimeRules::Utf8Text));
+        rig.agent->send(ClipboardData, data(Fields::uint(req->body, "id"_L1).value(), "text"));
+        QTRY_VERIFY(hostHasProxy());
+        QVERIFY(!rig.agent->has(ClipboardRequest));
+        QVERIFY(!hostClipboard()->mimeData()->hasFormat(u"image/bmp"_s));
         QVERIFY(!hostClipboard()->mimeData()->hasImage());
 
-        // Nor when it claims to be a PNG.
+        // Nor does anything of it arrive when it claims to be a PNG.
         putGuestData(rig, 2, QString(MimeRules::Png), bmp);
         QVERIFY(!hostClipboard()->mimeData()->hasImage());
+        QVERIFY(!hostClipboard()->mimeData()->hasFormat(QString(MimeRules::Png)));
 
         // A PNG is an image, which Qt offers in other formats too.
         putGuestData(rig, 3, QString(MimeRules::Png), png);

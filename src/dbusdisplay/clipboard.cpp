@@ -935,17 +935,14 @@ void AgentClipboard::startFetch(Selection selection, const QCborMap &sizes, cons
     fetch.active = true;
     fetch.serial = s.peerSerial;
 
-    // One image format is enough: from PNG, Qt offers the others on the host.
-    const bool hasPng = s.peerTypes.contains(MimeRules::Png);
-    bool imageTaken = false;
+    // Images only as PNG, which the agent always offers: other formats would
+    // reach the image plugins of host applications. From PNG, Qt offers the
+    // others on the host.
     for (const QString &type : std::as_const(s.peerTypes)) {
         if (!MimeRules::isShareable(type))
             continue;
-        if (MimeRules::isImage(type)) {
-            if (imageTaken || (hasPng && type != MimeRules::Png))
-                continue;
-            imageTaken = true;
-        }
+        if (MimeRules::isImage(type) && type != MimeRules::Png)
+            continue;
         const auto size = Fields::toUInt(sizes.value(type));
         if (size && (qint64(*size) > m_config.fetchBudget || *size > KemuAgentClient::kMaxTransfer))
             continue;
@@ -1208,20 +1205,20 @@ void AgentClipboard::finishFetch(Selection selection)
     QByteArray text;
     bool imageSet = false;
     for (const auto &[type, bytes] : fetch.done) {
-        data->setData(type, bytes);
-        if (type == MimeRules::Utf8Text)
-            text = bytes;
-        // Only PNG becomes an image, read as PNG and nothing else: guessing
-        // the format from the content would hand the guest's bytes to any
-        // image plugin installed on the host. The agent offers every image
-        // as PNG; other types reach the host as they came.
-        if (!imageSet && type == MimeRules::Png) {
+        // Read as PNG and nothing else, then published as an image: host
+        // applications get Qt's encoding of it, never the guest's bytes,
+        // which a format guess could hand to any image plugin.
+        if (type == MimeRules::Png) {
             QImage picture;
-            if (picture.loadFromData(bytes, "PNG")) {
+            if (!imageSet && picture.loadFromData(bytes, "PNG")) {
                 data->setImageData(picture);
                 imageSet = true;
             }
+            continue;
         }
+        data->setData(type, bytes);
+        if (type == MimeRules::Utf8Text)
+            text = bytes;
     }
     if (!text.isNull() && !data->hasFormat(MimeRules::PlainText))
         data->setText(QString::fromUtf8(text));
