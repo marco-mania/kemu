@@ -527,6 +527,9 @@ private Q_SLOTS:
         QTest::newRow("pointer loop") << header + QByteArray::fromHex("0161c00c") + typeAndClass;
         QTest::newRow("pointer past the end") << header + QByteArray::fromHex("c0ff") + typeAndClass;
         QTest::newRow("half a pointer") << header + QByteArray::fromHex("c0");
+        // "web" and a pointer to the zone behind the question, which in the
+        // echoed question would point into the answer.
+        QTest::newRow("compressed name") << header + QByteArray::fromHex("03776562c016") + typeAndClass + encodeName(Zone);
         QTest::newRow("reserved label type") << header + QByteArray::fromHex("40") + typeAndClass;
         QTest::newRow("shorter than a header") << header.first(11);
     }

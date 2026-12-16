@@ -86,46 +86,29 @@ quint16 get16(QByteArrayView data, qsizetype offset = 0)
     return qFromBigEndian(value);
 }
 
-/// Parses a possibly compressed DNS name at offset into a dotted lowercase
-/// string. endOffset receives the position right after the name's first
-/// (uncompressed) occurrence, i.e. where QTYPE begins in a question.
-bool parseDnsName(QByteArrayView data, qsizetype offset, QString *name, qsizetype *endOffset)
+/// Parses the name of a question at offset into a dotted lowercase string;
+/// endOffset receives the position right after it, where QTYPE begins.
+/// Compression is refused: a question has nothing before it to point to, and
+/// echoed in a response, a pointer past it would point into the answer.
+bool parseQuestionName(QByteArrayView data, qsizetype offset, QString *name, qsizetype *endOffset)
 {
     QStringList labels;
     qsizetype pos = offset;
-    int jumps = 0;
-    bool jumped = false;
-
     while (true) {
         if (pos >= data.size())
             return false;
-        const quint8 len = static_cast<quint8>(data[pos]);
-        if ((len & 0xc0) == 0xc0) { // compression pointer
-            if (pos + 1 >= data.size())
-                return false;
-            const qsizetype target = ((len & 0x3f) << 8) | static_cast<quint8>(data[pos + 1]);
-            if (!jumped)
-                *endOffset = pos + 2;
-            jumped = true;
-            if (++jumps > 16 || target >= data.size())
-                return false;
-            pos = target;
-            continue;
-        }
-        if (len & 0xc0)
-            return false; // reserved label types
-        ++pos;
-        if (len == 0) {
-            if (!jumped)
-                *endOffset = pos;
+        const quint8 len = static_cast<quint8>(data[pos++]);
+        if (len == 0)
             break;
-        }
+        if (len & 0xc0)
+            return false; // compression pointer or reserved label type
         if (pos + len > data.size())
             return false;
         labels << QString::fromLatin1(data.sliced(pos, len)).toLower();
         pos += len;
     }
 
+    *endOffset = pos;
     *name = labels.join(u'.');
     return true;
 }
@@ -357,7 +340,7 @@ void DnsServer::handleQuery(const QByteArray &frame)
 
     QString qname;
     qsizetype questionEnd = 0;
-    if (!parseDnsName(dns, 12, &qname, &questionEnd) || questionEnd + 4 > dns.size())
+    if (!parseQuestionName(dns, 12, &qname, &questionEnd) || questionEnd + 4 > dns.size())
         return;
     const quint16 qtype = get16(dns, questionEnd);
     const quint16 qclass = get16(dns, questionEnd + 2);
