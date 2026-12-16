@@ -444,6 +444,7 @@ The requester sends CLIPBOARD\_REQUEST to the owner, which responds with one or 
 
 - Types MUST be printable ASCII MIME names up to 255 bytes, normally containing `/`.
 - Non-MIME X11 targets (`TARGETS`, `MULTIPLE`, `TIMESTAMP`, `SAVE_TARGETS`, `UTF8_STRING`, `STRING`, `TEXT`) MUST NOT be sent.
+- The rules below compare a type by its essence: type and subtype in lower case, without parameters. `text/uri-list` MUST be offered spelled exactly so; receivers drop other spellings, which would pass by its URI rule.
 - **Text:** If any text format is available, the offer MUST include `text/plain;charset=utf-8` with valid UTF-8 data; additional text types MAY also be offered.
 - **Images:** If any image format is available, the offer SHOULD include `image/png` (converted on demand if necessary). Receivers MAY ignore other image types; KEMU fetches images from the guest only as `image/png`, decodes them as PNG and publishes the decoded image, not the guest's bytes.
 - Private implementation types prefixed with `application/x-kemu-` (such as echo-prevention markers) MUST NOT be offered.

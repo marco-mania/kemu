@@ -19,12 +19,21 @@ bool isWellFormed(const QString &type)
     return type.contains(u'/') || type == PasswordHint;
 }
 
+QString essence(const QString &type)
+{
+    return type.section(u';', 0, 0).trimmed().toLower();
+}
+
 bool isShareable(const QString &type)
 {
     if (!isWellFormed(type))
         return false;
+    const QString base = essence(type);
     // Private to an implementation: ours, and Qt's internal image type.
-    if (type.startsWith("application/x-kemu-"_L1) || type.startsWith("application/x-qt-"_L1))
+    if (base.startsWith("application/x-kemu-"_L1) || base.startsWith("application/x-qt-"_L1))
+        return false;
+    // Other spellings would pass by the URI rules.
+    if (base == UriList && type != UriList)
         return false;
     // Local file operations
     static const QStringList fileOperations{
@@ -37,12 +46,12 @@ bool isShareable(const QString &type)
         // text/uri-list carries as well.
         u"application/x-kde4-urilist"_s,
     };
-    return !fileOperations.contains(type);
+    return !fileOperations.contains(base);
 }
 
 bool isImage(const QString &type)
 {
-    return type.startsWith("image/"_L1);
+    return essence(type).startsWith("image/"_L1);
 }
 
 QStringList outgoingTypes(const QStringList &formats, bool hasText, bool hasImage)

@@ -469,6 +469,15 @@ private Q_SLOTS:
         QTest::qWait(30);
         QVERIFY(!hostClipboard()->mimeData()->data(MimeRules::UriList).contains("file:"));
         QVERIFY(!hostClipboard()->mimeData()->data(MimeRules::UriList).contains("smb:"));
+
+        // Other spellings of the types would pass by these rules.
+        rig.agent->send(ClipboardOffer,
+                        offer(3, 0, {{u"TEXT/URI-LIST"_s, local.size()}, {u"text/uri-list;charset=utf-8"_s, local.size()}, {u"Image/PNG"_s, 8}, {QString(MimeRules::Utf8Text), 4}}));
+        const auto text = rig.agent->next(ClipboardRequest);
+        QVERIFY(text);
+        QCOMPARE(Fields::text(text->body, "type"_L1).value(), QString(MimeRules::Utf8Text));
+        QTest::qWait(30);
+        QVERIFY(!rig.agent->has(ClipboardRequest));
     }
 
     void releaseRemovesProxy()

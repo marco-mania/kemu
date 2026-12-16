@@ -28,8 +28,11 @@ inline constexpr auto PasswordHint = "x-kde-passwordManagerHint"_L1;
 // A MIME type as the protocol carries it: printable ASCII, at most 255
 // bytes, with a "/" - or KDE's password manager hint.
 bool isWellFormed(const QString &type);
+// Type and subtype in lower case, without parameters: what the rules
+// compare, since applications may match types either way.
+QString essence(const QString &type);
 // Well formed, not private to an implementation, not a local file
-// operation.
+// operation, and text/uri-list only as spelled above.
 bool isShareable(const QString &type);
 bool isImage(const QString &type);
 

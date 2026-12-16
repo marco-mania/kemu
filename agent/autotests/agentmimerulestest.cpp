@@ -38,6 +38,21 @@ private Q_SLOTS:
         QTest::newRow("portal files") << u"application/vnd.portal.filetransfer"_s << true << false;
         QTest::newRow("kde uri list") << u"application/x-kde4-urilist"_s << true << false;
         QTest::newRow("uri list") << u"text/uri-list"_s << true << true;
+        QTest::newRow("uri list, upper case") << u"TEXT/URI-List"_s << true << false;
+        QTest::newRow("uri list, parameter") << u"text/uri-list;charset=utf-8"_s << true << false;
+        QTest::newRow("cut, mixed case") << u"Application/X-KDE-CutSelection"_s << true << false;
+        QTest::newRow("gnome files, parameter") << u"x-special/gnome-copied-files; a=b"_s << true << false;
+        QTest::newRow("marker, upper case") << u"APPLICATION/X-KEMU-GUEST-PROXY"_s << true << false;
+        QTest::newRow("html, mixed case") << u"Text/HTML"_s << true << true;
+    }
+
+    void imageTypes()
+    {
+        QVERIFY(MimeRules::isImage(u"image/bmp"_s));
+        QVERIFY(MimeRules::isImage(u"IMAGE/PNG"_s));
+        QVERIFY(MimeRules::isImage(u"image/png;x=y"_s));
+        QVERIFY(!MimeRules::isImage(u"text/plain"_s));
+        QCOMPARE(MimeRules::essence(u"Text/Plain ; charset=UTF-8"_s), u"text/plain"_s);
     }
 
     void wellFormed()
