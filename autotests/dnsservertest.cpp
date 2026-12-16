@@ -570,6 +570,65 @@ private Q_SLOTS:
         QVERIFY(sent.isEmpty());
     }
 
+    void inconsistentHeadersAreIgnored_data()
+    {
+        QTest::addColumn<qsizetype>("offset");
+        QTest::addColumn<quint16>("value");
+        const qsizetype size = queryFrame(query(u"kde.org"_s, TypeA)).size();
+        const quint16 ipLength = quint16(size - 14);
+        const quint16 udpLength = quint16(size - 14 - 20);
+        QTest::newRow("IPv6 version") << qsizetype(14) << quint16(0x6500);
+        QTest::newRow("IP length past the frame") << qsizetype(16) << quint16(ipLength + 1);
+        QTest::newRow("IP length below the headers") << qsizetype(16) << quint16(20 + 8 + 11);
+        QTest::newRow("more fragments") << qsizetype(20) << quint16(0x2000);
+        QTest::newRow("fragment offset") << qsizetype(20) << quint16(0x0001);
+        QTest::newRow("UDP length past the packet") << qsizetype(38) << quint16(udpLength + 1);
+        QTest::newRow("UDP length below the headers") << qsizetype(38) << quint16(8 + 11);
+        QTest::newRow("UDP length below the question") << qsizetype(38) << quint16(udpLength - 1);
+    }
+
+    void inconsistentHeadersAreIgnored()
+    {
+        QFETCH(qsizetype, offset);
+        QFETCH(quint16, value);
+        Network network;
+        QByteArray frame = queryFrame(query(u"kde.org"_s, TypeA));
+        set16(frame, offset, value);
+        QVERIFY(network.deliver(frame).isEmpty());
+    }
+
+    void paddingIsNotForwarded()
+    {
+        const QByteArray message = query(u"kde.org"_s, TypeA, 0x3333);
+        const QByteArray padded = queryFrame(message) + QByteArray(16, 0);
+
+        Network isolated;
+        const QList<QByteArray> sent = isolated.deliver(padded);
+        QCOMPARE(sent.size(), 1);
+        const Response refused = parseResponse(sent.constFirst());
+        QCOMPARE(refused.rcode(), Refused);
+        QCOMPARE(refused.udp.payload.size(), message.size());
+
+        Network network(true);
+        Upstream upstream;
+        upstream.attach(network.dns);
+        QVERIFY(network.deliver(padded).isEmpty());
+        const QNetworkDatagram forwarded = upstream.next();
+        QVERIFY(forwarded.isValid());
+        QCOMPARE(forwarded.data().mid(2), message.mid(2));
+    }
+
+    void dontFragmentIsAccepted()
+    {
+        // Linux sets it on UDP.
+        Network network;
+        QByteArray frame = queryFrame(query(u"kde.org"_s, TypeA));
+        set16(frame, 20, 0x4000);
+        const QList<QByteArray> sent = network.deliver(frame);
+        QCOMPARE(sent.size(), 1);
+        QCOMPARE(parseResponse(sent.constFirst()).rcode(), Refused);
+    }
+
     void everyTruncationIsSafe()
     {
         Network network;

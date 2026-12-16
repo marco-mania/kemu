@@ -70,7 +70,7 @@ private:
     };
 
     void answerArp(const QByteArray &frame);
-    void handleQuery(const QByteArray &frame);
+    void handleQuery(const QByteArray &clientMac, quint32 clientIp, quint16 clientPort, QByteArrayView dns);
     void sendResponse(const QByteArray &clientMac, quint32 clientIp, quint16 clientPort, const QByteArray &dnsPayload);
     void forwardQuery(const QByteArray &clientMac, quint32 clientIp, quint16 clientPort, const QByteArray &dnsPayload, qsizetype questionEnd);
     void openUpstream();

@@ -308,32 +308,31 @@ void DnsServer::receiveFrame(const QByteArray &frame)
 
     const QByteArrayView ip = view.sliced(14);
     const int ihl = (ip[0] & 0x0f) * 4;
-    if (ihl < 20 || view.size() < 14 + ihl + 8 + 12)
+    if ((static_cast<quint8>(ip[0]) >> 4) != 4 || ihl < 20 || view.size() < 14 + ihl + 8 + 12)
+        return;
+    // The lengths the headers state: Ethernet pads short frames, and the
+    // padding must not reach the upstream resolver as part of the query.
+    const qsizetype ipLength = get16(ip, 2);
+    if (ipLength < ihl + 8 + 12 || ipLength > ip.size())
+        return;
+    // No reassembly: a fragment holds only part of a query.
+    if (get16(ip, 6) & 0x3fff)
         return;
     if (static_cast<quint8>(ip[9]) != kIpProtoUdp)
         return;
     if (get32(ip, 16) != m_serverIp)
         return;
 
-    const QByteArrayView udp = ip.sliced(ihl);
-    if (get16(udp, 2) != kDnsPort)
+    const QByteArrayView udp = ip.sliced(ihl, ipLength - ihl);
+    const qsizetype udpLength = get16(udp, 4);
+    if (get16(udp, 2) != kDnsPort || udpLength < 8 + 12 || udpLength > udp.size())
         return;
 
-    handleQuery(frame);
+    handleQuery(view.sliced(6, 6).toByteArray(), get32(ip, 12), get16(udp, 0), udp.sliced(8, udpLength - 8));
 }
 
-void DnsServer::handleQuery(const QByteArray &frame)
+void DnsServer::handleQuery(const QByteArray &clientMac, quint32 clientIp, quint16 clientPort, QByteArrayView dns)
 {
-    const QByteArrayView view(frame);
-    const QByteArrayView ip = view.sliced(14);
-    const int ihl = (ip[0] & 0x0f) * 4;
-    const QByteArrayView udp = ip.sliced(ihl);
-    const QByteArrayView dns = udp.sliced(8);
-
-    const QByteArray clientMac = view.sliced(6, 6).toByteArray();
-    const quint32 clientIp = get32(ip, 12);
-    const quint16 clientPort = get16(udp, 0);
-
     const quint16 flags = get16(dns, 2);
     if (flags & 0x8000) // not a query
         return;
