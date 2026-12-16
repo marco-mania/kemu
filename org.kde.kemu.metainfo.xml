@@ -34,15 +34,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
   </description>
   <launchable type="desktop-id">org.kde.kemu.desktop</launchable>
   <url type="homepage">https://invent.kde.org/marcon/kemu</url>
-  <url type="bugtracker">https://invent.kde.org/marcon/kemu/-/issues</url>
+  <url type="bugtracker">https://invent.kde.org/marcon/kemu/-/work_items</url>
   <url type="vcs-browser">https://invent.kde.org/marcon/kemu</url>
   <screenshots>
     <screenshot type="default">
-      <image type="source">https://invent.kde.org/marcon/kemu/-/raw/master/screenshots/mainwindow.png</image>
+      <image type="source">https://invent.kde.org/marcon/kemu/-/raw/master/screenshots/fullview.png</image>
       <caption>The main window of KEMU showing the virtual machine overview</caption>
     </screenshot>
     <screenshot>
-      <image type="source">https://invent.kde.org/marcon/kemu/-/raw/master/screenshots/vmsettings1.png</image>
+      <image type="source">https://invent.kde.org/marcon/kemu/-/raw/master/screenshots/vmsettings.png</image>
       <caption>The settings for a virtual machine</caption>
     </screenshot>
     <screenshot>
@@ -62,6 +62,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
   </recommends>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.9.0" date="2026-12-16">
+      <description>
+        <p>KEMU replaced spice-vdagent with its own KEMU agent for clipboard, file sharing and monitor layout, added Vulkan 3D acceleration through Venus alongside DRM native context and host blobs with reorganized 3D settings, removed the SDL display, QXL graphics, assigned a dedicated IOThread to each VirtIO disk, add the Secure Attention Key and hardened Secure Boot firmware handling, add the D-Bus viewer's DMA-BUF, pointer and audio handling.</p>
+      </description>
+    </release>
     <release version="0.8.0" date="2026-11-09">
       <description>
         <p>KEMU dropped X11 host support in favor of native Wayland, refactored the VM overview into framed detail cards alongside improved UEFI/Secure Boot firmware detection and QEMU capability probing, and added experimental dual-monitor support in a separate window.</p>

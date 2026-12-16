@@ -11,7 +11,7 @@
 # (packaging/bundle/CMakeLists.txt).
 
 cmake_minimum_required(VERSION 3.22)
-project(kemu-agent VERSION 0.4.1 LANGUAGES C CXX)
+project(kemu-agent VERSION 0.4.2 LANGUAGES C CXX)
 
 set(QT_MIN_VERSION "6.5.0")
 set(ECM_MIN_VERSION "6.0.0")
