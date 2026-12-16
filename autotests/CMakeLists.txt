@@ -218,6 +218,30 @@ ecm_qt_declare_logging_category(virtualswitchtest
                                 IDENTIFIER "KEMU"
                                 CATEGORY_NAME "org.kde.kemu")
 
+# The DHCP and DNS servers of virtual networks, fed with frames as a guest sends them.
+ecm_add_test(dhcpservertest.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/dhcpserver.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/virtualswitch.cpp
+             TEST_NAME dhcpservertest
+             LINK_LIBRARIES Qt6::Core Qt6::Network Qt6::Test)
+target_include_directories(dhcpservertest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
+ecm_qt_declare_logging_category(dhcpservertest
+                                HEADER "kemu_debug.h"
+                                IDENTIFIER "KEMU"
+                                CATEGORY_NAME "org.kde.kemu")
+
+ecm_add_test(dnsservertest.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/dnsserver.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/dhcpserver.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/virtualswitch.cpp
+             TEST_NAME dnsservertest
+             LINK_LIBRARIES Qt6::Core Qt6::Network Qt6::Test)
+target_include_directories(dnsservertest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
+ecm_qt_declare_logging_category(dnsservertest
+                                HEADER "kemu_debug.h"
+                                IDENTIFIER "KEMU"
+                                CATEGORY_NAME "org.kde.kemu")
+
 # A VM's UEFI variable store against its Secure Boot setting, and resetting it.
 ecm_add_test(ovmfvarstest.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/utils.cpp

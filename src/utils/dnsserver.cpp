@@ -211,14 +211,28 @@ void DnsServer::configure(quint32 serverIp, const QString &zone, bool forwardUps
     m_zone = zone.toLower();
     m_forwardUpstream = forwardUpstream;
     m_upstreamIp = forwardUpstream ? firstUpstreamResolver() : 0;
-
-    if (m_upstreamIp != 0) {
-        m_upstream = new QUdpSocket(this);
-        connect(m_upstream, &QUdpSocket::readyRead, this, &DnsServer::onUpstreamReadyRead);
-    }
+    m_upstreamPort = kDnsPort;
+    openUpstream();
 
     qCDebug(KEMU) << "DnsServer: configured, address" << QHostAddress(m_serverIp).toString() << "zone" << m_zone << "upstream"
                   << (m_upstreamIp != 0 ? QHostAddress(m_upstreamIp).toString() : u"none"_s);
+}
+
+void DnsServer::setUpstreamResolver(quint32 ip, quint16 port)
+{
+    if (!m_forwardUpstream)
+        return;
+    m_upstreamIp = ip;
+    m_upstreamPort = port;
+    openUpstream();
+}
+
+void DnsServer::openUpstream()
+{
+    if (m_upstreamIp == 0 || m_upstream)
+        return;
+    m_upstream = new QUdpSocket(this);
+    connect(m_upstream, &QUdpSocket::readyRead, this, &DnsServer::onUpstreamReadyRead);
 }
 
 void DnsServer::setDhcpServer(DhcpServer *dhcp)
@@ -498,7 +512,7 @@ void DnsServer::forwardQuery(const QByteArray &clientMac, quint32 clientIp, quin
     });
 
     qCDebug(KEMU) << "DnsServer: forwarding query id" << id << "as" << upstreamId << "to" << QHostAddress(m_upstreamIp).toString();
-    m_upstream->writeDatagram(query, QHostAddress(m_upstreamIp), kDnsPort);
+    m_upstream->writeDatagram(query, QHostAddress(m_upstreamIp), m_upstreamPort);
 }
 
 void DnsServer::onUpstreamReadyRead()
@@ -506,7 +520,7 @@ void DnsServer::onUpstreamReadyRead()
     while (m_upstream->hasPendingDatagrams()) {
         const QNetworkDatagram datagram = m_upstream->receiveDatagram();
         bool isIpv4 = false;
-        if (datagram.senderAddress().toIPv4Address(&isIpv4) != m_upstreamIp || !isIpv4 || datagram.senderPort() != kDnsPort)
+        if (datagram.senderAddress().toIPv4Address(&isIpv4) != m_upstreamIp || !isIpv4 || datagram.senderPort() != m_upstreamPort)
             continue;
 
         QByteArray answer = datagram.data();

@@ -40,6 +40,10 @@ public:
     /// networks with internet access (NAT).
     void configure(quint32 serverIp, const QString &zone, bool forwardUpstream);
 
+    /// Forwards to ip:port instead of the resolver from /etc/resolv.conf,
+    /// to none with ip == 0. Only with forwardUpstream; meant for tests.
+    void setUpstreamResolver(quint32 ip, quint16 port);
+
     /// Lease source used to resolve hostnames to addresses (may be null
     /// when DHCP is disabled - the local zone then stays empty).
     void setDhcpServer(DhcpServer *dhcp);
@@ -69,6 +73,7 @@ private:
     void handleQuery(const QByteArray &frame);
     void sendResponse(const QByteArray &clientMac, quint32 clientIp, quint16 clientPort, const QByteArray &dnsPayload);
     void forwardQuery(const QByteArray &clientMac, quint32 clientIp, quint16 clientPort, const QByteArray &dnsPayload, qsizetype questionEnd);
+    void openUpstream();
     void onUpstreamReadyRead();
 
     /// A record for hostname if it has a valid lease, 0 otherwise.
@@ -86,6 +91,7 @@ private:
     bool m_forwardUpstream = false;
     QUdpSocket *m_upstream = nullptr;
     quint32 m_upstreamIp = 0;
+    quint16 m_upstreamPort = 53;
     QHash<quint16, PendingQuery> m_pending; // key: upstream transaction id
     quint64 m_nextSerial = 0;
 };
