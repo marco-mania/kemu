@@ -252,6 +252,7 @@ ClipboardFiles::Staging *AgentClipboard::staging()
         const QString root =
             m_config.stagingRoot.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + u"/clipboard"_s : m_config.stagingRoot;
         m_staging = std::make_unique<ClipboardFiles::Staging>(root, m_config.stagingGraceMs);
+        m_staging->setLimits(m_config.stagingLimit, m_config.stagingReserve);
         if (!m_staging->isUsable())
             qCWarning(KEMU_DBUSDISPLAY) << "Clipboard: cannot use" << root << "for files from the guest";
     }
@@ -966,13 +967,11 @@ void AgentClipboard::startFileFetch(Selection selection, quint64 count, quint64 
         qCInfo(KEMU_DBUSDISPLAY) << "Clipboard: the guest's files exceed the limits, not fetched";
         return;
     }
-    if (!stage->isUsable() || quint64(stage->freeBytes()) < size) {
+    const QString directory = stage->create(size);
+    if (directory.isEmpty()) {
         qCWarning(KEMU_DBUSDISPLAY) << "Clipboard: no room for" << size << "bytes of files from the guest";
         return;
     }
-    const QString directory = stage->create();
-    if (directory.isEmpty())
-        return;
 
     Fetch &fetch = state(selection).fetch;
     const quint64 serial = fetch.serial;

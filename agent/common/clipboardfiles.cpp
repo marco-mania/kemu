@@ -300,24 +300,57 @@ void Staging::removeLeftovers(const QString &root)
     }
 }
 
-QString Staging::create()
+void Staging::setLimits(quint64 limit, quint64 reserve)
+{
+    m_limit = limit;
+    m_reserve = reserve;
+}
+
+quint64 Staging::usedBytes() const
+{
+    quint64 used = 0;
+    for (const quint64 size : m_sizes)
+        used += size;
+    return used;
+}
+
+bool Staging::hasRoom(quint64 size) const
+{
+    const quint64 used = usedBytes();
+    if (used > std::max(m_limit, size) - size)
+        return false;
+    const qint64 free = freeBytes();
+    return free >= 0 && quint64(free) >= size && quint64(free) - size >= m_reserve;
+}
+
+QString Staging::create(quint64 size)
 {
     if (!isUsable())
         return {};
+    while (!hasRoom(size) && !m_retired.isEmpty())
+        discard(m_retired.constFirst());
+    if (!hasRoom(size))
+        return {};
     const QString directory = QDir(m_directory).filePath(QString::number(++m_counter));
-    return QDir().mkdir(directory, PrivateDirectory) ? directory : QString();
+    if (!QDir().mkdir(directory, PrivateDirectory))
+        return {};
+    m_sizes.insert(directory, size);
+    return directory;
 }
 
 void Staging::discard(const QString &directory)
 {
+    m_sizes.remove(directory);
+    m_retired.removeAll(directory);
     if (!directory.isEmpty() && contains(directory))
         QDir(directory).removeRecursively();
 }
 
 void Staging::retire(const QString &directory)
 {
-    if (directory.isEmpty())
+    if (directory.isEmpty() || !contains(directory) || m_retired.contains(directory))
         return;
+    m_retired.append(directory);
     QTimer::singleShot(m_graceMs, this, [this, directory] {
         discard(directory);
     });

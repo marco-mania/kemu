@@ -37,6 +37,9 @@ inline constexpr qsizetype MaxPathBytes = 1024;
 inline constexpr int MaxComponents = 32;
 inline constexpr qsizetype MaxComponentBytes = 255;
 inline constexpr quint64 MaxReadLength = 256 * 1024;
+// What a Staging may hold, and the free space it leaves on its file system.
+inline constexpr quint64 DefaultStagingLimit = 1024ull * 1024 * 1024;
+inline constexpr quint64 DefaultStagingReserve = 512ull * 1024 * 1024;
 
 // CLIPBOARD_FAIL reasons used here (appendix C).
 namespace Reason
@@ -101,6 +104,7 @@ private:
 
 // Where received files are kept: one directory per process under @p root,
 // one below it per offer. Removes what earlier processes left behind.
+// Retired directories make room for new ones before their grace time ends.
 class Staging : public QObject
 {
     Q_OBJECT
@@ -117,8 +121,11 @@ public:
     {
         return m_directory;
     }
-    // A new, empty directory; empty string on failure.
-    QString create();
+    void setLimits(quint64 limit, quint64 reserve);
+    // A new, empty directory for up to @p size bytes; empty string when
+    // there is no room. One offer above the limit fits when nothing else
+    // is kept; the caller limits offers.
+    QString create(quint64 size);
     // Removes a directory of ours at once.
     void discard(const QString &directory);
     // Removes it once a paste that may still read from it had its time.
@@ -126,14 +133,21 @@ public:
     // Whether @p localPath lies in a directory of ours.
     bool contains(const QString &localPath) const;
     qint64 freeBytes() const;
+    // Bytes reserved by the directories that still exist.
+    quint64 usedBytes() const;
 
 private:
     void removeLeftovers(const QString &root);
+    bool hasRoom(quint64 size) const;
 
     QString m_directory;
     std::unique_ptr<QLockFile> m_lock;
     int m_graceMs;
     quint64 m_counter = 0;
+    quint64 m_limit = DefaultStagingLimit;
+    quint64 m_reserve = DefaultStagingReserve;
+    QHash<QString, quint64> m_sizes;
+    QStringList m_retired; // oldest first
 };
 
 // The requester's side: fetches the listing and the files of one offer into

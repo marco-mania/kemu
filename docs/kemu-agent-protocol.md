@@ -556,7 +556,8 @@ Upon receiving a policy-permitted offer with `files`, the receiver:
 - A file must never exceed its listed `size`, and a premature EOF aborts the transfer.
 - Any superseding offer, CLIPBOARD\_RELEASE, or local copy cancels active file requests and deletes staged files.
 - The staging directory is restricted to the user (`mode 0700`); staged files are created non-executable without preserving source ownership or permissions (`mtime` MAY be preserved).
-- Staged files remain for at least 10 minutes after being superseded by a newer offer so in-progress pastes can finish, and are purged completely on agent startup and exit.
+- Staged files remain for 10 minutes after being superseded by a newer offer so in-progress pastes can finish, and are purged completely on agent startup and exit.
+- The receiver MUST bound the total size of staged files and keep free space on their file system. Superseded offers are removed early, oldest first, to make room; an offer that still does not fit is published without files. KEMU and kemu-agent keep up to 1 GiB (or one offer within `clipboard.files_limit`) and leave 512 MiB free.
 - URIs pointing into the local staging directory are never re-offered as files (Section 11.6).
 
 #### 6.8.4 Example
@@ -834,7 +835,7 @@ KEMU replaces the `qemu-vdagent` chardev and D-Bus clipboard bridge with a dedic
 - Prefetches guest offers eagerly up to 32 MiB before updating the host clipboard because `QMimeData` serves pasting applications synchronously; larger payloads remain on the guest.
 - Snapshots host clipboard data upon offer within the same 32 MiB budget and deduplicates identical content (as Wayland re-announces selections on every focus change).
 - Shares PRIMARY only when enabled by the user and supported by the host session.
-- Shares files only when *Share Files* is enabled (default off) up to the configured limit (default 256 MiB), staging guest files in a per-viewer cache directory. Files that leave the host clipboard, or whose viewer closes, are removed after a grace time of ten minutes, so a paste in progress can still read them.
+- Shares files only when *Share Files* is enabled (default off) up to the configured limit (default 256 MiB), staging guest files in a per-viewer cache directory. Files that leave the host clipboard, or whose viewer closes, are removed after a grace time of ten minutes, so a paste in progress can still read them, or earlier when newer files need the room.
 
 ### 12.4 Removing SPICE support
 

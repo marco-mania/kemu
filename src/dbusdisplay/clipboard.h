@@ -98,6 +98,8 @@ public:
         // Files (section 6.8). An empty root means KEMU's cache directory.
         QString stagingRoot;
         int stagingGraceMs = 10 * 60 * 1000;
+        quint64 stagingLimit = ClipboardFiles::DefaultStagingLimit;
+        quint64 stagingReserve = ClipboardFiles::DefaultStagingReserve;
         int fileWindow = 3;
     };
 

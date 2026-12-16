@@ -751,13 +751,11 @@ void ClipboardSync::startFileFetch(Selection selection, quint64 count, quint64 s
         qCInfo(KEMU_AGENT) << "Clipboard: the host's files exceed the limits, not fetched";
         return;
     }
-    if (!stage->isUsable() || quint64(stage->freeBytes()) < size) {
+    const QString directory = stage->create(size);
+    if (directory.isEmpty()) {
         qCWarning(KEMU_AGENT) << "Clipboard: no room for" << size << "bytes of files from the host";
         return;
     }
-    const QString directory = stage->create();
-    if (directory.isEmpty())
-        return;
 
     Fetch &fetch = state(selection).fetch;
     const quint64 serial = fetch.serial;

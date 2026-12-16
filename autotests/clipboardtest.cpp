@@ -906,6 +906,66 @@ private Q_SLOTS:
         QTRY_VERIFY(QDir(root.path()).isEmpty());
     }
 
+    // One file of @p size from the guest, through to the host clipboard.
+    QString putGuestFile(Rig &rig, quint64 serial, qint64 size)
+    {
+        QCborMap guestOffer = offer(serial, rig.clipboard->localSerial(Selection::Clipboard), {});
+        guestOffer.insert(u"files"_s, QCborMap{{u"count"_s, 1}, {u"size"_s, size}});
+        rig.agent->send(ClipboardOffer, guestOffer);
+        const auto list = rig.agent->next(ClipboardFileList);
+        if (!list)
+            return {};
+        rig.agent->send(ClipboardFileEntries,
+                        QCborMap{{u"id"_s, qint64(*Fields::uint(list->body, "id"_L1))},
+                                 {u"total"_s, 1},
+                                 {u"entries"_s, QCborArray{QCborMap{{u"path"_s, u"data.bin"_s}, {u"type"_s, u"file"_s}, {u"size"_s, size}}}}});
+        const auto read = rig.agent->next(ClipboardFileRead);
+        if (!read)
+            return {};
+        rig.agent->send(ClipboardFileData, QCborMap{{u"id"_s, qint64(*Fields::uint(read->body, "id"_L1))}, {u"data"_s, QByteArray(size, 'g')}});
+        if (!QTest::qWaitFor([&] {
+                return hostHasProxy() && hostClipboard()->mimeData()->data(AgentClipboard::ProxyMarker) == QByteArray::number(serial);
+            }))
+            return {};
+        return rig.clipboard->stagedDirectory(Selection::Clipboard);
+    }
+
+    // A guest that copies again and again fills the host's disk no further
+    // than the staging limit, grace time or not.
+    void guestFilesStayWithinStagingLimit()
+    {
+        QTemporaryDir root;
+        AgentClipboard::Config config = fastConfig();
+        config.stagingRoot = root.path();
+        config.stagingGraceMs = 1000;
+        config.stagingLimit = 2500;
+        config.stagingReserve = 0;
+        Rig rig = makeRig(ClipboardDirection::Both, config);
+        rig.clipboard->setShareFiles(true);
+        QVERIFY(startSession(rig, fileCaps()));
+
+        const QString first = putGuestFile(rig, 1, 1000);
+        QVERIFY(!first.isEmpty());
+        const QString second = putGuestFile(rig, 2, 1000);
+        QVERIFY(!second.isEmpty());
+        QVERIFY(QFileInfo::exists(first)); // within its grace time
+        const QString third = putGuestFile(rig, 3, 1000);
+        QVERIFY(!third.isEmpty());
+        QVERIFY(!QFileInfo::exists(first)); // made room
+        QVERIFY(QFileInfo::exists(second));
+
+        // What the host clipboard holds is never given up for an offer.
+        QCborMap guestOffer = offer(4, rig.clipboard->localSerial(Selection::Clipboard), {});
+        guestOffer.insert(u"files"_s, QCborMap{{u"count"_s, 1}, {u"size"_s, 2000}});
+        rig.agent->send(ClipboardOffer, guestOffer);
+        QTest::qWait(100);
+        QVERIFY(!rig.agent->has(ClipboardFileList));
+        QVERIFY(QFileInfo::exists(third + u"/data.bin"_s));
+
+        rig.clipboard.reset();
+        QTRY_VERIFY_WITH_TIMEOUT(QDir(root.path()).isEmpty(), 3000);
+    }
+
     // Closing the viewer leaves the guest's files on the host clipboard, so
     // a paste can still read them until the grace time is over.
     void guestFilesOutliveTheViewer()

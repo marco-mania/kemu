@@ -14,6 +14,7 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <limits>
 #include <unistd.h>
 
 #include "clipboardfiles.h"
@@ -253,7 +254,7 @@ private Q_SLOTS:
         QTemporaryDir root;
         Staging staging(root.path());
         QVERIFY(staging.isUsable());
-        const QString target = staging.create();
+        const QString target = staging.create(0);
         QVERIFY(!target.isEmpty());
 
         Loop loop(*listing, target, {.sizeLimit = 10 * 1024 * 1024, .window = 3, .timeoutMs = 2000});
@@ -291,7 +292,7 @@ private Q_SLOTS:
         QCOMPARE(listing->count(), 601);
         QTemporaryDir root;
         Staging staging(root.path());
-        const QString target = staging.create();
+        const QString target = staging.create(0);
         Loop loop(*listing, target, {.sizeLimit = 1024 * 1024});
         QSignalSpy finished(&loop.receiver, &Receiver::finished);
         loop.receiver.start();
@@ -320,7 +321,7 @@ private Q_SLOTS:
         QVERIFY(listing);
         QTemporaryDir root;
         Staging staging(root.path());
-        const QString target = staging.create();
+        const QString target = staging.create(0);
         Loop loop(*listing, target, {.sizeLimit = 10 * 1024 * 1024});
         loop.tamper = [attack](QCborMap &body) {
             QCborArray entries = body.value("entries"_L1).toArray();
@@ -377,7 +378,7 @@ private Q_SLOTS:
         QVERIFY(listing);
         QTemporaryDir root;
         Staging staging(root.path());
-        const QString target = staging.create();
+        const QString target = staging.create(0);
         Loop loop(*listing, target, {.sizeLimit = 1024});
         loop.tamper = [](QCborMap &body) {
             QCborArray entries = body.value("entries"_L1).toArray();
@@ -402,7 +403,7 @@ private Q_SLOTS:
         QVERIFY(listing);
         QTemporaryDir root;
         Staging staging(root.path());
-        const QString target = staging.create();
+        const QString target = staging.create(0);
         Loop loop(*listing, target, {.sizeLimit = 4 * 1024 * 1024, .window = 1});
         QSignalSpy failed(&loop.receiver, &Receiver::failed);
         // After the listing and two reads the file is replaced.
@@ -423,7 +424,7 @@ private Q_SLOTS:
         Staging staging(root.path());
         int cancels = 0;
         Receiver receiver(
-            staging.create(),
+            staging.create(0),
             1,
             10,
             {.sizeLimit = 100, .timeoutMs = 50},
@@ -445,7 +446,7 @@ private Q_SLOTS:
         Staging staging(root.path());
         int requests = 0;
         Receiver receiver(
-            staging.create(),
+            staging.create(0),
             1,
             1000,
             {.sizeLimit = 100},
@@ -467,8 +468,8 @@ private Q_SLOTS:
         {
             Staging staging(root.path(), 50);
             first = staging.directory();
-            const QString kept = staging.create();
-            retired = staging.create();
+            const QString kept = staging.create(0);
+            retired = staging.create(0);
             QVERIFY(kept != retired);
             writeFile(retired + u"/f"_s, "x");
             staging.retire(retired);
@@ -488,6 +489,41 @@ private Q_SLOTS:
         Staging second(root.path());
         QVERIFY(QFileInfo::exists(running.directory()));
         QVERIFY(running.directory() != second.directory());
+    }
+
+    // Retired directories give way to new ones; kept ones do not.
+    void stagingLimits()
+    {
+        QTemporaryDir root;
+        Staging staging(root.path(), 60000);
+        staging.setLimits(100, 0);
+
+        const QString first = staging.create(60);
+        QVERIFY(!first.isEmpty());
+        QVERIFY(staging.create(50).isEmpty());
+        QCOMPARE(staging.usedBytes(), quint64(60));
+
+        staging.retire(first);
+        const QString second = staging.create(50);
+        QVERIFY(!second.isEmpty());
+        QVERIFY(!QFileInfo::exists(first));
+        QCOMPARE(staging.usedBytes(), quint64(50));
+
+        // One offer above the limit, once nothing else is kept.
+        QVERIFY(staging.create(200).isEmpty());
+        staging.discard(second);
+        QCOMPARE(staging.usedBytes(), quint64(0));
+        const QString large = staging.create(200);
+        QVERIFY(!large.isEmpty());
+        staging.discard(large);
+
+        // A directory that is not ours is never retired.
+        staging.retire(root.path());
+        QVERIFY(QFileInfo::exists(root.path()));
+
+        // The reserve stays free.
+        staging.setLimits(100, quint64(std::numeric_limits<qint64>::max()));
+        QVERIFY(staging.create(1).isEmpty());
     }
 };
 
