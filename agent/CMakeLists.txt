@@ -43,7 +43,7 @@ add_library(kemuagent_core STATIC
     src/transport.h # header-only QObjects, listed for moc
     src/clipboardbackend.h
     src/clipboardchoice.cpp
-    src/clipboardfiles.cpp
+    common/clipboardfiles.cpp
     src/clipboardsync.cpp
     src/displaylayout.cpp
     src/drmdevice.cpp
@@ -54,7 +54,7 @@ add_library(kemuagent_core STATIC
     src/mimerules.cpp
     src/portconnection.cpp
     src/session.cpp)
-target_include_directories(kemuagent_core PUBLIC src)
+target_include_directories(kemuagent_core PUBLIC src common)
 target_link_libraries(kemuagent_core PUBLIC Qt6::Core Qt6::Gui)
 
 add_executable(kemu-agent

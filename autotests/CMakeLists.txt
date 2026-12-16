@@ -107,22 +107,23 @@ ecm_qt_declare_logging_category(kemuagentclienttest
                                 IDENTIFIER "KEMU"
                                 CATEGORY_NAME "org.kde.kemu")
 
-# Files on the clipboard: listing, reads, receiver and staging.
-ecm_add_test(clipboardfilestest.cpp
-             ${CMAKE_SOURCE_DIR}/src/utils/clipboardfiles.cpp
+# Files on the clipboard: listing, reads, receiver and staging. The test is
+# kemu-agent's, as is the code.
+ecm_add_test(${CMAKE_SOURCE_DIR}/agent/autotests/agentclipboardfilestest.cpp
+             ${CMAKE_SOURCE_DIR}/agent/common/clipboardfiles.cpp
              TEST_NAME clipboardfilestest
              LINK_LIBRARIES Qt6::Core Qt6::Test)
-target_include_directories(clipboardfilestest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_include_directories(clipboardfilestest PRIVATE ${CMAKE_SOURCE_DIR}/agent/common)
 
 # Clipboard sharing through kemu-agent, against a scripted agent.
 ecm_add_test(clipboardtest.cpp
              ${CMAKE_SOURCE_DIR}/src/dbusdisplay/clipboard.cpp
-             ${CMAKE_SOURCE_DIR}/src/utils/clipboardfiles.cpp
+             ${CMAKE_SOURCE_DIR}/agent/common/clipboardfiles.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/kemuagentclient.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/kemuagentprotocol.cpp
              TEST_NAME clipboardtest
              LINK_LIBRARIES Qt6::Core Qt6::Gui Qt6::Network Qt6::Test)
-target_include_directories(clipboardtest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
+target_include_directories(clipboardtest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/agent/common ${CMAKE_CURRENT_BINARY_DIR})
 ecm_qt_declare_logging_category(clipboardtest
                                 HEADER "kemu_dbusdisplay_debug.h"
                                 IDENTIFIER "KEMU_DBUSDISPLAY"

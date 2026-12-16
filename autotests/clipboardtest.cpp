@@ -108,6 +108,14 @@ class ClipboardTest : public QObject
 {
     Q_OBJECT
 
+public:
+    // Called by QTEST_MAIN before the application exists. A real session
+    // clipboard is asynchronous and would be overwritten by the test.
+    static void initMain()
+    {
+        qputenv("QT_QPA_PLATFORM", "offscreen");
+    }
+
 private:
     struct Rig {
         std::unique_ptr<KemuAgentClient> client;

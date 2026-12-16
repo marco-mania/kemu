@@ -9,7 +9,7 @@
 // Files on the clipboard (docs/kemu-agent-protocol.md, section 6.8), for
 // both ends of the protocol: the listing and the reads of the side that
 // holds the files, and the receiver that stages them on the other side.
-// Qt Core only, and the same source in kemu-agent and in KEMU.
+// Qt Core only and shared with KEMU, so it must build with Qt 6.5.
 
 #include <QByteArray>
 #include <QCborMap>

@@ -83,8 +83,8 @@ target_sources(
           utils/vmconfig.h
           utils/qmpclient.cpp
           utils/qmpclient.h
-          utils/clipboardfiles.cpp
-          utils/clipboardfiles.h
+          ${CMAKE_SOURCE_DIR}/agent/common/clipboardfiles.cpp
+          ${CMAKE_SOURCE_DIR}/agent/common/clipboardfiles.h
           utils/guestagentclient.cpp
           utils/guestagentclient.h
           utils/kemuagentclient.cpp
@@ -298,7 +298,8 @@ target_sources(
           dbusdisplay/waylandpointerlock.h)
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
-                                                   ${CMAKE_CURRENT_BINARY_DIR})
+                                                   ${CMAKE_CURRENT_BINARY_DIR}
+                                                   ${CMAKE_SOURCE_DIR}/agent/common)
 
 target_link_libraries(
   ${PROJECT_NAME}
