@@ -281,8 +281,8 @@ Staging::~Staging()
 {
     if (m_directory.isEmpty())
         return;
-    QDir(m_directory).removeRecursively();
     m_lock->unlock();
+    QDir(m_directory).removeRecursively();
 }
 
 // Directories of processes that no longer run. QLockFile knows a lock as
@@ -295,9 +295,8 @@ void Staging::removeLeftovers(const QString &root)
         lock.setStaleLockTime(0);
         if (!lock.tryLock(0))
             continue; // in use
-        QDir(directory.absoluteFilePath()).removeRecursively();
         lock.unlock();
-        QDir().rmdir(directory.absoluteFilePath());
+        QDir(directory.absoluteFilePath()).removeRecursively();
     }
 }
 

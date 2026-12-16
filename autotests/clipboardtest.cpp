@@ -901,6 +901,9 @@ private Q_SLOTS:
         // The next guest copy replaces them; the old copies go after the grace time.
         putGuestText(rig, 2, "text now");
         QTRY_VERIFY(!QFileInfo::exists(staged));
+
+        rig.clipboard.reset();
+        QTRY_VERIFY(QDir(root.path()).isEmpty());
     }
 
     // Closing the viewer leaves the guest's files on the host clipboard, so
@@ -942,6 +945,7 @@ private Q_SLOTS:
         QTemporaryDir root;
         AgentClipboard::Config config = fastConfig();
         config.stagingRoot = root.path();
+        config.stagingGraceMs = 50;
         Rig rig = makeRig(ClipboardDirection::Both, config);
         rig.clipboard->setShareFiles(true);
         QVERIFY(startSession(rig, fileCaps()));
@@ -964,6 +968,9 @@ private Q_SLOTS:
         QVERIFY(rig.clipboard->stagedDirectory(Selection::Clipboard).isEmpty());
         QVERIFY(!QFileInfo::exists(root.filePath(u".bashrc"_s)));
         QVERIFY(!QFileInfo::exists(root.path() + u"/../.bashrc"_s));
+
+        rig.clipboard.reset();
+        QTRY_VERIFY(QDir(root.path()).isEmpty());
     }
 
     // --- What the clipboard menu of the viewer offers ---
