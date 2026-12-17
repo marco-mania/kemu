@@ -103,6 +103,16 @@ QString numbered(const QString &name, int number)
         return u"%1 (%2)"_s.arg(name).arg(number);
     return u"%1 (%2)%3"_s.arg(name.left(dot)).arg(number).arg(name.mid(dot));
 }
+
+// Characters that break lines in terminals and scripts, or make a name
+// display other than it reads: controls, line and paragraph separators, and
+// Unicode's bidirectional controls ("invoice<U+202E>txt.exe" shows as
+// "invoiceexe.txt").
+bool isDeceptive(char32_t c)
+{
+    return c < 0x20 || (c >= 0x7f && c <= 0x9f) || c == 0x2028 || c == 0x2029 || c == 0x061c || c == 0x200e || c == 0x200f || (c >= 0x202a && c <= 0x202e)
+        || (c >= 0x2066 && c <= 0x2069);
+}
 } // namespace
 
 bool isValidPath(const QString &path)
@@ -113,8 +123,10 @@ bool isValidPath(const QString &path)
     if (components.size() > MaxComponents)
         return false;
     for (const QStringView component : components) {
-        if (component.isEmpty() || component == u"."_s || component == u".."_s || component.contains(QChar(u'\0'))
-            || component.toUtf8().size() > MaxComponentBytes)
+        if (component.isEmpty() || component == u"."_s || component == u".."_s || component.toUtf8().size() > MaxComponentBytes)
+            return false;
+        const QList<uint> codePoints = component.toUcs4();
+        if (std::any_of(codePoints.cbegin(), codePoints.cend(), isDeceptive))
             return false;
     }
     return true;

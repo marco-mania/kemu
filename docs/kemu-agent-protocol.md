@@ -475,7 +475,8 @@ When a selection's `text/uri-list` contains `file:` URIs, the owner builds a fil
 
 **Path validation rules (enforced by both owner and requester):**
 
-- Components are `/` separated; no component may be empty, `.`, `..`, contain `/` or NUL, or exceed 255 bytes.
+- Components are `/` separated; no component may be empty, `.`, `..`, contain `/`, or exceed 255 bytes.
+- No component may contain control characters (U+0000–U+001F, U+007F–U+009F), line or paragraph separators (U+2028, U+2029), or bidirectional controls (U+061C, U+200E, U+200F, U+202A–U+202E, U+2066–U+2069). They break lines in terminals and scripts, or make a name display other than it reads.
 - Full paths must be valid UTF-8, at most 1024 bytes, and contain at most 32 components.
 - Parent directories precede their descendants, and all paths are unique.
 

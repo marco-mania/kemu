@@ -153,6 +153,19 @@ private Q_SLOTS:
         QTest::newRow("too deep") << QStringList(QList<QString>(33, u"d"_s)).join(u'/') << false;
         QTest::newRow("deepest") << QStringList(QList<QString>(32, u"d"_s)).join(u'/') << true;
         QTest::newRow("lone surrogate") << QString(QChar(0xD800)) << false;
+        QTest::newRow("newline") << u"a\nb"_s << false;
+        QTest::newRow("tab") << u"a\tb"_s << false;
+        QTest::newRow("escape sequence") << u"\x1b[31mred"_s << false;
+        QTest::newRow("delete") << u"a\x7f"_s << false;
+        QTest::newRow("C1 control") << u"a\u009b"_s << false;
+        QTest::newRow("line separator") << u"a\u2028b"_s << false;
+        QTest::newRow("right-to-left override") << u"invoice\u202Etxt.exe"_s << false;
+        QTest::newRow("isolate") << u"\u2066a\u2069"_s << false;
+        QTest::newRow("right-to-left mark") << u"a\u200Fb"_s << false;
+        QTest::newRow("Arabic letter mark") << u"a\u061Cb"_s << false;
+        QTest::newRow("right-to-left text") << u"מסמך/تقرير.pdf"_s << true;
+        QTest::newRow("zero-width non-joiner") << u"می\u200Cخواهم.txt"_s << true;
+        QTest::newRow("emoji sequence") << u"\U0001F469\u200D\U0001F4BB.txt"_s << true;
     }
 
     void paths()
@@ -213,6 +226,14 @@ private Q_SLOTS:
             QVERIFY(QFile(many.filePath(QString::number(i))).open(QIODevice::WriteOnly));
         QVERIFY(!Listing::build({many.path()}, 1000, &why));
         QVERIFY(why.contains(u"more than"_s));
+
+        // Names a peer would show other than they read.
+        QTemporaryDir names;
+        for (const QString &name : {u"line\nbreak"_s, u"invoice\u202Etxt.exe"_s}) {
+            writeFile(names.filePath(name), "x");
+            QVERIFY(!Listing::build({names.filePath(name)}, 1000, &why));
+            QVERIFY(why.contains(u"cannot be sent"_s));
+        }
     }
 
     void reads()
@@ -312,6 +333,8 @@ private Q_SLOTS:
         QTest::newRow("other total") << 5;
         QTest::newRow("file without size") << 6;
         QTest::newRow("no entries") << 7;
+        QTest::newRow("bidirectional override") << 8;
+        QTest::newRow("newline") << 9;
     }
 
     void hostileListings()
@@ -357,6 +380,12 @@ private Q_SLOTS:
             }
             case 7:
                 entries = QCborArray();
+                break;
+            case 8:
+                set(1, u"path"_s, u"report/draft\u202Eodt.exe"_s);
+                break;
+            case 9:
+                set(1, u"path"_s, u"report/draft\n.odt"_s);
                 break;
             }
             body.insert(u"entries"_s, entries);
