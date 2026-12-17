@@ -127,7 +127,9 @@ cmake -S agent -B build -DBUILD_TESTING=ON && cmake --build build
 QT_QPA_PLATFORM=offscreen ctest --test-dir build
 ```
 
-They are not part of KEMU's test suite: run them in a build of their own, as above.
+They are not part of KEMU's test suite: run them in a build of their own, as above. KEMU runs those of the code in `common/`, which both programs share, in its own build as well.
+
+The wire format in `common/wireformat.cpp` also has fuzzers in `fuzz/`; their corpora run as the tests `agentfuzz…test`. See [docs/fuzzing.md](../docs/fuzzing.md).
 
 `agentbundleinstalltest` tests the bundle's `install.sh` and `uninstall.sh` against a system tree in a temporary directory (`--root`) using `sh` and, where available, `dash`.
 

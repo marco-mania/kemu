@@ -27,18 +27,42 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 
 ## Test suites
 
-| Test                    | Coverage                                                                                                      |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `ovfparsertest`         | OVF descriptors, hardware and disk metadata, manifests, malformed documents, and size conversions             |
-| `templatestoretest`     | Template precedence, validation, cloud-init lookup, user templates, and hidden IDs                            |
-| `templatepackagetest`   | Template package round-trips, JSON imports, archive paths, and invalid packages                               |
-| `linkedclonestest`      | Clone backing references, frozen source VMs, and orphan detection                                             |
-| `diskimagechecktest`    | Disk formats, backing/data files, path restrictions, and unsafe image references                              |
-| `diskencryptiontest`    | Secret file descriptors, command-line options, password errors, and secret erasure                            |
-| `tpmstatetest`          | Encrypted TPM-state detection, key descriptors, and rekeying                                                  |
-| `dbusdisplaytest`       | D-Bus display protocol, framebuffer updates, DMA-BUF descriptors, cursor, audio buffers, and acknowledgements |
-| `controlconnectiontest` | Asynchronous D-Bus control-connection teardown, pending calls, and file-descriptor ownership                  |
-| `ovmfvarstest`          | UEFI variable stores against the Secure Boot setting, and creating them anew                                  |
+| Test                        | Coverage                                                                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `ovfparsertest`             | OVF descriptors, hardware and disk metadata, manifests, malformed documents, and size conversions                              |
+| `templatestoretest`         | Template precedence, validation, cloud-init lookup, user templates, and hidden IDs                                             |
+| `templatepackagetest`       | Template package round-trips, JSON imports, archive paths, and invalid packages                                                |
+| `linkedclonestest`          | Clone backing references, frozen source VMs, and orphan detection                                                              |
+| `diskimagechecktest`        | Disk formats, backing/data files, path restrictions, and unsafe image references                                               |
+| `diskencryptiontest`        | Secret file descriptors, command-line options, password errors, and secret erasure                                             |
+| `tpmstatetest`              | Encrypted TPM-state detection, key descriptors, and rekeying                                                                   |
+| `ovmfvarstest`              | UEFI variable stores against the Secure Boot setting, and creating them anew                                                   |
+| `uefifirmwaretest`          | QEMU firmware descriptors, the OVMF file names of distributions, and Secure Boot keys                                          |
+| `isoimagebuildertest`       | The in-process ISO writer: entries, modes, symlinks, and refused paths, read back with libisofs                                |
+| `guestagentmediumtest`      | The `kemu-agent` medium: bundle directories and tarballs, the newest bundle per architecture, the image, and its `install.sh`  |
+| `qemucommandbuildertest`    | QEMU command lines: shell quoting, graphics devices and their probes, and configuration round-trips                            |
+| `startupchaintest`          | VM start orchestration and process exit decisions, without launching QEMU                                                      |
+| `asynchelperprocesstest`    | Helper processes: readiness, early exits, missing executables, and socket timeouts                                             |
+| `vmexitoutcometest`         | Classification of QEMU exits and crashes, and the runtime state they leave behind                                              |
+| `dbusdisplaytest`           | D-Bus display protocol, framebuffer updates, DMA-BUF descriptors, cursor, audio buffers, and acknowledgements                  |
+| `controlconnectiontest`     | Asynchronous D-Bus control-connection teardown, pending calls, and file-descriptor ownership                                   |
+| `displayconsolestest`       | Console IDs and properties from QEMU, malformed consoles, and the order of heads                                               |
+| `multiheadmousemappingtest` | Pointer mapping across heads: placement, clamping, detection of the guest layout, and the agent's layout                       |
+| `framecapturetest`          | Reading the displayed OpenGL texture back into an image, and invalid input                                                     |
+| `glibeventbridgetest`       | GLib timeouts and idle sources attached from the owning thread and from others                                                 |
+| `graphicsstatustest`        | What the viewer makes of the guest's graphics report                                                                           |
+| `kemuagentprotocoltest`     | `DISPLAY_LAYOUT` and `GRAPHICS_INFO` as KEMU reads them                                                                        |
+| `kemuagentclienttest`       | The host end of the agent channel against a scripted agent on a socket pair                                                    |
+| `wireformattest`            | Framing, CBOR bodies, scan mode, and field access of the agent protocol (shared with `kemu-agent`)                             |
+| `mimerulestest`             | Which clipboard types cross the agent port (shared with `kemu-agent`)                                                          |
+| `clipboardfilestest`        | Files on the clipboard: listing, reads, receiver, and staging (shared with `kemu-agent`)                                       |
+| `clipboardtest`             | Clipboard sharing through `kemu-agent` against a scripted agent, including files, images, and URI lists                        |
+| `fuzz…test`                 | The fuzzers' corpora and seeds for the agent protocol's wire format, replayed without libFuzzer (see [fuzzing.md](fuzzing.md)) |
+| `virtualswitchtest`         | In-memory Ethernet framing, MAC binding, and isolation between networks                                                        |
+| `dhcpservertest`            | The DHCP server of virtual networks: leases, reserved addresses, `DECLINE` and `RELEASE`, options, and malformed messages      |
+| `dnsservertest`             | The DNS server of virtual networks: the local zone, PTR, refusals, upstream forwarding, and malformed queries                  |
+
+Tests marked as shared with `kemu-agent` are the agent's own (`agent/autotests/`) and test code both programs share (`agent/common/`); they also run in the agent's build, with the prefix `agent`.
 
 ### D-Bus viewer tests
 

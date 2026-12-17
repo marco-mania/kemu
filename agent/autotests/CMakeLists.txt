@@ -19,3 +19,8 @@ ecm_add_tests(
     agentportconnectiontest.cpp
     agentwireformattest.cpp
     LINK_LIBRARIES kemuagent_core Qt6::Test)
+
+# The fuzzers' corpora and seeds of the wire format, run once as regression
+# tests without libFuzzer (docs/fuzzing.md).
+include(${CMAKE_CURRENT_SOURCE_DIR}/../fuzz/FuzzTargets.cmake)
+kemu_add_fuzz_corpus_tests(agent)

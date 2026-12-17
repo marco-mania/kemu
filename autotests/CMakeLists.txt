@@ -81,7 +81,7 @@ ecm_qt_declare_logging_category(glibeventbridgetest
                                 IDENTIFIER "KEMU_DBUSDISPLAY"
                                 CATEGORY_NAME "org.kde.kemu.dbusdisplay")
 
-# kemu-agent protocol: framing, CBOR rules and the MIME type rules.
+# DISPLAY_LAYOUT and GRAPHICS_INFO as KEMU reads them.
 ecm_add_test(kemuagentprotocoltest.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/kemuagentprotocol.cpp
              ${CMAKE_SOURCE_DIR}/agent/common/wireformat.cpp
@@ -118,6 +118,11 @@ ecm_add_test(${CMAKE_SOURCE_DIR}/agent/autotests/agentwireformattest.cpp
              TEST_NAME wireformattest
              LINK_LIBRARIES Qt6::Core Qt6::Test)
 target_include_directories(wireformattest PRIVATE ${CMAKE_SOURCE_DIR}/agent/common)
+
+# The fuzzers' corpora and seeds of the wire format, run once as regression
+# tests without libFuzzer (docs/fuzzing.md).
+include(${CMAKE_SOURCE_DIR}/agent/fuzz/FuzzTargets.cmake)
+kemu_add_fuzz_corpus_tests("")
 
 # Files on the clipboard: listing, reads, receiver and staging. The test is
 # kemu-agent's, as is the code.
