@@ -47,13 +47,13 @@ add_library(kemuagent_core STATIC
     src/clipboardsync.cpp
     src/displaylayout.cpp
     src/drmdevice.cpp
-    src/frame.cpp
     src/graphicsinfo.cpp
     src/layoutreporter.cpp
     src/logging.cpp
     common/mimerules.cpp
     src/portconnection.cpp
-    src/session.cpp)
+    src/session.cpp
+    common/wireformat.cpp)
 target_include_directories(kemuagent_core PUBLIC src common)
 target_link_libraries(kemuagent_core PUBLIC Qt6::Core Qt6::Gui)
 

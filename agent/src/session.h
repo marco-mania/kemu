@@ -14,7 +14,7 @@
 #include <QStringList>
 #include <QTimer>
 
-#include "frame.h"
+#include "protocol.h"
 
 using namespace Qt::StringLiterals;
 

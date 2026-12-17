@@ -87,6 +87,8 @@ target_sources(
           ${CMAKE_SOURCE_DIR}/agent/common/clipboardfiles.h
           ${CMAKE_SOURCE_DIR}/agent/common/mimerules.cpp
           ${CMAKE_SOURCE_DIR}/agent/common/mimerules.h
+          ${CMAKE_SOURCE_DIR}/agent/common/wireformat.cpp
+          ${CMAKE_SOURCE_DIR}/agent/common/wireformat.h
           utils/guestagentclient.cpp
           utils/guestagentclient.h
           utils/kemuagentclient.cpp

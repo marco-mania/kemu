@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-#include "frame.h"
+#include "wireformat.h"
 
 #include <QCborStreamReader>
 #include <QCborValue>
@@ -13,9 +13,9 @@
 #include <algorithm>
 #include <cstring>
 
-#include "protocol.h"
-
-QLatin1StringView Protocol::messageName(quint16 type)
+namespace KemuAgentProtocol
+{
+QLatin1StringView messageName(quint16 type)
 {
     switch (type) {
     case Hello:
@@ -66,7 +66,7 @@ QLatin1StringView Protocol::messageName(quint16 type)
 
 namespace
 {
-const QByteArrayView kMagic(Protocol::Magic, sizeof(Protocol::Magic));
+const QByteArrayView kMagic(Magic, sizeof(Magic));
 
 bool fail(QString *error, const QString &why)
 {
@@ -95,8 +95,8 @@ bool validateItem(QCborStreamReader &reader, int depth, QString *error)
     case QCborStreamReader::String: {
         if (!reader.isLengthKnown())
             return fail(error, u"indefinite-length text string"_s);
-        if (reader.length() > quint64(Protocol::MaxTextSize))
-            return fail(error, u"text string longer than %1 bytes"_s.arg(Protocol::MaxTextSize));
+        if (reader.length() > quint64(MaxTextSize))
+            return fail(error, u"text string longer than %1 bytes"_s.arg(MaxTextSize));
         auto chunk = reader.readString();
         while (chunk.status == QCborStreamReader::Ok)
             chunk = reader.readString();
@@ -114,8 +114,8 @@ bool validateItem(QCborStreamReader &reader, int depth, QString *error)
     case QCborStreamReader::Map: {
         if (!reader.isLengthKnown())
             return fail(error, u"indefinite-length container"_s);
-        if (depth >= Protocol::MaxNesting)
-            return fail(error, u"containers nested deeper than %1 levels"_s.arg(Protocol::MaxNesting));
+        if (depth >= MaxNesting)
+            return fail(error, u"containers nested deeper than %1 levels"_s.arg(MaxNesting));
         const bool isMap = reader.isMap();
         if (!reader.enterContainer())
             return fail(error, u"broken container"_s);
@@ -157,8 +157,8 @@ quint32 readU32(const char *p)
 QByteArray encodeFrame(quint16 type, const QCborMap &body)
 {
     const QByteArray payload = body.isEmpty() ? QByteArray() : QCborValue(body).toCbor();
-    QByteArray frame(Protocol::HeaderSize, Qt::Uninitialized);
-    std::memcpy(frame.data(), Protocol::Magic, sizeof(Protocol::Magic));
+    QByteArray frame(HeaderSize, Qt::Uninitialized);
+    std::memcpy(frame.data(), Magic, sizeof(Magic));
     qToLittleEndian<quint16>(type, frame.data() + 4);
     qToLittleEndian<quint16>(0, frame.data() + 6);
     qToLittleEndian<quint32>(quint32(payload.size()), frame.data() + 8);
@@ -221,19 +221,19 @@ FrameReader::Result FrameReader::nextNormal(Frame *frame, QString *error)
         fail(error, u"wrong magic"_s);
         return Result::Error;
     }
-    if (available < Protocol::HeaderSize)
+    if (available < HeaderSize)
         return Result::NeedMore;
 
     const quint32 length = readU32(p + 8);
-    if (length > Protocol::MaxBodySize) {
+    if (length > MaxBodySize) {
         fail(error, u"frame of %1 bytes exceeds the limit"_s.arg(length));
         return Result::Error;
     }
-    if (available < Protocol::HeaderSize + qsizetype(length))
+    if (available < HeaderSize + qsizetype(length))
         return Result::NeedMore;
 
     QString why;
-    auto body = decodeBody(QByteArrayView(p + Protocol::HeaderSize, length), &why);
+    auto body = decodeBody(QByteArrayView(p + HeaderSize, length), &why);
     if (!body) {
         fail(error, u"invalid body: %1"_s.arg(why));
         return Result::Error;
@@ -241,7 +241,7 @@ FrameReader::Result FrameReader::nextNormal(Frame *frame, QString *error)
     frame->type = readU16(p + 4);
     frame->flags = readU16(p + 6);
     frame->body = std::move(*body);
-    m_pos += Protocol::HeaderSize + length;
+    m_pos += HeaderSize + length;
     return Result::Frame;
 }
 
@@ -261,23 +261,23 @@ FrameReader::Result FrameReader::nextScan(Frame *frame)
         m_pos += at;
 
         const qsizetype available = m_buffer.size() - m_pos;
-        if (available < Protocol::HeaderSize)
+        if (available < HeaderSize)
             return Result::NeedMore;
         const char *p = m_buffer.constData() + m_pos;
         const quint16 type = readU16(p + 4);
         const quint32 length = readU32(p + 8);
-        if (!m_scanTypes.contains(type) || length > Protocol::MaxHandshakeBodySize) {
+        if (!m_scanTypes.contains(type) || length > MaxHandshakeBodySize) {
             ++m_pos;
             continue;
         }
-        if (available < Protocol::HeaderSize + qsizetype(length))
+        if (available < HeaderSize + qsizetype(length))
             return Result::NeedMore;
 
-        auto body = decodeBody(QByteArrayView(p + Protocol::HeaderSize, length));
+        auto body = decodeBody(QByteArrayView(p + HeaderSize, length));
         if (body) {
             Frame candidate{type, readU16(p + 6), std::move(*body)};
             if (m_filter && m_filter(candidate)) {
-                m_pos += Protocol::HeaderSize + length;
+                m_pos += HeaderSize + length;
                 m_scanning = false;
                 *frame = std::move(candidate);
                 return Result::Frame;
@@ -356,6 +356,16 @@ std::optional<qint64> integer(const QCborMap &map, QLatin1StringView key)
     return value.toInteger();
 }
 
+std::optional<double> number(const QCborMap &map, QLatin1StringView key)
+{
+    const QCborValue value = map.value(key);
+    if (value.isDouble())
+        return value.toDouble();
+    if (value.isInteger())
+        return double(value.toInteger());
+    return std::nullopt;
+}
+
 std::optional<bool> boolean(const QCborMap &map, QLatin1StringView key)
 {
     const QCborValue value = map.value(key);
@@ -420,3 +430,4 @@ std::optional<QList<quint64>> uintList(const QCborMap &map, QLatin1StringView ke
     return result;
 }
 } // namespace Fields
+} // namespace KemuAgentProtocol

@@ -42,9 +42,10 @@ target_include_directories(tpmstatetest PRIVATE ${CMAKE_SOURCE_DIR}/src)
 ecm_add_test(multiheadmousemappingtest.cpp
              ${CMAKE_SOURCE_DIR}/src/dbusdisplay/multiheadmousemapping.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/kemuagentprotocol.cpp
+             ${CMAKE_SOURCE_DIR}/agent/common/wireformat.cpp
              TEST_NAME multiheadmousemappingtest
              LINK_LIBRARIES Qt6::Core Qt6::Test)
-target_include_directories(multiheadmousemappingtest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_include_directories(multiheadmousemappingtest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/agent/common)
 
 ecm_add_test(displayconsolestest.cpp
              ${CMAKE_SOURCE_DIR}/src/dbusdisplay/displayconsoles.cpp
@@ -83,29 +84,40 @@ ecm_qt_declare_logging_category(glibeventbridgetest
 # kemu-agent protocol: framing, CBOR rules and the MIME type rules.
 ecm_add_test(kemuagentprotocoltest.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/kemuagentprotocol.cpp
+             ${CMAKE_SOURCE_DIR}/agent/common/wireformat.cpp
              TEST_NAME kemuagentprotocoltest
              LINK_LIBRARIES Qt6::Core Qt6::Test)
-target_include_directories(kemuagentprotocoltest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_include_directories(kemuagentprotocoltest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/agent/common)
 
 # What the viewer makes of the guest's graphics report.
 ecm_add_test(graphicsstatustest.cpp
              ${CMAKE_SOURCE_DIR}/src/dbusdisplay/graphicsstatus.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/kemuagentprotocol.cpp
+             ${CMAKE_SOURCE_DIR}/agent/common/wireformat.cpp
              TEST_NAME graphicsstatustest
              LINK_LIBRARIES Qt6::Core Qt6::Test)
-target_include_directories(graphicsstatustest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+target_include_directories(graphicsstatustest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/agent/common)
 
 # Host end of the agent channel against a scripted agent on a socketpair.
 ecm_add_test(kemuagentclienttest.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/kemuagentclient.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/kemuagentprotocol.cpp
+             ${CMAKE_SOURCE_DIR}/agent/common/wireformat.cpp
              TEST_NAME kemuagentclienttest
              LINK_LIBRARIES Qt6::Core Qt6::Network Qt6::Test)
-target_include_directories(kemuagentclienttest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
+target_include_directories(kemuagentclienttest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/agent/common ${CMAKE_CURRENT_BINARY_DIR})
 ecm_qt_declare_logging_category(kemuagentclienttest
                                 HEADER "kemu_debug.h"
                                 IDENTIFIER "KEMU"
                                 CATEGORY_NAME "org.kde.kemu")
+
+# Framing, CBOR bodies and field access of the agent protocol. The test is
+# kemu-agent's, as is the code.
+ecm_add_test(${CMAKE_SOURCE_DIR}/agent/autotests/agentwireformattest.cpp
+             ${CMAKE_SOURCE_DIR}/agent/common/wireformat.cpp
+             TEST_NAME wireformattest
+             LINK_LIBRARIES Qt6::Core Qt6::Test)
+target_include_directories(wireformattest PRIVATE ${CMAKE_SOURCE_DIR}/agent/common)
 
 # Files on the clipboard: listing, reads, receiver and staging. The test is
 # kemu-agent's, as is the code.
@@ -130,6 +142,7 @@ ecm_add_test(clipboardtest.cpp
              ${CMAKE_SOURCE_DIR}/agent/common/mimerules.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/kemuagentclient.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/kemuagentprotocol.cpp
+             ${CMAKE_SOURCE_DIR}/agent/common/wireformat.cpp
              TEST_NAME clipboardtest
              LINK_LIBRARIES Qt6::Core Qt6::Gui Qt6::Network Qt6::Test)
 target_include_directories(clipboardtest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/agent/common ${CMAKE_CURRENT_BINARY_DIR})

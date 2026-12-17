@@ -16,7 +16,6 @@
 #include <memory>
 
 #include "clipboardbackend.h"
-#include "frame.h"
 #include "protocol.h"
 #include "session.h"
 #include "transport.h"
