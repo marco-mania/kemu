@@ -12,6 +12,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <limits>
 
 namespace KemuAgentProtocol
 {
@@ -75,6 +76,17 @@ bool fail(QString *error, const QString &why)
     return false;
 }
 
+// QCborValue holds integers as qint64: it turns larger ones into doubles and
+// -2^64 into 0. Section 4.2 keeps integers within that range.
+bool fitsInt64(const QCborStreamReader &reader)
+{
+    constexpr quint64 max = quint64(std::numeric_limits<qint64>::max());
+    if (reader.isUnsignedInteger())
+        return reader.toUnsignedInteger() <= max;
+    // The item is -1 - n; Qt gives n + 1, which wraps for the largest n.
+    return quint64(reader.toNegativeInteger()) - 1 <= max;
+}
+
 // One CBOR item at the reader's position, with everything inside it.
 // `depth` counts the containers around it.
 bool validateItem(QCborStreamReader &reader, int depth, QString *error)
@@ -82,6 +94,9 @@ bool validateItem(QCborStreamReader &reader, int depth, QString *error)
     switch (reader.type()) {
     case QCborStreamReader::UnsignedInteger:
     case QCborStreamReader::NegativeInteger:
+        if (!fitsInt64(reader))
+            return fail(error, u"integer outside the 64-bit signed range"_s);
+        Q_FALLTHROUGH();
     case QCborStreamReader::Float16:
     case QCborStreamReader::Float:
     case QCborStreamReader::Double:

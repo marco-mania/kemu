@@ -12,6 +12,7 @@
 #include <QtEndian>
 
 #include <cstring>
+#include <limits>
 
 #include "wireformat.h"
 
@@ -94,6 +95,16 @@ private Q_SLOTS:
         QCOMPARE(Fields::uint(frames.at(1).body, "id"_L1), std::optional<quint64>(2));
     }
 
+    void integersAtTheEdgesOfTheRange()
+    {
+        const auto decoded = decodeBody(QByteArray::fromHex("A2 61 61 1B 7FFFFFFFFFFFFFFF 61 62 3B 7FFFFFFFFFFFFFFF"));
+        QVERIFY(decoded);
+        QCOMPARE(Fields::integer(*decoded, "a"_L1), std::optional(std::numeric_limits<qint64>::max()));
+        QCOMPARE(Fields::integer(*decoded, "b"_L1), std::optional(std::numeric_limits<qint64>::min()));
+        QCOMPARE(Fields::uint(*decoded, "a"_L1), std::optional(quint64(std::numeric_limits<qint64>::max())));
+        QCOMPARE(Fields::uint(*decoded, "b"_L1), std::nullopt);
+    }
+
     void rejectsMalformed_data()
     {
         QTest::addColumn<QByteArray>("input");
@@ -109,6 +120,9 @@ private Q_SLOTS:
         QTest::newRow("undefined") << rawFrame(Ping, QByteArray::fromHex("A1 626964 F7"));
         QTest::newRow("integer key") << rawFrame(Ping, QByteArray::fromHex("A1 01 01"));
         QTest::newRow("trailing bytes") << rawFrame(Ping, QByteArray::fromHex("A0 00"));
+        QTest::newRow("integer above 2^63 - 1") << rawFrame(Ping, QByteArray::fromHex("A1 626964 1B 8000000000000000"));
+        QTest::newRow("integer below -2^63") << rawFrame(Ping, QByteArray::fromHex("A1 626964 3B 8000000000000000"));
+        QTest::newRow("integer -2^64") << rawFrame(Ping, QByteArray::fromHex("A1 626964 3B FFFFFFFFFFFFFFFF"));
         QTest::newRow("truncated body") << rawFrame(Ping, QByteArray::fromHex("A1 626964"));
 
         // Nine levels: the body map and eight arrays below it.

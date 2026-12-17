@@ -156,6 +156,7 @@ offset  size  field   value
 - Map keys are text strings; receivers MUST ignore unknown keys, and senders MUST NOT repeat keys.
 - Permitted CBOR items: unsigned and negative integers, byte strings, UTF-8 text strings, arrays, maps, `true`, `false`, `null`, and floats.
 - Disallowed CBOR items: indefinite-length items, tags, `undefined`, and other simple values. Nesting of maps and arrays MUST NOT exceed 8 levels.
+- Integers MUST lie between $-2^{63}$ and $2^{63} - 1$.
 - Optional fields may be omitted; receivers treat `null` identically to an omitted field.
 - Text strings MUST NOT exceed 4096 bytes unless specified otherwise for a field.
 
@@ -163,7 +164,7 @@ offset  size  field   value
 
 | Type     | CBOR                         | Notes                                                                                  |
 | -------- | ---------------------------- | -------------------------------------------------------------------------------------- |
-| `uint`   | unsigned integer             | Up to $2^{64} - 1$. Counters start at 1 per session and never wrap in practice.        |
+| `uint`   | unsigned integer             | Up to $2^{63} - 1$. Counters start at 1 per session and never wrap in practice.        |
 | `int`    | unsigned or negative integer | Signed coordinates or timestamps.                                                      |
 | `float`  | half, single, or double      | Receivers accept all three widths.                                                     |
 | `bool`   | `true` or `false`            |                                                                                        |
