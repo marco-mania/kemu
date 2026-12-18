@@ -113,7 +113,7 @@ build-fuzz/fuzz_framereader -merge=1 -max_len=8192 agent/fuzz/corpus/framereader
     build-fuzz/work/framereader build-fuzz/seeds/framereader
 ```
 
-`fuzz.sh merge` runs this command. Using the committed corpus as the destination adds only inputs that provide new coverage and removes nothing. Because files are SHA-1-named, concurrent additions merge in Git without conflicts. Commit any new files alongside a new entry in the [Log](#log).
+`fuzz.sh merge` runs this command. Using the committed corpus as the destination adds only inputs that provide new coverage and removes nothing. After changes to `wireformat.cpp`, it usually adds inputs even if the run reported nothing new: libFuzzer measures coverage on the changed code and, while loading, saves inputs that cover it differently to the work directory. Because files are SHA-1-named, concurrent additions merge in Git without conflicts. Commit any new files alongside a new entry in the [Log](#log).
 
 ### Minimizing the corpus
 
@@ -161,7 +161,7 @@ Fuzz on events, not on a schedule. Between runs, `ctest` replay tests guard the 
 - **Qt minor upgrades:** Fuzz all three targets. Behavior changes in Qt's CBOR reader (see the `int64` log entry) are only caught by replay tests if an existing input triggers them.
 - **Major changes (e.g., new protocol versions):** Add seeds and unit tests first, then fuzz each target for 1–2 hours.
 
-**When to stop:** A target is saturated when no `NEW` lines appear and `cov:` stagnates for 10–15 minutes (a subsequent `fuzz.sh merge` adds no files). Longer runs yield negligible value. For `wireformat.cpp`, saturation is typically reached within 30 minutes.
+**When to stop:** A target is saturated when no `NEW` lines appear and `cov:` stagnates for 10–15 minutes. Longer runs yield negligible value. For `wireformat.cpp`, saturation is typically reached within 30 minutes.
 
 **After fuzzing:** Merge new inputs into the corpus and log the run below. Only minimize the corpus after major changes, in a separate commit.
 
@@ -190,3 +190,15 @@ Clang 23.1.7 on Arch Linux, Qt 6.12.1, one core.
 | Target        | Code      | Time   | Inputs run  | Corpus          | Findings |
 | ------------- | --------- | ------ | ----------- | --------------- | -------- |
 | `framereader` | `b430a2d` | 30 min | 1.9 million | 427 files (+17) | none     |
+
+### 2026-12-18, after the repeated-key fix
+
+Clang 18.1.3 on Ubuntu 24.04, one core per target. Qt 6.4.2 (with the fuzz build's minimum Qt version temporarily lowered locally).
+
+| Target        | Code       | Time   | Inputs run   | Corpus     | Findings |
+| ------------- | -----------| ------ | ------------ | ---------- | -------- |
+| `decodebody`  | `7b3635fd` | 15 min | 31.1 million | +115 files | none     |
+| `framereader` | `7b3635fd` | 15 min | 1.2 million  | +25 files  | none     |
+| `roundtrip`   | `7b3635fd` | 15 min | 6.0 million  | +22 files  | none     |
+
+All targets saturated: no `NEW` lines, no `cov:` growth. The merge still added inputs covering the changed code.
