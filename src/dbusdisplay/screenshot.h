@@ -9,9 +9,12 @@
 #include <QImage>
 #include <QString>
 
+#include <functional>
+
 class QWidget;
 
-// Asks where to save image and saves it there. Returns the path, or an
-// empty string if the user cancelled or saving failed; failures are
-// reported to the user already.
-QString saveScreenshotInteractively(QWidget *parent, const QImage &image, const QString &baseName);
+// Asks where to save image and saves it there, without blocking: the dialogs
+// are children of parent and go away with it, a viewer window included.
+// saved gets the path once the image is on disk; failures are reported to the
+// user already.
+void saveScreenshotInteractively(QWidget *parent, const QImage &image, const QString &baseName, std::function<void(const QString &)> saved);

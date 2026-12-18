@@ -49,6 +49,7 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 | `displayconsolestest`       | Console IDs and properties from QEMU, malformed consoles, and the order of heads                                               |
 | `multiheadmousemappingtest` | Pointer mapping across heads: placement, clamping, detection of the guest layout, and the agent's layout                       |
 | `framecapturetest`          | Reading the displayed OpenGL texture back into an image, and invalid input                                                     |
+| `screenshottest`            | Saving a screenshot without an event loop of its own, and a viewer window closing while the dialog is open                     |
 | `glibeventbridgetest`       | GLib timeouts and idle sources attached from the owning thread and from others                                                 |
 | `graphicsstatustest`        | What the viewer makes of the guest's graphics report                                                                           |
 | `kemuagentprotocoltest`     | `DISPLAY_LAYOUT` and `GRAPHICS_INFO` as KEMU reads them                                                                        |

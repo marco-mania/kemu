@@ -157,15 +157,18 @@ void DbusViewerWindow::setAdditionalDisplays(const QList<QPair<uint, uint>> &dis
             custom->setCheckable(true);
             m_secondaryPlacementActions.insert(int(MultiheadMouseMapping::SecondaryPlacement::Custom), custom);
             connect(custom, &QAction::triggered, this, [this] {
-                QDialog dialog(this);
-                dialog.setWindowTitle(i18n("Display 2 Position"));
-                auto *layout = new QVBoxLayout(&dialog);
-                auto *description = new QLabel(i18n("Enter the top-left position of Display 2 relative to Display 1 (0, 0)."), &dialog);
+                // Not exec(): the window goes away when the VM exits, and with
+                // it any dialog of its own, so no event loop may run in here.
+                auto *dialog = new QDialog(this);
+                dialog->setAttribute(Qt::WA_DeleteOnClose);
+                dialog->setWindowTitle(i18n("Display 2 Position"));
+                auto *layout = new QVBoxLayout(dialog);
+                auto *description = new QLabel(i18n("Enter the top-left position of Display 2 relative to Display 1 (0, 0)."), dialog);
                 description->setWordWrap(true);
                 layout->addWidget(description);
                 auto *form = new QFormLayout;
-                auto *x = new QSpinBox(&dialog);
-                auto *y = new QSpinBox(&dialog);
+                auto *x = new QSpinBox(dialog);
+                auto *y = new QSpinBox(dialog);
                 x->setRange(-32768, 32768);
                 y->setRange(-32768, 32768);
                 x->setValue(m_secondaryPosition.x());
@@ -173,14 +176,17 @@ void DbusViewerWindow::setAdditionalDisplays(const QList<QPair<uint, uint>> &dis
                 form->addRow(i18n("X position (px):"), x);
                 form->addRow(i18n("Y position (px):"), y);
                 layout->addLayout(form);
-                auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
-                connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
-                connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+                auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, dialog);
+                connect(buttons, &QDialogButtonBox::accepted, dialog, &QDialog::accept);
+                connect(buttons, &QDialogButtonBox::rejected, dialog, &QDialog::reject);
                 layout->addWidget(buttons);
-                if (dialog.exec() == QDialog::Accepted)
+                connect(dialog, &QDialog::accepted, this, [this, x, y] {
                     Q_EMIT secondaryPositionChanged(QPoint(x->value(), y->value()));
-                else
+                });
+                connect(dialog, &QDialog::rejected, this, [this] {
                     setSecondaryDisplayPlacement(m_secondaryPlacement);
+                });
+                dialog->open();
             });
             setSecondaryDisplayPlacement(m_secondaryPlacement);
             updateSecondaryPlacementMenu();
@@ -245,14 +251,13 @@ void DbusViewerWindow::showLayoutDetectionFailed()
 
 void DbusViewerWindow::saveScreenshot()
 {
-    const QString filePath = saveScreenshotInteractively(this, m_display->captureGuestFrame(), windowTitle());
-    if (filePath.isEmpty())
-        return;
-    const QString message = i18n("Screenshot saved to %1", filePath);
-    if (statusBar()->isVisible())
-        statusBar()->showMessage(message);
-    else
-        showOsd(message, 3000);
+    saveScreenshotInteractively(this, m_display->captureGuestFrame(), windowTitle(), [this](const QString &filePath) {
+        const QString message = i18n("Screenshot saved to %1", filePath);
+        if (statusBar()->isVisible())
+            statusBar()->showMessage(message);
+        else
+            showOsd(message, 3000);
+    });
 }
 
 // =============================================================================
@@ -1457,8 +1462,9 @@ void DbusViewerWindow::onScanoutChanged(int width, int height)
 
 void DbusViewerWindow::onAbout()
 {
-    KAboutApplicationDialog dialog(KAboutData::applicationData(), this);
-    dialog.exec();
+    auto *dialog = new KAboutApplicationDialog(KAboutData::applicationData(), this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->open();
 }
 
 void DbusViewerWindow::updateMouseStatus()

@@ -235,14 +235,13 @@ void DbusViewerSubWindow::fitWindowToDisplay()
 
 void DbusViewerSubWindow::saveScreenshot()
 {
-    const QString filePath = saveScreenshotInteractively(this, m_display->captureGuestFrame(), windowTitle());
-    if (filePath.isEmpty())
-        return;
-    const QString message = i18n("Screenshot saved to %1", filePath);
-    if (statusBar()->isVisible())
-        statusBar()->showMessage(message);
-    else
-        m_osd->showMessage(message, 3000);
+    saveScreenshotInteractively(this, m_display->captureGuestFrame(), windowTitle(), [this](const QString &filePath) {
+        const QString message = i18n("Screenshot saved to %1", filePath);
+        if (statusBar()->isVisible())
+            statusBar()->showMessage(message);
+        else
+            m_osd->showMessage(message, 3000);
+    });
 }
 
 void DbusViewerSubWindow::setStatusBarShown(bool shown)
