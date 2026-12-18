@@ -8,6 +8,7 @@
 
 #include <QCborStreamReader>
 #include <QCborValue>
+#include <QSet>
 #include <QtEndian>
 
 #include <algorithm>
@@ -89,6 +90,19 @@ bool fitsInt64(const QCborStreamReader &reader)
 
 // One CBOR item at the reader's position, with everything inside it.
 // `depth` counts the containers around it.
+// A text string within section 4.2, read to its end.
+bool readText(QCborStreamReader &reader, QString *text, QString *error)
+{
+    if (!reader.isLengthKnown())
+        return fail(error, u"indefinite-length text string"_s);
+    if (reader.length() > quint64(MaxTextSize))
+        return fail(error, u"text string longer than %1 bytes"_s.arg(MaxTextSize));
+    auto chunk = reader.readString();
+    for (; chunk.status == QCborStreamReader::Ok; chunk = reader.readString())
+        *text += chunk.data;
+    return chunk.status != QCborStreamReader::Error || fail(error, u"broken text string"_s);
+}
+
 bool validateItem(QCborStreamReader &reader, int depth, QString *error)
 {
     switch (reader.type()) {
@@ -108,14 +122,8 @@ bool validateItem(QCborStreamReader &reader, int depth, QString *error)
         reader.next();
         return true;
     case QCborStreamReader::String: {
-        if (!reader.isLengthKnown())
-            return fail(error, u"indefinite-length text string"_s);
-        if (reader.length() > quint64(MaxTextSize))
-            return fail(error, u"text string longer than %1 bytes"_s.arg(MaxTextSize));
-        auto chunk = reader.readString();
-        while (chunk.status == QCborStreamReader::Ok)
-            chunk = reader.readString();
-        return chunk.status != QCborStreamReader::Error || fail(error, u"broken text string"_s);
+        QString text;
+        return readText(reader, &text, error);
     }
     case QCborStreamReader::ByteArray: {
         if (!reader.isLengthKnown())
@@ -134,17 +142,23 @@ bool validateItem(QCborStreamReader &reader, int depth, QString *error)
         const bool isMap = reader.isMap();
         if (!reader.enterContainer())
             return fail(error, u"broken container"_s);
+        QSet<QString> keys;
         while (reader.lastError() == QCborError::NoError && reader.hasNext()) {
-            if (isMap && !reader.isString())
-                return fail(error, u"map key that is not a text string"_s);
-            if (!validateItem(reader, depth + 1, error))
-                return false;
             if (isMap) {
+                if (!reader.isString())
+                    return fail(error, u"map key that is not a text string"_s);
+                QString key;
+                if (!readText(reader, &key, error))
+                    return false;
+                // Readers would disagree on which value counts.
+                if (keys.contains(key))
+                    return fail(error, u"repeated map key"_s);
+                keys.insert(key);
                 if (!reader.hasNext())
                     return fail(error, u"map key without value"_s);
-                if (!validateItem(reader, depth + 1, error))
-                    return false;
             }
+            if (!validateItem(reader, depth + 1, error))
+                return false;
         }
         if (reader.lastError() != QCborError::NoError)
             return fail(error, reader.lastError().toString());

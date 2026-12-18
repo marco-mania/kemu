@@ -23,7 +23,7 @@ void checkFields(const QCborMap &map)
         if (!it.key().isString())
             continue;
         const QString key = it.key().toString();
-        const QCborValue value = map.value(key); // the first of repeated keys
+        const QCborValue value = it.value();
         const auto isUInt = [](const QCborValue &v) {
             return v.isInteger() && v.toInteger() >= 0;
         };

@@ -153,7 +153,7 @@ offset  size  field   value
 ### 4.2 Body
 
 - The body is a single CBOR data item representing a map (a zero-length body denotes an empty map).
-- Map keys are text strings; receivers MUST ignore unknown keys, and senders MUST NOT repeat keys.
+- Map keys are text strings and MUST NOT repeat within a map; receivers MUST ignore unknown keys.
 - Permitted CBOR items: unsigned and negative integers, byte strings, UTF-8 text strings, arrays, maps, `true`, `false`, `null`, and floats.
 - Disallowed CBOR items: indefinite-length items, tags, `undefined`, and other simple values. Nesting of maps and arrays MUST NOT exceed 8 levels.
 - Integers MUST lie between $-2^{63}$ and $2^{63} - 1$.

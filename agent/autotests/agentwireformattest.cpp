@@ -95,6 +95,14 @@ private Q_SLOTS:
         QCOMPARE(Fields::uint(frames.at(1).body, "id"_L1), std::optional<quint64>(2));
     }
 
+    void sameKeyInDifferentMaps()
+    {
+        // {"a": {"a": 1}, "b": [{"a": 2}, {"a": 3}]}
+        const auto decoded = decodeBody(QByteArray::fromHex("A2 6161 A1 6161 01 6162 82 A1 6161 02 A1 6161 03"));
+        QVERIFY(decoded);
+        QCOMPARE(Fields::map(*decoded, "a"_L1)->value("a"_L1).toInteger(), 1);
+    }
+
     void integersAtTheEdgesOfTheRange()
     {
         const auto decoded = decodeBody(QByteArray::fromHex("A2 61 61 1B 7FFFFFFFFFFFFFFF 61 62 3B 7FFFFFFFFFFFFFFF"));
@@ -123,6 +131,8 @@ private Q_SLOTS:
         QTest::newRow("integer above 2^63 - 1") << rawFrame(Ping, QByteArray::fromHex("A1 626964 1B 8000000000000000"));
         QTest::newRow("integer below -2^63") << rawFrame(Ping, QByteArray::fromHex("A1 626964 3B 8000000000000000"));
         QTest::newRow("integer -2^64") << rawFrame(Ping, QByteArray::fromHex("A1 626964 3B FFFFFFFFFFFFFFFF"));
+        QTest::newRow("repeated key") << rawFrame(Ping, QByteArray::fromHex("A2 626964 01 626964 02"));
+        QTest::newRow("repeated key in a nested map") << rawFrame(Ping, QByteArray::fromHex("A1 6161 A3 6162 01 6163 02 6162 03"));
         QTest::newRow("truncated body") << rawFrame(Ping, QByteArray::fromHex("A1 626964"));
 
         // Nine levels: the body map and eight arrays below it.

@@ -15,6 +15,7 @@
 #include <QCborMap>
 #include <QCborStreamReader>
 #include <QCborValue>
+#include <QSet>
 #include <QtEndian>
 
 #include <algorithm>
@@ -108,9 +109,14 @@ inline bool conforms(const QCborValue &value, int level)
         if (level > MaxNesting)
             return false;
         const QCborMap map = value.toMap();
+        QSet<QString> keys;
         for (auto it = map.cbegin(); it != map.cend(); ++it) {
             if (!it.key().isString() || !conforms(it.key(), level + 1) || !conforms(it.value(), level + 1))
                 return false;
+            const QString key = it.key().toString();
+            if (keys.contains(key))
+                return false;
+            keys.insert(key);
         }
         return true;
     }
