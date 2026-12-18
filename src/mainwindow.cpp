@@ -821,14 +821,13 @@ void MainWindow::finishDbusViewer(const QString &vmName, QemuControlConnection *
         state.window->show();
 
         // --- Teardown triggers ---
-        // Auto-cleanup when QEMU's display connection drops.
+        // QEMU's display or control connection dropped. Deferred, because
+        // both signals are emitted from within the connection's own dispatch.
         connect(state.displayListener, &QemuDisplayListener::connectionLost, this, [this, vmName]() {
-            stopDbusViewer(vmName);
+            QTimer::singleShot(0, this, [this, vmName] {
+                stopDbusViewer(vmName);
+            });
         });
-
-        // Second trigger: the control connection dropped. Deferred,
-        // because the signal is emitted from within the connection's
-        // own dispatch.
         connect(ctrl, &QemuControlConnection::connectionLost, this, [this, vmName]() {
             QTimer::singleShot(0, this, [this, vmName] {
                 stopDbusViewer(vmName);
