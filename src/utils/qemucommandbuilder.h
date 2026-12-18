@@ -68,6 +68,11 @@ struct QemuNetworkContext {
     /// kemu-agent channel (D-Bus display only). Below zero, the guest gets
     /// no agent port.
     int agentFd = -1;
+
+    /// Sockets of swtpm and virtiofsd. Empty: in the VM folder (export
+    /// scripts, which run there).
+    QString swtpmSocketPath;
+    QString virtiofsdSocketPath;
 };
 
 class QemuCommandBuilder

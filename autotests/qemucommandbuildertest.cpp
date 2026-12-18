@@ -709,6 +709,30 @@ private Q_SLOTS:
         }
     }
 
+    // KEMU's own start keeps the helpers' sockets out of the VM folder, whose
+    // path may be too long for one.
+    void runtimeSocketsFromTheContext()
+    {
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QDir vmDir(dir.path());
+        VMConfig config = testConfig(vmDir);
+        config.setNetworkMode(VMSpecs::NetworkMode::UserMode);
+        config.setUseTpm(true);
+        config.setSharedPath(dir.filePath(u"shared"_s));
+        config.setOsFamily(VMSpecs::OsFamily::Windows);
+
+        QemuNetworkContext context;
+        context.userNetFd = 52;
+        context.monitorFd = 53;
+        context.swtpmSocketPath = u"/run/user/1000/kemu/0123456789abcdef/swtpm.sock"_s;
+        context.virtiofsdSocketPath = u"/run/user/1000/kemu/0123456789abcdef/virtiofsd.sock"_s;
+        const QStringList args = QemuCommandBuilder::build(config, vmDir, dir.filePath(u"monitor.sock"_s), context);
+
+        QVERIFY(args.contains(u"socket,id=chrtpm,path=%1"_s.arg(context.swtpmSocketPath)));
+        QVERIFY(args.contains(u"socket,id=char_virtiofs,path=%1"_s.arg(context.virtiofsdSocketPath)));
+    }
+
     void scriptNetworksStayIndependent()
     {
         QTemporaryDir dir;

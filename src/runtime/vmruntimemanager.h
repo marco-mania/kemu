@@ -143,17 +143,21 @@ public:
     {
         return vmDir(vmName).absoluteFilePath(KEMUConst::QemuMonitorSocketFileName);
     }
+    // Where swtpm and virtiofsd listen: below $XDG_RUNTIME_DIR, as a Unix
+    // socket's path must stay within 107 bytes and a VM folder may be deep.
+    [[nodiscard]] QString socketDir(const QString &vmName) const;
     [[nodiscard]] QString swtpmSocketPath(const QString &vmName) const
     {
-        return vmDir(vmName).absoluteFilePath(KEMUConst::SwtpmSocketFileName);
+        return socketDir(vmName) + u'/' + KEMUConst::SwtpmSocketFileName;
     }
     [[nodiscard]] QString virtiofsdSocketPath(const QString &vmName) const
     {
-        return vmDir(vmName).absoluteFilePath(KEMUConst::VirtiofsdSocketFileName);
+        return socketDir(vmName) + u'/' + KEMUConst::VirtiofsdSocketFileName;
     }
+    // virtiofsd writes it next to its socket.
     [[nodiscard]] QString virtiofsdPidPath(const QString &vmName) const
     {
-        return vmDir(vmName).absoluteFilePath(KEMUConst::VirtiofsdPidFileName);
+        return socketDir(vmName) + u'/' + KEMUConst::VirtiofsdPidFileName;
     }
 public Q_SLOTS:
     void onQemuExit(const QString &vmName, int exitCode, KProcess::ExitStatus exitStatus);

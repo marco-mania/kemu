@@ -28,7 +28,9 @@
 #include <sys/socket.h>
 #include <unistd.h>
 
+#include <QCryptographicHash>
 #include <QDateTime>
+#include <QStandardPaths>
 
 VmRuntimeManager::VmRuntimeManager(VirtualEnvironmentModel *model, VirtualNetworkManager *network_manager, QObject *parent)
     : QObject(parent)
@@ -70,6 +72,8 @@ void VmRuntimeManager::launch(const LaunchRequest &req)
     }
 
     QemuNetworkContext netCtx = createQemuNetworkContext(config, req.networkFd, qmpFds[1]);
+    netCtx.swtpmSocketPath = swtpmSocketPath(vmName);
+    netCtx.virtiofsdSocketPath = virtiofsdSocketPath(vmName);
 
     // The guest agent gets a socketpair as well, for the same reasons.
     int qgaFds[2] = {-1, -1};
@@ -397,7 +401,10 @@ void VmRuntimeManager::tearDown(const QString &vmName)
     stopUserModeNetwork(vmName);
 
     QFile::remove(swtpmSocketPath(vmName));
+    QFile::remove(virtiofsdSocketPath(vmName));
     QFile::remove(virtiofsdPidPath(vmName));
+    if (socketDir(vmName) != vmPath(vmName))
+        QDir().rmdir(socketDir(vmName));
 
     releaseNetwork(vmName);
     m_model->clearRuntimeState(vmName);
@@ -548,6 +555,7 @@ QList<DbusViewerWindow *> VmRuntimeManager::viewerWindows() const
 void VmRuntimeManager::startSwtpmAsync(const QString &vmName, const QByteArray &diskKey, HelperResult done)
 {
     const QString sockPath = swtpmSocketPath(vmName);
+    QDir().mkpath(socketDir(vmName));
     QFile::remove(sockPath);
 
     AsyncHelperProcess::Options opts;
@@ -605,6 +613,7 @@ void VmRuntimeManager::startVirtiofsdAsync(const QString &vmName, HelperResult d
     const QString sockPath = virtiofsdSocketPath(vmName);
     const QString pidPath = virtiofsdPidPath(vmName);
     const QString sharedPath = entry->config.sharedPath();
+    QDir().mkpath(socketDir(vmName));
     QFile::remove(sockPath);
 
     AsyncHelperProcess::Options opts;
@@ -734,6 +743,16 @@ QDir VmRuntimeManager::vmDir(const QString &vmName) const
 QString VmRuntimeManager::vmPath(const QString &vmName) const
 {
     return baseDir().absoluteFilePath(vmName);
+}
+
+QString VmRuntimeManager::socketDir(const QString &vmName) const
+{
+    const QString runtime = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    if (runtime.isEmpty())
+        return vmPath(vmName);
+    // Short, and the same at every start of the VM.
+    const QByteArray id = QCryptographicHash::hash(QFile::encodeName(vmPath(vmName)), QCryptographicHash::Sha256).toHex().left(16);
+    return runtime + u"/kemu/"_s + QString::fromLatin1(id);
 }
 
 void VmRuntimeManager::onQemuExit(const QString &vmName, int exitCode, KProcess::ExitStatus exitStatus)

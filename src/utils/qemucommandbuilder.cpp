@@ -202,7 +202,8 @@ QStringList QemuCommandBuilder::buildArgs(const VMConfig &config,
 
     // --- TPM ---
     if (config.useTpm()) {
-        const QString sockPath = vmDir.absoluteFilePath(KEMUConst::SwtpmSocketFileName);
+        const QString sockPath =
+            networkContext.swtpmSocketPath.isEmpty() ? vmDir.absoluteFilePath(KEMUConst::SwtpmSocketFileName) : networkContext.swtpmSocketPath;
         args << u"-chardev"_s << u"socket,id=chrtpm,path=%1"_s.arg(optPath(sockPath, relativePaths));
         args << u"-tpmdev"_s << u"emulator,id=tpm0,chardev=chrtpm"_s;
         // CRB preferred for Q35 / Windows 11; TIS as fallback.
@@ -342,7 +343,8 @@ QStringList QemuCommandBuilder::buildArgs(const VMConfig &config,
             // -- virtio-fs (for Windows guests) --
             // virtiofsd must be started BEFORE QEMU (see MainWindow::startVirtiofsd).
             // QEMU connects via a vhost-user socket.
-            const QString virtiofsSock = vmDir.absoluteFilePath(KEMUConst::VirtiofsdSocketFileName);
+            const QString virtiofsSock =
+                networkContext.virtiofsdSocketPath.isEmpty() ? vmDir.absoluteFilePath(KEMUConst::VirtiofsdSocketFileName) : networkContext.virtiofsdSocketPath;
 
             args << u"-chardev"_s << u"socket,id=char_virtiofs,path=%1"_s.arg(optPath(virtiofsSock, relativePaths));
             args << u"-device"_s << u"vhost-user-fs-pci,queue-size=1024,chardev=char_virtiofs,tag=%1"_s.arg(Utils::escapeQemuOptionValue(mountTag));
