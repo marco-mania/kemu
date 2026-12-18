@@ -217,6 +217,10 @@ void GuestAgentClient::startSync()
     if (!m_portOpen || m_socket.state() != QLocalSocket::ConnectedState)
         return;
 
+    // Its reply would be skipped with the rest of the stream: the command
+    // fails now rather than never.
+    std::optional<Request> abandoned = std::exchange(m_inFlight, std::nullopt);
+
     m_retry.stop();
     m_buffer.clear();
     m_needsSync = false;
@@ -232,6 +236,9 @@ void GuestAgentClient::startSync()
     m_socket.write(QByteArray(1, kDelimiter));
     writeRequest(u"guest-sync-delimited"_s, {{u"id"_s, m_syncId}});
     m_timeout.start(kCommandTimeoutMs);
+
+    if (abandoned && abandoned->callback)
+        abandoned->callback(false, {}, i18n("The connection to the guest agent was reset before it answered."));
 }
 
 void GuestAgentClient::sendNext()

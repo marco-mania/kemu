@@ -47,6 +47,11 @@ public:
     {
         m_socket.close();
     }
+    // A line longer than the client takes.
+    void flood()
+    {
+        send(QByteArray((4 << 20) + 16, 'x'));
+    }
 
     QString version = u"9.2.0"_s;
     QString hostName = u"fedora"_s;
@@ -204,6 +209,44 @@ private Q_SLOTS:
         QVERIFY(!answer->ok);
         QCOMPARE(pair.client->status(), GuestAgentClient::Status::Waiting);
         QCOMPARE(pair.client->guestInfo(), GuestAgentClient::GuestInfo{});
+    }
+
+    // As after a live snapshot was reverted: the reply to what was asked
+    // before is lost with the rest of the stream.
+    void resyncFailsWhatIsInFlight()
+    {
+        Pair pair = makePair();
+        QVERIFY(connectAgent(pair));
+        auto trim = std::make_shared<Answer>();
+        pair.client->sendCommand(u"guest-fstrim"_s, {}, recorder(trim));
+        QTRY_COMPARE(pair.agent->held.size(), 1);
+
+        pair.client->resync();
+        QVERIFY(trim->called);
+        QVERIFY(!trim->ok);
+        QVERIFY(!trim->error.isEmpty());
+
+        // Back in step, the next command goes through.
+        auto time = std::make_shared<Answer>();
+        pair.client->sendCommand(u"guest-set-time"_s, {}, recorder(time));
+        QTRY_COMPARE(pair.agent->held.size(), 2);
+        pair.agent->reply(QJsonObject{});
+        QTRY_VERIFY(time->called);
+        QVERIFY(time->ok);
+    }
+
+    void overlongLineFailsWhatIsInFlight()
+    {
+        Pair pair = makePair();
+        QVERIFY(connectAgent(pair));
+        auto trim = std::make_shared<Answer>();
+        pair.client->sendCommand(u"guest-fstrim"_s, {}, recorder(trim));
+        QTRY_COMPARE(pair.agent->held.size(), 1);
+
+        pair.agent->flood();
+        QTRY_VERIFY(trim->called);
+        QVERIFY(!trim->ok);
+        QTRY_VERIFY(pair.client->isConnected());
     }
 
     void addressesFromInterfaces()

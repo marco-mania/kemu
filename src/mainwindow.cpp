@@ -3898,6 +3898,10 @@ void MainWindow::onVmStartFailed(const QString &vmName, const QString &reason, i
 
 void MainWindow::onVmExited(const VmRuntimeManager::ExitInfo &info)
 {
+    // A trim still running ends with the guest agent; its answer may never
+    // come once the agent is gone.
+    m_freeingBlocks.remove(info.vmName);
+
     // A deployment the user aborted: we killed QEMU ourselves, so this is not
     // a failure. abortDeployment() started this, finish it now that the
     // process is gone and the runtime has been torn down.
