@@ -66,6 +66,7 @@
 #include <QProgressDialog>
 #include <QScopeGuard>
 #include <QStorageInfo>
+#include <QTextDocument>
 #include <QToolButton>
 #include <QtSvg>
 
@@ -1951,7 +1952,7 @@ void MainWindow::updateDetails()
             if (!info.hostName.isEmpty())
                 parts << info.hostName.toHtmlEscaped();
             if (!info.addresses.isEmpty())
-                parts << u"<a href='copy-ip:%1' style='text-decoration: none;'>%1</a>"_s.arg(info.addresses.first().toHtmlEscaped());
+                parts << u"<a href=\"copy-ip:%1\" style=\"text-decoration: none;\">%1</a>"_s.arg(info.addresses.first().toHtmlEscaped());
             if (!info.osName.isEmpty())
                 parts << info.osName.toHtmlEscaped();
             parts << archVal.toHtmlEscaped();
@@ -1965,7 +1966,8 @@ void MainWindow::updateDetails()
             tip << i18n("Configured: %1", u"%1 · %2"_s.arg(osVal, archVal));
 
             content.system = parts.join(u"&nbsp;&nbsp;·&nbsp;&nbsp;"_s);
-            content.systemToolTip = tip.join(u'\n');
+            // Plain text: Qt would take a guest's markup for rich text.
+            content.systemToolTip = Qt::convertFromPlainText(tip.join(u'\n'));
         }
     }
 

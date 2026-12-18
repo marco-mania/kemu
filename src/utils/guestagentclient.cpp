@@ -10,6 +10,7 @@
 
 #include <unistd.h>
 
+#include <QHostAddress>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QPointer>
@@ -24,7 +25,43 @@ namespace
 constexpr char kDelimiter = '\xff';
 // A reply larger than this is not the agent talking to us.
 constexpr qsizetype kMaxBuffer = 4 << 20;
+
+// What the guest names itself goes into labels, tooltips and the VM list:
+// no control, bidi or line-breaking characters, and a sane length. Joiners
+// stay, some scripts need them.
+QString plainLine(const QString &text)
+{
+    QString line;
+    for (const char32_t c : text.toUcs4()) {
+        if (QChar::isSpace(c)) {
+            line += u' ';
+            continue;
+        }
+        switch (QChar::category(c)) {
+        case QChar::Other_Control:
+        case QChar::Other_Surrogate:
+        case QChar::Other_NotAssigned:
+        case QChar::Separator_Line:
+        case QChar::Separator_Paragraph:
+            continue;
+        case QChar::Other_Format:
+            if (c != 0x200C && c != 0x200D)
+                continue;
+            break;
+        default:
+            break;
+        }
+        line += QChar::fromUcs4(c);
+    }
+    line = line.simplified();
+    if (line.size() > GuestAgentClient::kMaxTextLength) {
+        line.truncate(GuestAgentClient::kMaxTextLength);
+        if (line.back().isHighSurrogate())
+            line.chop(1);
+    }
+    return line;
 }
+} // namespace
 
 GuestAgentClient::GuestAgentClient(QObject *parent)
     : QObject(parent)
@@ -123,15 +160,15 @@ void GuestAgentClient::refreshGuestInfo()
     const QPointer<GuestAgentClient> self(this);
     sendCommand(u"guest-get-host-name"_s, {}, [info](bool ok, const QJsonValue &result, const QString &) {
         if (ok)
-            info->hostName = result.toObject().value(u"host-name"_s).toString();
+            info->hostName = plainLine(result.toObject().value(u"host-name"_s).toString());
     });
     sendCommand(u"guest-get-osinfo"_s, {}, [info](bool ok, const QJsonValue &result, const QString &) {
         if (!ok)
             return;
         const QJsonObject os = result.toObject();
-        info->osName = os.value(u"pretty-name"_s).toString();
+        info->osName = plainLine(os.value(u"pretty-name"_s).toString());
         if (info->osName.isEmpty())
-            info->osName = QString(os.value(u"name"_s).toString() + u' ' + os.value(u"version"_s).toString()).trimmed();
+            info->osName = plainLine(os.value(u"name"_s).toString() + u' ' + os.value(u"version"_s).toString());
     });
     sendCommand(u"guest-network-get-interfaces"_s, {}, [self, info](bool ok, const QJsonValue &result, const QString &) {
         if (!self)
@@ -151,13 +188,15 @@ QStringList GuestAgentClient::addressesFromInterfaces(const QJsonArray &interfac
     for (const QJsonValue &interface : interfaces) {
         const QJsonArray addresses = interface.toObject().value(u"ip-addresses"_s).toArray();
         for (const QJsonValue &entry : addresses) {
-            const QJsonObject address = entry.toObject();
-            const QString ip = address.value(u"ip-address"_s).toString();
-            const bool isV6 = address.value(u"ip-address-type"_s).toString() == u"ipv6"_s;
+            // Only what parses as an address, in its canonical form: the
+            // user copies it into a terminal.
+            QHostAddress address(entry.toObject().value(u"ip-address"_s).toString());
             // Loopback and link-local addresses do not reach the guest.
-            if (ip.isEmpty() || ip.startsWith(u"127."_s) || ip.startsWith(u"169.254."_s) || ip == u"::1"_s || ip.startsWith(u"fe80:"_s, Qt::CaseInsensitive))
+            if (address.isNull() || address.isLoopback() || address.isLinkLocal())
                 continue;
-            QStringList &list = isV6 ? v6 : v4;
+            address.setScopeId(QString());
+            const QString ip = address.toString();
+            QStringList &list = address.protocol() == QAbstractSocket::IPv6Protocol ? v6 : v4;
             if (list.size() < kMaxAddresses && !list.contains(ip))
                 list << ip;
         }
@@ -273,7 +312,7 @@ void GuestAgentClient::handleLine(const QByteArray &line)
         m_inFlight = Request{u"guest-info"_s, {}, [self](bool ok, const QJsonValue &result, const QString &) {
                                  if (!self)
                                      return;
-                                 self->m_version = ok ? result.toObject().value(u"version"_s).toString() : QString();
+                                 self->m_version = ok ? plainLine(result.toObject().value(u"version"_s).toString()) : QString();
                                  const bool wasConnected = self->m_status == Status::Connected;
                                  self->setStatus(Status::Connected);
                                  if (!wasConnected) {

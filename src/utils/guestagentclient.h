@@ -47,7 +47,8 @@ public:
 
     using Callback = std::function<void(bool ok, const QJsonValue &result, const QString &error)>;
 
-    // What the agent tells about the guest; empty fields are unknown.
+    // What the agent tells about the guest; empty fields are unknown. Plain
+    // text on one line, addresses in their canonical form.
     struct GuestInfo {
         QString hostName;
         QString osName; // e.g. "Ubuntu 24.04.1 LTS"
@@ -104,6 +105,8 @@ public:
     // Of the addresses a guest reports; a longer list would only cost time on
     // the GUI thread.
     static constexpr int kMaxAddresses = 16;
+    // Of a host name, OS name or version, counted in UTF-16 code units.
+    static constexpr int kMaxTextLength = 255;
     static constexpr int kRetryIntervalMs = 15000;
     static constexpr int kInfoIntervalMs = 30000;
 

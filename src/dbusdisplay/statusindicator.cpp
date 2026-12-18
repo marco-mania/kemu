@@ -7,6 +7,7 @@
 #include "statusindicator.h"
 
 #include <QDir>
+#include <QTextDocument>
 
 StatusIndicator::StatusIndicator(QWidget *parent)
     : QToolButton(parent)
@@ -42,7 +43,9 @@ void StatusIndicator::setStatus(State state, const QString &tooltip, const QStri
         refreshIcon();
     }
 
-    setToolTip(tooltip);
+    // Plain text, also where it quotes the guest: Qt would take markup in it
+    // for rich text.
+    setToolTip(Qt::convertFromPlainText(tooltip));
     // Screen readers read name + description; the name stays the fixed role.
     setAccessibleDescription(tooltip);
 }
