@@ -6,6 +6,7 @@
 
 #include "vmstorepaths.h"
 
+#include <QFile>
 #include <QFileInfo>
 
 bool VmStorePaths::isManagedVmDir(const QDir &store, const QDir &dir)
@@ -17,4 +18,16 @@ bool VmStorePaths::isManagedVmDir(const QDir &store, const QDir &dir)
         return false;
 
     return QFileInfo(path).absolutePath() == base;
+}
+
+VmStorePaths::Removal VmStorePaths::removeVmDir(const QDir &store, const QDir &dir)
+{
+    if (!isManagedVmDir(store, dir))
+        return Removal::Refused;
+
+    const QString path = dir.absolutePath();
+    if (QFileInfo(path).isSymLink())
+        return QFile::remove(path) ? Removal::LinkRemoved : Removal::Incomplete;
+
+    return QDir(path).removeRecursively() ? Removal::Removed : Removal::Incomplete;
 }

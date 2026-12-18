@@ -52,7 +52,6 @@
 #include "utils/usbenumerator.h"
 #include "utils/utils.h"
 #include "utils/vmconfig.h"
-#include "utils/vmstorepaths.h"
 #include "widgets/trayicon.h"
 #include "widgets/vmoverview.h"
 
@@ -418,9 +417,24 @@ QDir MainWindow::getVmDir(const QString &vmName) const
     return getVmBaseDir().absoluteFilePath(vmName);
 }
 
-bool MainWindow::isManagedVmDir(const QDir &dir) const
+VmStorePaths::Removal MainWindow::removeVmDir(const QString &vmName)
 {
-    return VmStorePaths::isManagedVmDir(getVmBaseDir(), dir);
+    const QDir vmDir = getVmDir(vmName);
+    const VmStorePaths::Removal removal = VmStorePaths::removeVmDir(getVmBaseDir(), vmDir);
+    switch (removal) {
+    case VmStorePaths::Removal::Removed:
+        break;
+    case VmStorePaths::Removal::LinkRemoved:
+        qCInfo(KEMU) << "Removed the link" << vmDir.absolutePath() << "and kept what it points to";
+        break;
+    case VmStorePaths::Removal::Incomplete:
+        qCWarning(KEMU) << "Could not remove everything in" << vmDir.absolutePath();
+        break;
+    case VmStorePaths::Removal::Refused:
+        qCWarning(KEMU) << "Refusing to remove a directory outside the VM store:" << vmDir.absolutePath();
+        break;
+    }
+    return removal;
 }
 
 void MainWindow::setupUi()
@@ -5202,12 +5216,7 @@ void MainWindow::showNewVmDialog(const QString &isoPath)
 
         if ((keyFd < 0 && !diskKey.isEmpty()) || imgProcess.exitStatus() != KProcess::NormalExit || imgProcess.exitCode() != 0) {
             KMessageBox::error(this, i18n("Failed to create disk image."));
-            QDir vmDir = baseDir.filePath(newConfig.name());
-            if (!isManagedVmDir(vmDir)) {
-                qCWarning(KEMU) << "Refusing to remove a directory outside the VM store:" << vmDir.absolutePath();
-                return;
-            }
-            vmDir.removeRecursively();
+            removeVmDir(newConfig.name());
             return;
         }
     }
@@ -5585,17 +5594,33 @@ void MainWindow::deleteVM()
                                                         KStandardGuiItem::cancel());
 
     if (answer == KMessageBox::PrimaryAction) {
-        {
-            QDir vmDir = getVmDir(currentConfig.name());
-            if (!isManagedVmDir(vmDir)) {
-                qCWarning(KEMU) << "Refusing to remove a directory outside the VM store:" << vmDir.absolutePath();
-                return;
-            }
-            vmDir.removeRecursively();
+        const QString vmName = currentConfig.name();
+        const QString vmPath = getVmDir(vmName).absolutePath();
+        const QString linkTarget = QFileInfo(vmPath).symLinkTarget();
+        // Told once the cleanup below is done.
+        const VmStorePaths::Removal removal = removeVmDir(vmName);
+        switch (removal) {
+        case VmStorePaths::Removal::Removed:
+            break;
+        case VmStorePaths::Removal::LinkRemoved:
+            QTimer::singleShot(0, this, [this, vmName, linkTarget]() {
+                KMessageBox::information(
+                    this,
+                    i18n("The folder of '%1' was a link to %2. Only the link has been removed; the files in %2 are still there.", vmName, linkTarget),
+                    i18n("Delete VM"));
+            });
+            break;
+        case VmStorePaths::Removal::Incomplete:
+            QTimer::singleShot(0, this, [this, vmPath]() {
+                KMessageBox::error(this, i18n("Not everything in %1 could be deleted. Please remove what is left by hand.", vmPath), i18n("Delete VM"));
+            });
+            break;
+        case VmStorePaths::Removal::Refused:
+            return;
         }
 
-        // The password is of no use without the disks.
-        if (currentConfig.isEncrypted())
+        // The password is of no use without the disks, unless they were kept.
+        if (currentConfig.isEncrypted() && removal != VmStorePaths::Removal::LinkRemoved)
             m_diskKeyStore->removeKey(currentConfig.diskKeyId());
 
         removeViewerPrefs(currentConfig.name());
@@ -6540,12 +6565,7 @@ void MainWindow::finishDeploymentAbort(const QString &vmName, bool deleteVm)
     if (const VmEntry *entry = veModel->entryByName(vmName); entry && entry->config.isEncrypted())
         m_diskKeyStore->removeKey(entry->config.diskKeyId());
 
-    QDir vmDir = getVmDir(vmName);
-    if (!isManagedVmDir(vmDir)) {
-        qCWarning(KEMU) << "Refusing to remove a directory outside the VM store:" << vmDir.absolutePath();
-    } else {
-        vmDir.removeRecursively();
-    }
+    removeVmDir(vmName);
 
     // Same cleanup deleteVM() does; the old abort path leaked both.
     removeViewerPrefs(vmName);

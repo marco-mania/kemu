@@ -5,24 +5,69 @@
  */
 
 // Which directories KEMU may remove as a whole: only direct children of
-// the VM store.
+// the VM store, and nothing a link in their place points to.
 
+#include <QFile>
+#include <QFileInfo>
+#include <QTemporaryDir>
 #include <QTest>
+
+#include <memory>
+
+#include <unistd.h>
 
 #include "utils/vmstorepaths.h"
 
 using namespace Qt::StringLiterals;
+using VmStorePaths::Removal;
 
 namespace
 {
 const QString kStore = u"/srv/kemu/vms"_s;
+
+bool writeFile(const QString &path)
+{
+    QFile file(path);
+    return file.open(QIODevice::WriteOnly) && file.write("x") == 1;
+}
+
+// A folder with a file and a subfolder with a file.
+bool makeTree(const QString &path)
+{
+    return QDir().mkpath(path + u"/sub"_s) && writeFile(path + u"/disk.qcow2"_s) && writeFile(path + u"/sub/file"_s);
+}
+
+bool treeIntact(const QString &path)
+{
+    return QFileInfo::exists(path + u"/disk.qcow2"_s) && QFileInfo::exists(path + u"/sub/file"_s);
+}
 }
 
 class VmStorePathsTest : public QObject
 {
     Q_OBJECT
 
+private:
+    std::unique_ptr<QTemporaryDir> m_tmp;
+    QString m_store;
+    QString m_outside;
+
+    Removal remove(const QString &dir) const
+    {
+        return VmStorePaths::removeVmDir(QDir(m_store), QDir(dir));
+    }
+
 private Q_SLOTS:
+    void init()
+    {
+        m_tmp = std::make_unique<QTemporaryDir>();
+        QVERIFY(m_tmp->isValid());
+        m_store = m_tmp->filePath(u"vms"_s);
+        m_outside = m_tmp->filePath(u"elsewhere"_s);
+        QVERIFY(QDir().mkpath(m_store));
+        QVERIFY(makeTree(m_outside));
+    }
+
     void isManagedVmDir_data()
     {
         QTest::addColumn<QString>("store");
@@ -83,6 +128,102 @@ private Q_SLOTS:
 
         const QDir store(kStore);
         QCOMPARE(VmStorePaths::isManagedVmDir(store, QDir(store.absoluteFilePath(name))), managed);
+    }
+
+    void removesAFolder()
+    {
+        const QString vm = m_store + u"/vm"_s;
+        QVERIFY(makeTree(vm));
+
+        QCOMPARE(remove(vm), Removal::Removed);
+        QVERIFY(!QFileInfo::exists(vm));
+    }
+
+    void nothingThere()
+    {
+        QCOMPARE(remove(m_store + u"/vm"_s), Removal::Removed);
+    }
+
+    void removesALinkButNotItsTarget_data()
+    {
+        QTest::addColumn<QString>("suffix");
+
+        QTest::newRow("plain") << QString();
+        QTest::newRow("trailing slash") << u"/"_s;
+    }
+
+    void removesALinkButNotItsTarget()
+    {
+        QFETCH(QString, suffix);
+
+        const QString vm = m_store + u"/vm"_s;
+        QVERIFY(QFile::link(m_outside, vm));
+
+        const Removal removal = remove(vm + suffix);
+        QVERIFY(treeIntact(m_outside));
+        QCOMPARE(removal, Removal::LinkRemoved);
+        QVERIFY(!QFileInfo(vm).isSymLink());
+    }
+
+    void removesALinkToAnotherVm()
+    {
+        const QString a = m_store + u"/a"_s;
+        const QString b = m_store + u"/b"_s;
+        QVERIFY(makeTree(a));
+        QVERIFY(QFile::link(a, b));
+
+        const Removal removal = remove(b);
+        QVERIFY(treeIntact(a));
+        QCOMPARE(removal, Removal::LinkRemoved);
+    }
+
+    void removesADanglingLink()
+    {
+        const QString vm = m_store + u"/vm"_s;
+        QVERIFY(QFile::link(m_tmp->filePath(u"gone"_s), vm));
+
+        QCOMPARE(remove(vm), Removal::LinkRemoved);
+        QVERIFY(!QFileInfo(vm).isSymLink());
+    }
+
+    void followsNoLinkInside()
+    {
+        const QString vm = m_store + u"/vm"_s;
+        QVERIFY(QDir().mkpath(vm));
+        QVERIFY(QFile::link(m_outside, vm + u"/shared"_s));
+        QVERIFY(QFile::link(m_outside + u"/disk.qcow2"_s, vm + u"/disk.qcow2"_s));
+
+        const Removal removal = remove(vm);
+        QVERIFY(treeIntact(m_outside));
+        QCOMPARE(removal, Removal::Removed);
+        QVERIFY(!QFileInfo::exists(vm));
+    }
+
+    void refusesWhatIsNotAVmFolder()
+    {
+        const QString vm = m_store + u"/vm"_s;
+        QVERIFY(makeTree(vm));
+
+        QCOMPARE(remove(vm + u"/sub"_s), Removal::Refused);
+        QCOMPARE(remove(m_store), Removal::Refused);
+        QCOMPARE(remove(m_outside), Removal::Refused);
+        QVERIFY(treeIntact(vm));
+        QVERIFY(treeIntact(m_outside));
+    }
+
+    void reportsWhatIsLeft()
+    {
+        if (::geteuid() == 0)
+            QSKIP("root may remove anything");
+
+        const QString vm = m_store + u"/vm"_s;
+        QVERIFY(makeTree(vm));
+        const QFile::Permissions readOnly = QFile::ReadOwner | QFile::ExeOwner;
+        QVERIFY(QFile::setPermissions(vm + u"/sub"_s, readOnly));
+
+        const Removal removal = remove(vm);
+        QVERIFY(QFile::setPermissions(vm + u"/sub"_s, readOnly | QFile::WriteOwner));
+        QCOMPARE(removal, Removal::Incomplete);
     }
 };
 

@@ -57,11 +57,12 @@
 #include "utils/externaltools.h"
 #include "utils/imagedatabase.h"
 #include "utils/qemuimgprocess.h"
-#include "utils/vmlauncher.h"
 #include "utils/savestatemanager.h"
 #include "utils/sessionguard.h"
 #include "utils/virtualnetworkmanager.h"
 #include "utils/vmconfig.h"
+#include "utils/vmlauncher.h"
+#include "utils/vmstorepaths.h"
 #include "widgets/performancemonitorwidget.h"
 #include "widgets/virtualenvironmenttreeview.h"
 
@@ -262,7 +263,7 @@ private:
 
     QDir getVmBaseDir() const;
     QDir getVmDir(const QString &vmName) const;
-    [[nodiscard]] bool isManagedVmDir(const QDir &dir) const;
+    VmStorePaths::Removal removeVmDir(const QString &vmName);
 
     // D-Bus integrated viewer lifecycle
     bool startDbusViewer(const QString &vmName);
