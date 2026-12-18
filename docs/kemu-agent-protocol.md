@@ -20,7 +20,8 @@ Nov 14, 2026 · @Marco
 
 - Windows and BSD guests (not precluded by the protocol, though version 1 targets Linux only).
 - Drag-and-drop, file transfers exceeding the clipboard size limit, and display configuration (reserved in Section 9).
-- Operations requiring root privileges—such as shutdown, clock synchronisation, filesystem freezing, or reading network addresses—which remain handled by `qemu-guest-agent`.
+- Operations requiring root privileges—such as shutdown, clock synchronisation, or trimming unused disk blocks—which remain handled by `qemu-guest-agent`.
+- Guest information that needs no root but must be available without a graphical session—such as the host name, operating system, or network addresses—which `qemu-guest-agent` reports from boot.
 - Compatibility with the SPICE agent protocol; KEMU drops `spice-vdagent` and QEMU's `qemu-vdagent` chardev.
 
 ### 1.3 Why KEMU leaves the SPICE agent
