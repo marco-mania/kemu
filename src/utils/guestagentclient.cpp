@@ -158,11 +158,11 @@ QStringList GuestAgentClient::addressesFromInterfaces(const QJsonArray &interfac
             if (ip.isEmpty() || ip.startsWith(u"127."_s) || ip.startsWith(u"169.254."_s) || ip == u"::1"_s || ip.startsWith(u"fe80:"_s, Qt::CaseInsensitive))
                 continue;
             QStringList &list = isV6 ? v6 : v4;
-            if (!list.contains(ip))
+            if (list.size() < kMaxAddresses && !list.contains(ip))
                 list << ip;
         }
     }
-    return v4 + v6;
+    return (v4 + v6).mid(0, kMaxAddresses);
 }
 
 void GuestAgentClient::setGuestInfo(const GuestInfo &info)

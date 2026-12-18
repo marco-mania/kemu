@@ -101,6 +101,9 @@ public:
     void resync();
 
     static constexpr int kCommandTimeoutMs = 10000;
+    // Of the addresses a guest reports; a longer list would only cost time on
+    // the GUI thread.
+    static constexpr int kMaxAddresses = 16;
     static constexpr int kRetryIntervalMs = 15000;
     static constexpr int kInfoIntervalMs = 30000;
 

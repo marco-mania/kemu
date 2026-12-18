@@ -128,6 +128,23 @@ GuestAgentClient::Callback recorder(const std::shared_ptr<Answer> &answer)
         answer->error = error;
     };
 }
+QJsonObject address(const QString &ip, const QString &type = u"ipv4"_s)
+{
+    return {{u"ip-address"_s, ip}, {u"ip-address-type"_s, type}};
+}
+
+// As many distinct addresses as a guest likes, IPv6 first.
+QJsonArray manyAddresses(int count)
+{
+    QJsonArray addresses;
+    for (int i = 0; i < count; ++i) {
+        if (i < 100)
+            addresses << address(u"2001:db8::%1"_s.arg(i, 0, 16), u"ipv6"_s);
+        else
+            addresses << address(u"10.%1.%2.%3"_s.arg(i >> 16).arg((i >> 8) & 255).arg(i & 255));
+    }
+    return {QJsonObject{{u"name"_s, u"eth0"_s}, {u"ip-addresses"_s, addresses}}};
+}
 } // namespace
 
 class GuestAgentClientTest : public QObject
@@ -184,6 +201,37 @@ private Q_SLOTS:
         QVERIFY(!answer->ok);
         QCOMPARE(pair.client->status(), GuestAgentClient::Status::Waiting);
         QCOMPARE(pair.client->guestInfo(), GuestAgentClient::GuestInfo{});
+    }
+
+    void addressesFromInterfaces()
+    {
+        const QJsonArray interfaces{
+            QJsonObject{{u"name"_s, u"lo"_s}, {u"ip-addresses"_s, QJsonArray{address(u"127.0.0.1"_s), address(u"::1"_s, u"ipv6"_s)}}},
+            QJsonObject{
+                {u"name"_s, u"eth0"_s},
+                {u"ip-addresses"_s,
+                 QJsonArray{address(u"fe80::1"_s, u"ipv6"_s), address(u"2001:db8::5"_s, u"ipv6"_s), address(u"192.168.122.5"_s), address(u"169.254.3.4"_s)}}},
+            QJsonObject{{u"name"_s, u"eth1"_s}, {u"ip-addresses"_s, QJsonArray{address(u"192.168.122.5"_s), address(u"10.0.2.15"_s)}}},
+        };
+        QCOMPARE(GuestAgentClient::addressesFromInterfaces(interfaces), (QStringList{u"192.168.122.5"_s, u"10.0.2.15"_s, u"2001:db8::5"_s}));
+    }
+
+    // Duplicates were looked for in the whole list: a guest reporting some
+    // 190 000 addresses in one reply held the GUI thread for about a minute.
+    void manyAddressesAreCut()
+    {
+        const QStringList addresses = GuestAgentClient::addressesFromInterfaces(manyAddresses(20000));
+        QCOMPARE(addresses.size(), GuestAgentClient::kMaxAddresses);
+        // IPv4 still comes first.
+        QCOMPARE(addresses.first(), u"10.0.0.100"_s);
+    }
+
+    void guestInfoKeepsTheFirstAddresses()
+    {
+        Pair pair = makePair();
+        pair.agent->interfaces = manyAddresses(40000);
+        QVERIFY(connectAgent(pair));
+        QCOMPARE(pair.client->guestInfo().addresses.size(), GuestAgentClient::kMaxAddresses);
     }
 
     // As when KEMU quits with the VM running: the socket is still connected,
