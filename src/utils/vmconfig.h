@@ -918,6 +918,7 @@ public:
     [[nodiscard]] static QString defaultIconForFamily(VMSpecs::OsFamily family);
     [[nodiscard]] static QString defaultIconFor(VMSpecs::OsFamily family, const QString &variant);
 
+    static constexpr qsizetype kMaxVmNameLength = 64;
     [[nodiscard]] static bool isAllowedCharInVmName(const QChar c);
     [[nodiscard]] static bool isValidVmName(QStringView name, QString *error = nullptr);
 

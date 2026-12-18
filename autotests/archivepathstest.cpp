@@ -11,6 +11,7 @@
 #include <QTest>
 
 #include "utils/archivepaths.h"
+#include "utils/vmconfig.h"
 
 using namespace Qt::StringLiterals;
 
@@ -30,6 +31,8 @@ private Q_SLOTS:
         QTest::newRow("traversal") << u"../../etc"_s << u"_.._etc"_s;
         QTest::newRow("leading dots") << u"...hidden"_s << u"hidden"_s;
         QTest::newRow("dot, then space") << u". x"_s << u"x"_s;
+        QTest::newRow("trailing dot") << u"Ubuntu 24.04."_s << u"Ubuntu 24.04"_s;
+        QTest::newRow("dots and spaces at both ends") << u". . x . ."_s << u"x"_s;
         QTest::newRow("control characters") << u"a\tb\nc"_s << u"a_b_c"_s;
         QTest::newRow("non-ASCII") << u"Grüße"_s << u"Gr__e"_s;
         // Each half of a surrogate pair becomes one '_'.
@@ -37,15 +40,19 @@ private Q_SLOTS:
         QTest::newRow("empty") << QString() << QString();
         QTest::newRow("dots only") << u"..."_s << QString();
         QTest::newRow("spaces only") << u"   "_s << QString();
-        QTest::newRow("long") << QString(120, u'a') << QString(96, u'a');
-        QTest::newRow("long, ending in a space") << QString(95, u'a') + u"  b"_s << QString(95, u'a');
+        QTest::newRow("long") << QString(120, u'a') << QString(64, u'a');
+        QTest::newRow("long, cut before a dot") << QString(63, u'a') + u". b"_s << QString(63, u'a');
     }
 
     void sanitizeVmName()
     {
         QFETCH(QString, raw);
         QFETCH(QString, expected);
-        QCOMPARE(ArchivePaths::sanitizeVmName(raw), expected);
+        const QString name = ArchivePaths::sanitizeVmName(raw);
+        QCOMPARE(name, expected);
+        // A name the VM settings take as it is, or none.
+        QString error;
+        QVERIFY2(name.isEmpty() || VMConfig::isValidVmName(name, &error), qPrintable(error));
     }
 
     void isSafeEntryName_data()

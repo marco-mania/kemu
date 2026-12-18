@@ -19,16 +19,18 @@ QString ArchivePaths::sanitizeVmName(QStringView raw)
     for (const QChar c : raw)
         name.append(VMConfig::isAllowedCharInVmName(c) ? c : u'_');
 
-    name = name.trimmed();
-
-    // Strip leading dots in one go instead of a remove(0, 1) loop
-    qsizetype i = 0;
-    while (i < name.size() && name.at(i) == u'.')
-        ++i;
-    name.remove(0, i);
-
-    name.truncate(96);
-    name = name.trimmed();
+    // What VMConfig::isValidVmName() accepts: no dot or space at either end,
+    // and not too long.
+    const auto atEdge = [](QChar c) {
+        return c == u'.' || c == u' ';
+    };
+    qsizetype begin = 0;
+    while (begin < name.size() && atEdge(name.at(begin)))
+        ++begin;
+    name.remove(0, begin);
+    name.truncate(VMConfig::kMaxVmNameLength);
+    while (!name.isEmpty() && atEdge(name.back()))
+        name.chop(1);
 
     return name;
 }

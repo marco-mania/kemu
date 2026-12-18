@@ -620,7 +620,7 @@ bool VMConfig::isValidVmName(QStringView name, QString *error)
     if (trimmed.isEmpty())
         return fail(i18n("A name is required."));
 
-    if (trimmed.size() > 64)
+    if (trimmed.size() > kMaxVmNameLength)
         return fail(i18n("The name must not be longer than 64 characters."));
 
     // Only ASCII letters, digits, spaces and _ - . are permitted
