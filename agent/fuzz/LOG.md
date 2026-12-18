@@ -1,0 +1,37 @@
+## Fuzzing log
+
+### 2026-12-17
+
+Clang 18.1.3 on Ubuntu 24.04, one core per target. Qt 6.4.2 (with the fuzz build's minimum Qt version temporarily lowered locally).
+
+| Target        | Code               | Time   | Inputs run   | Corpus    | Findings |
+| ------------- | ------------------ | ------ | ------------ | --------- | -------- |
+| `decodebody`  | before `int64` fix | 15 min | 52 million   | —         | none     |
+| `framereader` | before `int64` fix | 15 min | 1.0 million  | —         | none     |
+| `decodebody`  | with `int64` fix   | 30 min | 98.8 million | 448 files | none     |
+| `framereader` | with `int64` fix   | 30 min | 2.9 million  | 410 files | none     |
+| `roundtrip`   | with `int64` fix   | 30 min | 17.7 million | 381 files | none     |
+
+The value-preservation check in `decodebody` was added after the first two runs. On the seeds, it revealed that `QCborValue` decodes $-2^{64}$ as `0` and unsigned integers above $2^{63} - 1$ as doubles, which `Fields` treated as missing. Fixed in _wire format: refuse integers outside the int64 range_; section 4.2 now restricts integers to the signed 64-bit range.
+
+Across all three corpora, coverage reaches **84% of lines** and **93% of functions** in `wireformat.cpp`. Uncovered paths: `messageName()` and `FrameReader::stopScan()` (not invoked by the targets), a fallback for reader states that Qt already reports earlier as errors, and the rejection path for a body that passes the validator but fails `QCborValue` decoding (which would indicate a mismatch between the two).
+
+### 2026-12-17, second run
+
+Clang 23.1.7 on Arch Linux, Qt 6.12.1, one core.
+
+| Target        | Code      | Time   | Inputs run  | Corpus          | Findings |
+| ------------- | --------- | ------ | ----------- | --------------- | -------- |
+| `framereader` | `b430a2d` | 30 min | 1.9 million | 427 files (+17) | none     |
+
+### 2026-12-18, after the repeated-key fix
+
+Clang 18.1.3 on Ubuntu 24.04, one core per target. Qt 6.4.2 (with the fuzz build's minimum Qt version temporarily lowered locally).
+
+| Target        | Code       | Time   | Inputs run   | Corpus     | Findings |
+| ------------- | -----------| ------ | ------------ | ---------- | -------- |
+| `decodebody`  | `7b3635fd` | 15 min | 31.1 million | +115 files | none     |
+| `framereader` | `7b3635fd` | 15 min | 1.2 million  | +25 files  | none     |
+| `roundtrip`   | `7b3635fd` | 15 min | 6.0 million  | +22 files  | none     |
+
+All targets saturated: no `NEW` lines, no `cov:` growth. The merge still added inputs covering the changed code.

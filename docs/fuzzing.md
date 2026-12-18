@@ -93,7 +93,7 @@ build-fuzz/fuzz_framereader -dict=build-fuzz/seeds/agent.dict -max_len=8192 \
 - Omit `-dict` for `roundtrip`, as its input format is not CBOR.
 - To utilize multiple cores, run targets in parallel or pass `-fork=N`.
 
-In the campaign logged below, single-core throughput reached roughly 1,600 exec/s for `framereader`, 9,800 exec/s for `roundtrip`, and 55,000 exec/s for `decodebody`.
+In the first campaign of the [log](../agent/fuzz/LOG.md), single-core throughput reached roughly 1,600 exec/s for `framereader`, 9,800 exec/s for `roundtrip`, and 55,000 exec/s for `decodebody`.
 
 ### Findings
 
@@ -113,7 +113,7 @@ build-fuzz/fuzz_framereader -merge=1 -max_len=8192 agent/fuzz/corpus/framereader
     build-fuzz/work/framereader build-fuzz/seeds/framereader
 ```
 
-`fuzz.sh merge` runs this command. Using the committed corpus as the destination adds only inputs that provide new coverage and removes nothing. After changes to `wireformat.cpp`, it usually adds inputs even if the run reported nothing new: libFuzzer measures coverage on the changed code and, while loading, saves inputs that cover it differently to the work directory. Because files are SHA-1-named, concurrent additions merge in Git without conflicts. Commit any new files alongside a new entry in the [Log](#log).
+`fuzz.sh merge` runs this command. Using the committed corpus as the destination adds only inputs that provide new coverage and removes nothing. After changes to `wireformat.cpp`, it usually adds inputs even if the run reported nothing new: libFuzzer measures coverage on the changed code and, while loading, saves inputs that cover it differently to the work directory. Because files are SHA-1-named, concurrent additions merge in Git without conflicts. Commit any new files alongside a new entry in [`agent/fuzz/LOG.md`](../agent/fuzz/LOG.md).
 
 ### Minimizing the corpus
 
@@ -158,47 +158,7 @@ llvm-cov report -instr-profile=build-fuzz/coverage/all.profdata build-fuzz/cover
 Fuzz on events, not on a schedule. Between runs, `ctest` replay tests guard the existing corpus.
 
 - **Changes to `agent/common/wireformat.cpp` or a fuzz target:** Fuzz affected targets (default: 30 min each).
-- **Qt minor upgrades:** Fuzz all three targets. Behavior changes in Qt's CBOR reader (see the `int64` log entry) are only caught by replay tests if an existing input triggers them.
+- **Qt minor upgrades:** Fuzz all three targets. Behavior changes in Qt's CBOR reader (see the `int64` entry in the [log](../agent/fuzz/LOG.md)) are only caught by replay tests if an existing input triggers them.
 - **Major changes (e.g., new protocol versions):** Add seeds and unit tests first, then fuzz each target for 1–2 hours.
 
 **When to stop:** A target is saturated when no `NEW` lines appear and `cov:` stagnates for 10–15 minutes. Longer runs yield negligible value. For `wireformat.cpp`, saturation is typically reached within 30 minutes.
-
-**After fuzzing:** Merge new inputs into the corpus and log the run below. Only minimize the corpus after major changes, in a separate commit.
-
-## Log
-
-### 2026-12-17
-
-Clang 18.1.3 on Ubuntu 24.04, one core per target. Qt 6.4.2 (with the fuzz build's minimum Qt version temporarily lowered locally).
-
-| Target        | Code               | Time   | Inputs run   | Corpus    | Findings |
-| ------------- | ------------------ | ------ | ------------ | --------- | -------- |
-| `decodebody`  | before `int64` fix | 15 min | 52 million   | —         | none     |
-| `framereader` | before `int64` fix | 15 min | 1.0 million  | —         | none     |
-| `decodebody`  | with `int64` fix   | 30 min | 98.8 million | 448 files | none     |
-| `framereader` | with `int64` fix   | 30 min | 2.9 million  | 410 files | none     |
-| `roundtrip`   | with `int64` fix   | 30 min | 17.7 million | 381 files | none     |
-
-The value-preservation check in `decodebody` was added after the first two runs. On the seeds, it revealed that `QCborValue` decodes $-2^{64}$ as `0` and unsigned integers above $2^{63} - 1$ as doubles, which `Fields` treated as missing. Fixed in _wire format: refuse integers outside the int64 range_; section 4.2 now restricts integers to the signed 64-bit range.
-
-Across all three corpora, coverage reaches **84% of lines** and **93% of functions** in `wireformat.cpp`. Uncovered paths: `messageName()` and `FrameReader::stopScan()` (not invoked by the targets), a fallback for reader states that Qt already reports earlier as errors, and the rejection path for a body that passes the validator but fails `QCborValue` decoding (which would indicate a mismatch between the two).
-
-### 2026-12-17, second run
-
-Clang 23.1.7 on Arch Linux, Qt 6.12.1, one core.
-
-| Target        | Code      | Time   | Inputs run  | Corpus          | Findings |
-| ------------- | --------- | ------ | ----------- | --------------- | -------- |
-| `framereader` | `b430a2d` | 30 min | 1.9 million | 427 files (+17) | none     |
-
-### 2026-12-18, after the repeated-key fix
-
-Clang 18.1.3 on Ubuntu 24.04, one core per target. Qt 6.4.2 (with the fuzz build's minimum Qt version temporarily lowered locally).
-
-| Target        | Code       | Time   | Inputs run   | Corpus     | Findings |
-| ------------- | -----------| ------ | ------------ | ---------- | -------- |
-| `decodebody`  | `7b3635fd` | 15 min | 31.1 million | +115 files | none     |
-| `framereader` | `7b3635fd` | 15 min | 1.2 million  | +25 files  | none     |
-| `roundtrip`   | `7b3635fd` | 15 min | 6.0 million  | +22 files  | none     |
-
-All targets saturated: no `NEW` lines, no `cov:` growth. The merge still added inputs covering the changed code.
