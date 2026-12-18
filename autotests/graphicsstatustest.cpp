@@ -13,10 +13,10 @@ using OpenGl = GraphicsStatus::OpenGl;
 
 namespace
 {
-KemuAgentProtocol::GuestGraphics guest(std::optional<QList<uint>> capsets, const QString &renderer)
+KemuAgentProtocol::GuestGraphics guest(const std::optional<QList<uint>> &capsets, const QString &renderer)
 {
     KemuAgentProtocol::GuestGraphics graphics;
-    graphics.capsets = std::move(capsets);
+    graphics.capsets = capsets;
     graphics.glRenderer = renderer;
     return graphics;
 }
