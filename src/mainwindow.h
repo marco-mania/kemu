@@ -420,7 +420,12 @@ private:
     bool m_exitPolicyDone = false;
     bool m_closingFromSession = false;
 
+    // The viewer window when it shows. It goes away with the VM, also while
+    // a dialog runs: ask again after each one rather than keeping the pointer.
     QWidget *dialogParentFor(const QString &vmName);
+    // QFileDialog::getOpenFileName() on dialogParentFor(), safe against that
+    // parent going away.
+    QString openFileFor(const QString &vmName, const QString &caption, const QString &dir, const QString &filter);
 
     // qemu-img info is a fork per call. Keyed by the image's write time and
     // size, so it re-reads exactly when the image has actually changed.

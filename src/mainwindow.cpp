@@ -2813,12 +2813,10 @@ bool MainWindow::changeISOForVm(const QString &vmName, const QString &imagePath)
     if (!entry || entry->isFrozen())
         return false;
 
-    QWidget *parentW = dialogParentFor(vmName);
-
     QString isoPath = imagePath;
     if (isoPath.isEmpty()) {
         const QDir startDir = m_lastMediaDir.value(vmName, QDir::homePath());
-        isoPath = QFileDialog::getOpenFileName(parentW, i18n("Select ISO Image"), startDir.absolutePath(), i18n("ISO Files (*.iso)"));
+        isoPath = openFileFor(vmName, i18n("Select ISO Image"), startDir.absolutePath(), i18n("ISO Files (*.iso)"));
     }
     if (isoPath.isEmpty())
         return false;
@@ -2829,7 +2827,7 @@ bool MainWindow::changeISOForVm(const QString &vmName, const QString &imagePath)
 
     if (veModel->isRunning(vmName)) {
         if (!entry->qmpClient || !entry->qmpClient->isConnected()) {
-            KMessageBox::error(parentW, monitorNotReadyText(vmName));
+            KMessageBox::error(dialogParentFor(vmName), monitorNotReadyText(vmName));
             return false;
         }
 
@@ -2838,13 +2836,13 @@ bool MainWindow::changeISOForVm(const QString &vmName, const QString &imagePath)
 
         if (!result.success) {
             if (isTrayLockedByGuest(result.errorMessage)) {
-                KMessageBox::information(parentW,
+                KMessageBox::information(dialogParentFor(vmName),
                                          i18n("The guest has locked the CD/DVD drive, usually because the disc is mounted. KEMU has asked the "
                                               "guest to eject it. Once the disc is out, insert the new image again."),
                                          i18n("Changing ISO Failed"));
                 return false;
             }
-            KMessageBox::error(parentW, result.errorMessage, i18n("Changing ISO Failed"));
+            KMessageBox::error(dialogParentFor(vmName), result.errorMessage, i18n("Changing ISO Failed"));
             return false;
         }
         statusBar()->showMessage(i18n("ISO changed successfully."));
@@ -2872,11 +2870,10 @@ void MainWindow::insertAgentMediumForVm(const QString &vmName)
     if (!entry || entry->isFrozen())
         return;
 
-    QWidget *parentW = dialogParentFor(vmName);
     const QString title = i18nc("@title:window", "kemu-agent CD Image");
 
     if (const QString blocker = agentMediumBlocker(entry->config); !blocker.isEmpty()) {
-        KMessageBox::information(parentW, blocker, title);
+        KMessageBox::information(dialogParentFor(vmName), blocker, title);
         return;
     }
     const QString architecture = guestArchitectureName(entry->config.architecture());
@@ -2922,24 +2919,28 @@ void MainWindow::insertAgentMediumForVm(const QString &vmName)
                                                           architecture,
                                                           available.join(i18nc("@info separator of a list", ", ")),
                                                           pattern);
-        if (KMessageBox::questionTwoActions(parentW, text, title, KGuiItem(i18n("Choose Bundle…"), u"document-open"_s), KStandardGuiItem::cancel())
+        if (KMessageBox::questionTwoActions(dialogParentFor(vmName),
+                                            text,
+                                            title,
+                                            KGuiItem(i18n("Choose Bundle…"), u"document-open"_s),
+                                            KStandardGuiItem::cancel())
             != KMessageBox::PrimaryAction)
             return;
 
-        const QString file = QFileDialog::getOpenFileName(parentW,
-                                                          i18nc("@title:window", "Choose a kemu-agent Bundle"),
-                                                          chosen.isEmpty() ? QDir::homePath() : QFileInfo(chosen).absolutePath(),
-                                                          i18n("kemu-agent bundles (kemu-agent-*.tar.gz kemu-agent-*.tar.xz BUNDLE-INFO)"));
+        const QString file = openFileFor(vmName,
+                                         i18nc("@title:window", "Choose a kemu-agent Bundle"),
+                                         chosen.isEmpty() ? QDir::homePath() : QFileInfo(chosen).absolutePath(),
+                                         i18n("kemu-agent bundles (kemu-agent-*.tar.gz kemu-agent-*.tar.xz BUNDLE-INFO)"));
         if (file.isEmpty())
             return;
         QString error;
         const std::optional<GuestAgentMedium::Bundle> bundle = GuestAgentMedium::readBundle(file, &error);
         if (!bundle) {
-            KMessageBox::error(parentW, error, title);
+            KMessageBox::error(dialogParentFor(vmName), error, title);
             continue;
         }
         if (bundle->architecture != architecture) {
-            KMessageBox::error(parentW, i18n("This bundle is for %1 guests, not for %2 guests.", bundle->architecture, architecture), title);
+            KMessageBox::error(dialogParentFor(vmName), i18n("This bundle is for %1 guests, not for %2 guests.", bundle->architecture, architecture), title);
             continue;
         }
         group.writeEntry("Bundle", file);
@@ -2958,7 +2959,7 @@ void MainWindow::insertAgentMediumForVm(const QString &vmName)
     const QString inserted = entry->config.isoPath();
     if (!inserted.isEmpty() && QFileInfo(inserted).absoluteFilePath() != QFileInfo(isoPath).absoluteFilePath()) {
         const QString question = i18n("The CD drive holds %1. Replace it with the kemu-agent CD image?", QFileInfo(inserted).fileName());
-        if (KMessageBox::questionTwoActions(parentW, question, title, KGuiItem(i18n("Replace"), u"media-optical"_s), KStandardGuiItem::cancel())
+        if (KMessageBox::questionTwoActions(dialogParentFor(vmName), question, title, KGuiItem(i18n("Replace"), u"media-optical"_s), KStandardGuiItem::cancel())
             != KMessageBox::PrimaryAction)
             return;
     }
@@ -2968,7 +2969,7 @@ void MainWindow::insertAgentMediumForVm(const QString &vmName)
     const bool built = GuestAgentMedium::build(bundles, isoPath, error);
     QApplication::restoreOverrideCursor();
     if (!built) {
-        KMessageBox::error(parentW, i18n("Could not make the kemu-agent CD image: %1", error), title);
+        KMessageBox::error(dialogParentFor(vmName), i18n("Could not make the kemu-agent CD image: %1", error), title);
         return;
     }
 
@@ -2991,9 +2992,10 @@ void MainWindow::insertAgentMediumForVm(const QString &vmName)
     // Not modal: the command is typed in the guest while the dialog shows it.
     // A dialog from an earlier insert into this VM makes way for the new one.
     const QString dialogName = u"AgentMediumDialog:%1"_s.arg(vmName);
-    if (auto *previous = parentW->findChild<AgentMediumDialog *>(dialogName, Qt::FindDirectChildrenOnly))
+    QWidget *parent = dialogParentFor(vmName);
+    if (auto *previous = parent->findChild<AgentMediumDialog *>(dialogName, Qt::FindDirectChildrenOnly))
         previous->close();
-    auto *dialog = new AgentMediumDialog(vmName, mediumVersion, guestVersion, parentW);
+    auto *dialog = new AgentMediumDialog(vmName, mediumVersion, guestVersion, parent);
     dialog->setObjectName(dialogName);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->show();
@@ -3005,11 +3007,9 @@ void MainWindow::ejectISOForVm(const QString &vmName)
     if (!entry || entry->isFrozen())
         return;
 
-    QWidget *parentW = dialogParentFor(vmName);
-
     if (veModel->isRunning(vmName)) {
         if (!entry->qmpClient || !entry->qmpClient->isConnected()) {
-            KMessageBox::error(parentW, monitorNotReadyText(vmName));
+            KMessageBox::error(dialogParentFor(vmName), monitorNotReadyText(vmName));
             return;
         }
 
@@ -3020,14 +3020,14 @@ void MainWindow::ejectISOForVm(const QString &vmName)
         if (!result.success) {
             if (isTrayLockedByGuest(result.errorMessage)) {
                 // Not an error yet: the tray opens once the guest lets go.
-                KMessageBox::information(parentW,
+                KMessageBox::information(dialogParentFor(vmName),
                                          i18n("The guest has locked the CD/DVD drive, usually because the disc is mounted. KEMU has asked the "
                                               "guest to eject it, which Linux guests usually do right away. Otherwise, unmount or eject "
                                               "the disc in the guest."),
                                          i18n("Eject"));
                 return;
             }
-            KMessageBox::error(parentW, result.errorMessage, i18n("Eject Failed"));
+            KMessageBox::error(dialogParentFor(vmName), result.errorMessage, i18n("Eject Failed"));
             return;
         }
         statusBar()->showMessage(i18n("ISO ejected."));
@@ -3053,15 +3053,10 @@ void MainWindow::changeFloppyForVm(const QString &vmName, const QString &dropped
     if (!entry || entry->isFrozen())
         return;
 
-    QWidget *parentW = dialogParentFor(vmName);
-
     QString imagePath = droppedPath;
     if (imagePath.isEmpty()) {
         const QDir startDir = m_lastMediaDir.value(vmName, QDir::homePath());
-        imagePath = QFileDialog::getOpenFileName(parentW,
-                                                 i18n("Select Floppy Image"),
-                                                 startDir.absolutePath(),
-                                                 i18n("Floppy Images (*.img *.ima *.flp *.vfd);;All Files (*)"));
+        imagePath = openFileFor(vmName, i18n("Select Floppy Image"), startDir.absolutePath(), i18n("Floppy Images (*.img *.ima *.flp *.vfd);;All Files (*)"));
     }
     if (imagePath.isEmpty())
         return;
@@ -3070,7 +3065,7 @@ void MainWindow::changeFloppyForVm(const QString &vmName, const QString &dropped
 
     if (veModel->isRunning(vmName)) {
         if (!entry->qmpClient || !entry->qmpClient->isConnected()) {
-            KMessageBox::error(parentW, monitorNotReadyText(vmName));
+            KMessageBox::error(dialogParentFor(vmName), monitorNotReadyText(vmName));
             return;
         }
 
@@ -3078,7 +3073,7 @@ void MainWindow::changeFloppyForVm(const QString &vmName, const QString &dropped
             entry->qmpClient->sendCommandSync(u"blockdev-change-medium"_s, {{u"id"_s, u"fda"_s}, {u"filename"_s, imagePath}, {u"format"_s, u"raw"_s}});
 
         if (!result.success) {
-            KMessageBox::error(parentW, result.errorMessage, i18n("Changing floppy image failed"));
+            KMessageBox::error(dialogParentFor(vmName), result.errorMessage, i18n("Changing floppy image failed"));
             return;
         }
         statusBar()->showMessage(i18n("Floppy image changed successfully."));
@@ -3104,11 +3099,9 @@ void MainWindow::ejectFloppyForVm(const QString &vmName)
     if (!entry || entry->isFrozen())
         return;
 
-    QWidget *parentW = dialogParentFor(vmName);
-
     if (veModel->isRunning(vmName)) {
         if (!entry->qmpClient || !entry->qmpClient->isConnected()) {
-            KMessageBox::error(parentW, monitorNotReadyText(vmName));
+            KMessageBox::error(dialogParentFor(vmName), monitorNotReadyText(vmName));
             return;
         }
 
@@ -3117,7 +3110,7 @@ void MainWindow::ejectFloppyForVm(const QString &vmName)
         const QMPResult result = entry->qmpClient->sendCommandSync(u"eject"_s, ejectArgs);
 
         if (!result.success) {
-            KMessageBox::error(parentW, result.errorMessage, i18n("Eject floppy failed"));
+            KMessageBox::error(dialogParentFor(vmName), result.errorMessage, i18n("Eject floppy failed"));
             return;
         }
         statusBar()->showMessage(i18n("Floppy ejected."));
@@ -4717,11 +4710,9 @@ void MainWindow::shutdownVMByName(const QString &vmName)
         return;
     }
 
-    QWidget *parentW = dialogParentFor(vmName);
-
     const QPointer<QMPClient> client = entry->qmpClient;
     if (!client || !client->isConnected()) {
-        KMessageBox::error(parentW, monitorNotReadyText(vmName));
+        KMessageBox::error(dialogParentFor(vmName), monitorNotReadyText(vmName));
         return;
     }
 
@@ -4736,7 +4727,7 @@ void MainWindow::shutdownVMByName(const QString &vmName)
                                        "The guest will receive an ACPI power-off signal. "
                                        "Unsaved work inside the guest may be lost if the guest OS "
                                        "does not handle the signal.");
-    const auto answer = KMessageBox::questionTwoActions(parentW,
+    const auto answer = KMessageBox::questionTwoActions(dialogParentFor(vmName),
                                                         i18n("Are you sure you want to shut down '%1'?\n\n%2", vmName, how),
                                                         i18nc("@title:window", "Confirm Shutdown"),
                                                         shutdownItem,
@@ -4752,7 +4743,7 @@ void MainWindow::shutdownVMByName(const QString &vmName)
             rt->userInitiatedShutdown = false;
             rt->resumingFromSavestate = false;
         }
-        KMessageBox::error(parentW, error, i18n("Shutdown Failed"));
+        KMessageBox::error(dialogParentFor(vmName), error, i18n("Shutdown Failed"));
         return;
     }
 
@@ -7120,6 +7111,18 @@ QWidget *MainWindow::dialogParentFor(const QString &vmName)
     if (win && win->isVisible())
         return win;
     return this;
+}
+
+QString MainWindow::openFileFor(const QString &vmName, const QString &caption, const QString &dir, const QString &filter)
+{
+    const QPointer<QFileDialog> dialog = new QFileDialog(dialogParentFor(vmName), caption, dir, filter);
+    dialog->setFileMode(QFileDialog::ExistingFile);
+    const bool accepted = dialog->exec() == QDialog::Accepted;
+    if (!dialog)
+        return {};
+    const QString file = accepted ? dialog->selectedFiles().value(0) : QString();
+    delete dialog;
+    return file;
 }
 
 QemuImgProcess::ImageInfo MainWindow::diskInfoFor(const QString &diskPath) const
