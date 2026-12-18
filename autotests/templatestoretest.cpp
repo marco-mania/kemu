@@ -61,23 +61,12 @@ private Q_SLOTS:
 
     void templateDirsByPriority()
     {
-        QDir().mkpath(m_user + u"/kemu/ghns/templates/zeta"_s);
-        QDir().mkpath(m_user + u"/kemu/ghns/templates/alpha"_s);
-
         const QList<TemplateSearchDir> dirs = store().templateDirs();
-        QCOMPARE(dirs.size(), 5);
+        QCOMPARE(dirs.size(), 2);
         QCOMPARE(dirs.at(0).path, m_user + u"/kemu/data/templates.d"_s);
         QCOMPARE(dirs.at(0).origin, TemplateOrigin::User);
-        QVERIFY(!dirs.at(0).package);
-        QCOMPARE(dirs.at(1).path, m_user + u"/kemu/ghns/templates"_s);
-        QCOMPARE(dirs.at(2).path, m_user + u"/kemu/ghns/templates/alpha"_s);
-        QCOMPARE(dirs.at(3).path, m_user + u"/kemu/ghns/templates/zeta"_s);
-        for (int i = 1; i <= 3; ++i) {
-            QCOMPARE(dirs.at(i).origin, TemplateOrigin::Downloaded);
-            QVERIFY(dirs.at(i).package);
-        }
-        QCOMPARE(dirs.at(4).path, m_system + u"/kemu/data/templates.d"_s);
-        QCOMPARE(dirs.at(4).origin, TemplateOrigin::BuiltIn);
+        QCOMPARE(dirs.at(1).path, m_system + u"/kemu/data/templates.d"_s);
+        QCOMPARE(dirs.at(1).origin, TemplateOrigin::BuiltIn);
     }
 
     void globalDefaultsPreferSystem()
@@ -92,16 +81,10 @@ private Q_SLOTS:
     void cloudInitLookupOrder()
     {
         const QString shipped = m_system + u"/kemu/data/cloud-init-templates/debian.yaml.tpl"_s;
-        const QString package = m_user + u"/kemu/ghns/templates/pkg/debian.yaml.tpl"_s;
-        const QString loose = m_user + u"/kemu/ghns/cloud-init/debian.yaml.tpl"_s;
         const QString own = m_user + u"/kemu/data/cloud-init-templates/debian.yaml.tpl"_s;
 
         write(shipped, "#cloud-config\n");
         QCOMPARE(store().locateCloudInit(u"debian"_s), shipped);
-        write(package, "#cloud-config\n");
-        QCOMPARE(store().locateCloudInit(u"debian"_s), package);
-        write(loose, "#cloud-config\n");
-        QCOMPARE(store().locateCloudInit(u"debian"_s), loose);
         write(own, "#cloud-config\n");
         QCOMPARE(store().locateCloudInit(u"debian"_s), own);
         QCOMPARE(store().locateCloudInit(u"missing"_s), QString());
@@ -113,8 +96,7 @@ private Q_SLOTS:
         write(m_system + u"/kemu/data/cloud-init-templates/network-v2.yaml.tpl"_s, "network:\n");
         write(m_system + u"/kemu/data/cloud-init-templates/fedora.yaml.tpl"_s, "#cloud-config\n");
         write(m_system + u"/kemu/data/cloud-init-templates/notes.txt"_s, "ignored");
-        write(m_user + u"/kemu/ghns/templates/pkg/myos.yaml.tpl"_s, "#cloud-config\n");
-        write(m_user + u"/kemu/ghns/cloud-init/fedora.yaml.tpl"_s, "#cloud-config\n");
+        write(m_user + u"/kemu/data/cloud-init-templates/myos.yaml.tpl"_s, "#cloud-config\n");
         write(m_user + u"/kemu/data/cloud-init-templates/debian.yaml.tpl"_s, "#cloud-config\n");
         write(m_user + u"/kemu/data/cloud-init-templates/.bad.yaml.tpl"_s, "#cloud-config\n");
 
@@ -127,9 +109,9 @@ private Q_SLOTS:
         QCOMPARE(entries.at(0).origin, TemplateOrigin::User);
         QCOMPARE(entries.at(0).replaces, TemplateOrigin::BuiltIn);
         QCOMPARE(entries.at(0).path, m_user + u"/kemu/data/cloud-init-templates/debian.yaml.tpl"_s);
-        QCOMPARE(entries.at(1).origin, TemplateOrigin::Downloaded);
-        QCOMPARE(entries.at(1).replaces, TemplateOrigin::BuiltIn);
-        QCOMPARE(entries.at(2).origin, TemplateOrigin::Downloaded);
+        QCOMPARE(entries.at(1).origin, TemplateOrigin::BuiltIn);
+        QVERIFY(!entries.at(1).replaces);
+        QCOMPARE(entries.at(2).origin, TemplateOrigin::User);
         QVERIFY(!entries.at(2).replaces);
         QCOMPARE(entries.at(3).origin, TemplateOrigin::BuiltIn);
 

@@ -82,10 +82,8 @@ bool ImageDatabase::load(const QString &defaultsPath, const QList<TemplateSearch
         // QDir::System lets a symlink to /dev/null mask a file.
         const QFileInfoList entries = QDir(dir.path).entryInfoList({u"*.json"_s}, QDir::Files | QDir::System, QDir::Name);
         for (const QFileInfo &entry : entries) {
-            // Packages name their files alike; they must not mask each other.
-            const QString key = dir.package ? entry.absoluteFilePath() : entry.fileName();
-            if (!dropIns.contains(key))
-                dropIns.insert(key, DropIn{i, entry.absoluteFilePath(), dir.origin});
+            if (!dropIns.contains(entry.fileName()))
+                dropIns.insert(entry.fileName(), DropIn{i, entry.absoluteFilePath(), dir.origin});
         }
     }
 

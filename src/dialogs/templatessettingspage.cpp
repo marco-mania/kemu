@@ -58,7 +58,7 @@ TemplatesSettingsPage::TemplatesSettingsPage(QWidget *parent)
     : QWidget(parent)
 {
     auto *intro = new QLabel(i18n("OS templates are offered when you create a virtual machine. Your own templates and customized ones take "
-                                  "precedence over downloaded and built-in templates."),
+                                  "precedence over built-in templates."),
                              this);
     intro->setWordWrap(true);
 
@@ -155,7 +155,6 @@ void TemplatesSettingsPage::refresh(const QString &selectId)
 
     const std::pair<TemplateOrigin, QString> groups[] = {
         {TemplateOrigin::User, i18n("Own Templates")},
-        {TemplateOrigin::Downloaded, i18n("Downloaded Templates")},
         {TemplateOrigin::BuiltIn, i18n("Built-in Templates")},
     };
     const QColor hiddenColor = palette().color(QPalette::Disabled, QPalette::Text);
@@ -174,8 +173,6 @@ void TemplatesSettingsPage::refresh(const QString &selectId)
             QStringList status;
             if (tpl.replaces == TemplateOrigin::BuiltIn)
                 status << i18n("Customizes a built-in template");
-            else if (tpl.replaces == TemplateOrigin::Downloaded)
-                status << i18n("Customizes a downloaded template");
             if (tpl.hidden)
                 status << i18n("Hidden");
 

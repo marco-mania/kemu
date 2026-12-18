@@ -15,15 +15,12 @@
 
 enum class TemplateOrigin {
     BuiltIn,
-    Downloaded,
     User
 };
 
 struct TemplateSearchDir {
     QString path;
     TemplateOrigin origin = TemplateOrigin::BuiltIn;
-    // A downloaded package: its files never shadow those of other directories.
-    bool package = false;
 };
 
 struct CloudInitEntry {
@@ -37,8 +34,8 @@ struct CloudInitEntry {
 /**
  * @brief Where OS templates and cloud-init templates live, by origin.
  *
- * Templates the user created or customized win over downloaded ones, which
- * win over the ones shipped with KEMU. Only the user level is written to.
+ * Templates the user created, customized or imported win over the ones
+ * shipped with KEMU. Only the user level is written to.
  */
 class TemplateStore
 {
@@ -63,15 +60,13 @@ public:
 
     [[nodiscard]] QString userTemplateDir() const;
     [[nodiscard]] QString userCloudInitDir() const;
-    [[nodiscard]] QString downloadedTemplateDir() const;
-    [[nodiscard]] QString downloadedCloudInitDir() const;
 
     [[nodiscard]] QStringList hiddenTemplateIds() const;
     bool setTemplateHidden(const QString &id, bool hidden, QString *error = nullptr);
 
     /// Writes one template, replacing any user definition with the same id.
     bool saveUserTemplate(const QJsonObject &tpl, QString *error = nullptr);
-    /// Removes the user definition; a shipped or downloaded one shows again.
+    /// Removes the user definition; a shipped one shows again.
     bool removeUserTemplate(const QString &id, QString *error = nullptr);
 
     bool saveUserCloudInit(const QString &id, const QString &text, QString *error = nullptr);

@@ -77,7 +77,7 @@ public:
     // Loads templates.json and the templates of all origins, see TemplateStore.
     bool load();
     // templateDirs in descending priority; a file name in an earlier directory
-    // shadows the same name in later ones (not across packages), and a later
+    // shadows the same name in later ones, and a later
     // loaded template id replaces an earlier one completely.
     bool load(const QString &defaultsPath, const QList<TemplateSearchDir> &templateDirs, const QStringList &hiddenIds = {});
 

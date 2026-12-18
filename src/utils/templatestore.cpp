@@ -114,16 +114,6 @@ QString TemplateStore::userCloudInitDir() const
     return QDir(m_userDataDir).filePath(KEMUConst::CloudInitTemplateDirPath);
 }
 
-QString TemplateStore::downloadedTemplateDir() const
-{
-    return QDir(m_userDataDir).filePath(KEMUConst::DownloadedTemplateDirPath);
-}
-
-QString TemplateStore::downloadedCloudInitDir() const
-{
-    return QDir(m_userDataDir).filePath(KEMUConst::DownloadedCloudInitDirPath);
-}
-
 QString TemplateStore::hiddenFilePath() const
 {
     return QDir(m_userDataDir).filePath(KEMUConst::HiddenTemplatesFilePath);
@@ -132,32 +122,18 @@ QString TemplateStore::hiddenFilePath() const
 QList<TemplateSearchDir> TemplateStore::templateDirs() const
 {
     QList<TemplateSearchDir> dirs;
-    dirs.append({userTemplateDir(), TemplateOrigin::User, false});
-
-    // Loose files and one subdirectory per downloaded package.
-    const QDir downloaded(downloadedTemplateDir());
-    dirs.append({downloaded.path(), TemplateOrigin::Downloaded, true});
-    for (const QString &package : downloaded.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name))
-        dirs.append({downloaded.filePath(package), TemplateOrigin::Downloaded, true});
-
+    dirs.append({userTemplateDir(), TemplateOrigin::User});
     for (const QString &dir : std::as_const(m_systemDataDirs))
-        dirs.append({QDir(dir).filePath(KEMUConst::TemplateDropInDirPath), TemplateOrigin::BuiltIn, false});
+        dirs.append({QDir(dir).filePath(KEMUConst::TemplateDropInDirPath), TemplateOrigin::BuiltIn});
     return dirs;
 }
 
 QList<TemplateSearchDir> TemplateStore::cloudInitDirs() const
 {
     QList<TemplateSearchDir> dirs;
-    dirs.append({userCloudInitDir(), TemplateOrigin::User, false});
-    dirs.append({downloadedCloudInitDir(), TemplateOrigin::Downloaded, false});
-
-    // Packages bring the cloud-init templates their OS templates refer to.
-    const QDir downloaded(downloadedTemplateDir());
-    for (const QString &package : downloaded.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name))
-        dirs.append({downloaded.filePath(package), TemplateOrigin::Downloaded, true});
-
+    dirs.append({userCloudInitDir(), TemplateOrigin::User});
     for (const QString &dir : std::as_const(m_systemDataDirs))
-        dirs.append({QDir(dir).filePath(KEMUConst::CloudInitTemplateDirPath), TemplateOrigin::BuiltIn, false});
+        dirs.append({QDir(dir).filePath(KEMUConst::CloudInitTemplateDirPath), TemplateOrigin::BuiltIn});
     return dirs;
 }
 

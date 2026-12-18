@@ -128,7 +128,6 @@ void CloudInitTemplatesTab::refresh(const QString &selectId)
 
     const std::pair<TemplateOrigin, QString> groups[] = {
         {TemplateOrigin::User, i18n("Own Templates")},
-        {TemplateOrigin::Downloaded, i18n("Downloaded Templates")},
         {TemplateOrigin::BuiltIn, i18n("Built-in Templates")},
     };
     QTreeWidgetItem *toSelect = nullptr;
@@ -146,8 +145,6 @@ void CloudInitTemplatesTab::refresh(const QString &selectId)
             QString status;
             if (entry.replaces == TemplateOrigin::BuiltIn)
                 status = i18n("Customizes a built-in template");
-            else if (entry.replaces == TemplateOrigin::Downloaded)
-                status = i18n("Customizes a downloaded template");
             QString users = usersOf(entry.id).join(u", "_s);
             if (entry.id == u"default"_s)
                 users = users.isEmpty() ? i18n("Fallback for missing templates") : users;

@@ -11,12 +11,12 @@ Under *Settings → Templates*, you can create, duplicate, customise, reset, hid
 
 ## Where templates come from
 
-`data/templates.json` defines global QEMU defaults, while `data/templates.d/` stores one JSON file per bundled template. Downloaded templates reside under `~/.local/share/kemu/ghns/` (one package per subdirectory). User templates in `~/.local/share/kemu/data/templates.d/` take precedence over both downloaded and bundled templates:
+`data/templates.json` defines global QEMU defaults, while `data/templates.d/` stores one JSON file per bundled template. User templates in `~/.local/share/kemu/data/templates.d/`, including imported ones, take precedence over bundled templates:
 
 - A file overrides a bundled file with the same name; an empty file (or a symlink to `/dev/null`) hides it.
 - A template with an existing `id` replaces that template completely.
 - `sort_order` determines ordering within an OS group (bundled: `100`–`199`; default: `500`; "Other": `1000`).
-- `cloud_init_template` and `network_template` reference `.yaml.tpl` files, resolved in order from the user's `cloud-init-templates/` directory, downloaded templates (including packages), and bundled templates.
+- `cloud_init_template` and `network_template` reference `.yaml.tpl` files, resolved in order from the user's `cloud-init-templates/` directory and bundled templates.
 - Templates listed in `~/.local/share/kemu/data/hidden-templates.json` are not offered for new VMs.
 
 If no template is left to offer—none was found, for example after an incomplete installation, or all are hidden—the new VM dialog lists the operating system families instead and says why. The VM then gets the global defaults from `templates.json`, or KEMU's built-in ones if that file is missing too; installing from an ISO image or starting with an empty disk still works, automated installation does not.

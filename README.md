@@ -381,7 +381,6 @@ Categories can also be enabled via `kdebugsettings` if installed.
 | Virtual machines         | `~/.local/share/kemu/vms/`                       |
 | Own OS templates         | `~/.local/share/kemu/data/templates.d/`          |
 | Own cloud-init templates | `~/.local/share/kemu/data/cloud-init-templates/` |
-| Downloaded templates     | `~/.local/share/kemu/ghns/`                      |
 | Configuration            | `~/.config/kemurc`                               |
 
 In the Flatpak, these files live under `~/.var/app/org.kde.kemu/`. Each VM directory contains `config.json`, `disk.qcow2` (additional disks are named `disk-2.qcow2`, …), `OVMF_VARS.fd` for UEFI VMs, and `qemu.sh`. Change the storage location under *Settings → Virtual Machines*.

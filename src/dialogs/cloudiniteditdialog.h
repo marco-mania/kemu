@@ -30,7 +30,7 @@ public:
     enum class Mode {
         New,
         Edit, // the user's own template; the id may change to an unused one
-        Customize // a user copy of a shipped or downloaded template; the id is fixed
+        Customize // a user copy of a shipped template; the id is fixed
     };
 
     /// @p takenIds: ids the result must not use; ignored when customizing.
