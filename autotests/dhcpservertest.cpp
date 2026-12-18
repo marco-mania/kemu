@@ -38,7 +38,6 @@ const QByteArray C = mac("525400000003");
 
 // Where the fields of dhcpFrame() lie.
 constexpr qsizetype BootpAt = 14 + 20 + 8;
-constexpr qsizetype OptionsAt = BootpAt + 240;
 
 struct Reply {
     Udp udp;
@@ -127,6 +126,18 @@ public:
 QByteArray discover()
 {
     return dhcpFrame({.type = Discover, .clientMac = A});
+}
+
+/// A frame from A around this BOOTP message, with the lengths to match.
+QByteArray fromBootp(const QByteArray &bootp)
+{
+    return udpFrame(A, BroadcastMac, 0, 0xffffffffu, 68, 67, bootp);
+}
+
+/// A DISCOVER from A with exactly these options after the magic cookie.
+QByteArray withOptions(const QByteArray &options)
+{
+    return fromBootp(discover().mid(BootpAt, 240) + options);
 }
 
 } // namespace
@@ -356,14 +367,14 @@ private Q_SLOTS:
         QTest::newRow("token ring") << patched(BootpAt + 1, QByteArray::fromHex("06"));
         QTest::newRow("8-byte hardware address") << patched(BootpAt + 2, QByteArray::fromHex("08"));
         QTest::newRow("no magic cookie") << patched(BootpAt + 236, QByteArray(4, 0));
-        QTest::newRow("shorter than BOOTP") << valid.first(OptionsAt - 1);
-        QTest::newRow("no options") << valid.first(OptionsAt);
-        QTest::newRow("type with two bytes") << patched(OptionsAt, QByteArray::fromHex("35020101ff"));
-        QTest::newRow("type past the end") << valid.first(OptionsAt + 2);
-        QTest::newRow("unknown type") << patched(OptionsAt, QByteArray::fromHex("350109ff"));
-        QTest::newRow("type after the end option") << patched(OptionsAt, QByteArray::fromHex("ff350101"));
-        QTest::newRow("type after an overlong option") << patched(OptionsAt, QByteArray::fromHex("0cff350101ff"));
-        QTest::newRow("only padding") << valid.first(OptionsAt) + QByteArray(64, 0);
+        QTest::newRow("shorter than BOOTP") << fromBootp(valid.mid(BootpAt, 239));
+        QTest::newRow("no options") << withOptions({});
+        QTest::newRow("type with two bytes") << withOptions(QByteArray::fromHex("35020101ff"));
+        QTest::newRow("type past the end") << withOptions(QByteArray::fromHex("3501"));
+        QTest::newRow("unknown type") << withOptions(QByteArray::fromHex("350109ff"));
+        QTest::newRow("type after the end option") << withOptions(QByteArray::fromHex("ff350101"));
+        QTest::newRow("type after an overlong option") << withOptions(QByteArray::fromHex("0cff350101ff"));
+        QTest::newRow("only padding") << withOptions(QByteArray(64, 0));
     }
 
     void malformedMessagesAreIgnored()
@@ -374,13 +385,63 @@ private Q_SLOTS:
         QCOMPARE(network.server.leaseIpForMac(A), 0u);
     }
 
+    void inconsistentHeadersAreIgnored_data()
+    {
+        QTest::addColumn<qsizetype>("offset");
+        QTest::addColumn<quint16>("value");
+        const qsizetype size = discover().size();
+        const quint16 ipLength = quint16(size - 14);
+        const quint16 udpLength = quint16(size - 14 - 20);
+        QTest::newRow("IPv6 version") << qsizetype(14) << quint16(0x6500);
+        QTest::newRow("IP length past the frame") << qsizetype(16) << quint16(ipLength + 1);
+        QTest::newRow("IP length below the headers") << qsizetype(16) << quint16(20 + 8 + 239);
+        QTest::newRow("more fragments") << qsizetype(20) << quint16(0x2000);
+        QTest::newRow("fragment offset") << qsizetype(20) << quint16(0x0001);
+        QTest::newRow("UDP length past the packet") << qsizetype(38) << quint16(udpLength + 1);
+        QTest::newRow("UDP length below the headers") << qsizetype(38) << quint16(8 + 239);
+        QTest::newRow("UDP length cuts the message type") << qsizetype(38) << quint16(udpLength - 2);
+    }
+
+    void inconsistentHeadersAreIgnored()
+    {
+        QFETCH(qsizetype, offset);
+        QFETCH(quint16, value);
+        Network network;
+        QByteArray frame = discover();
+        set16(frame, offset, value);
+        QVERIFY(network.deliver(frame).isEmpty());
+        QCOMPARE(network.server.leaseIpForMac(A), 0u);
+    }
+
+    void optionsEndWithTheDatagram()
+    {
+        // A message type only in bytes after the datagram, as padding.
+        Network network;
+        const QByteArray frame = withOptions(QByteArray::fromHex("00")) + QByteArray::fromHex("350101ff");
+        QVERIFY(network.deliver(frame).isEmpty());
+    }
+
+    void paddingIsAccepted()
+    {
+        Network network;
+        QCOMPARE(network.deliver(discover() + QByteArray(16, 0)).size(), 1);
+    }
+
+    void dontFragmentIsAccepted()
+    {
+        // Linux sets it on UDP.
+        Network network;
+        QByteArray frame = discover();
+        set16(frame, 20, 0x4000);
+        QCOMPARE(network.deliver(frame).size(), 1);
+    }
+
     void padAndUnknownOptionsAreSkipped()
     {
         Network network;
         // Pad, host name "abc", an empty option 12 and a requested address
         // of the wrong length, then the message type.
-        QByteArray frame = discover();
-        frame.insert(OptionsAt, QByteArray::fromHex("00000c036162630c0032030a0002"));
+        const QByteArray frame = withOptions(QByteArray::fromHex("00000c036162630c0032030a0002350101ff"));
         QCOMPARE(network.deliver(frame).size(), 1);
         const Reply reply = parseReply(network.sent.constFirst());
         QCOMPARE(reply.type(), Offer);
@@ -395,21 +456,26 @@ private Q_SLOTS:
             for (const QByteArray &reply : network.deliver(frame.first(size)))
                 QVERIFY(parseReply(reply).udp.valid);
         }
+        // Also with lengths that state the cut.
+        const QByteArray bootp = frame.mid(BootpAt);
+        for (qsizetype size = 0; size < bootp.size(); ++size) {
+            for (const QByteArray &reply : network.deliver(fromBootp(bootp.first(size))))
+                QVERIFY(parseReply(reply).udp.valid);
+        }
     }
 
     void randomOptionsAreSafe()
     {
         Network network;
         QRandomGenerator random(20261216);
-        const QByteArray header = discover().first(OptionsAt);
         // Mostly bytes that make up valid options, so that some parse.
         const QByteArray common = QByteArray::fromHex("00010203040506070a3235ff");
         for (int i = 0; i < 5000; ++i) {
-            QByteArray frame = header;
+            QByteArray options;
             const int length = int(random.bounded(80));
             for (int j = 0; j < length; ++j)
-                frame.append(random.bounded(4) ? common.at(random.bounded(common.size())) : char(random.bounded(256)));
-            for (const QByteArray &reply : network.deliver(frame)) {
+                options.append(random.bounded(4) ? common.at(random.bounded(common.size())) : char(random.bounded(256)));
+            for (const QByteArray &reply : network.deliver(withOptions(options))) {
                 const Reply parsed = parseReply(reply);
                 QVERIFY(parsed.udp.valid);
                 QVERIFY(parsed.type() == Offer || parsed.type() == Ack || parsed.type() == Nak);

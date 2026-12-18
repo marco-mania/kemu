@@ -158,16 +158,25 @@ void DhcpServer::receiveFrame(const QByteArray &frame)
 
     const QByteArrayView ip = view.sliced(14);
     const int ihl = (ip[0] & 0x0f) * 4;
-    if (ihl < 20 || view.size() < 14 + ihl + 8 + 240)
+    if ((static_cast<quint8>(ip[0]) >> 4) != 4 || ihl < 20 || view.size() < 14 + ihl + 8 + 240)
+        return;
+    // The lengths the headers state: Ethernet pads short frames, and the
+    // padding is no part of the options.
+    const qsizetype ipLength = get16(ip, 2);
+    if (ipLength < ihl + 8 + 240 || ipLength > ip.size())
+        return;
+    // No reassembly: a fragment holds only part of a message.
+    if (get16(ip, 6) & 0x3fff)
         return;
     if (static_cast<quint8>(ip[9]) != kIpProtoUdp)
         return;
 
-    const QByteArrayView udp = ip.sliced(ihl);
-    if (get16(udp, 0) != kDhcpClientPort || get16(udp, 2) != kDhcpServerPort)
+    const QByteArrayView udp = ip.sliced(ihl, ipLength - ihl);
+    const qsizetype udpLength = get16(udp, 4);
+    if (get16(udp, 0) != kDhcpClientPort || get16(udp, 2) != kDhcpServerPort || udpLength < 8 + 240 || udpLength > udp.size())
         return;
 
-    const QByteArrayView bootp = udp.sliced(8);
+    const QByteArrayView bootp = udp.sliced(8, udpLength - 8);
     if (static_cast<quint8>(bootp[0]) != 1) // BOOTREQUEST
         return;
     if (static_cast<quint8>(bootp[1]) != 1 || static_cast<quint8>(bootp[2]) != 6) // Ethernet, 6-byte MAC
