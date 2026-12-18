@@ -81,6 +81,8 @@ target_sources(
           utils/utils.h
           utils/vmconfig.cpp
           utils/vmconfig.h
+          utils/vmstorepaths.cpp
+          utils/vmstorepaths.h
           utils/qmpclient.cpp
           utils/qmpclient.h
           ${CMAKE_SOURCE_DIR}/agent/common/clipboardfiles.cpp

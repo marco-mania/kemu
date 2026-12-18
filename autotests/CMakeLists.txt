@@ -230,6 +230,13 @@ ecm_qt_declare_logging_category(archivepathstest
                                 IDENTIFIER "KEMU"
                                 CATEGORY_NAME "org.kde.kemu")
 
+# Which directories may be removed as a whole.
+ecm_add_test(vmstorepathstest.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/vmstorepaths.cpp
+             TEST_NAME vmstorepathstest
+             LINK_LIBRARIES Qt6::Core Qt6::Test)
+target_include_directories(vmstorepathstest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+
 ecm_add_test(framecapturetest.cpp
              ${CMAKE_SOURCE_DIR}/src/dbusdisplay/framecapture.cpp
              TEST_NAME framecapturetest

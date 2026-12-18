@@ -52,6 +52,7 @@
 #include "utils/usbenumerator.h"
 #include "utils/utils.h"
 #include "utils/vmconfig.h"
+#include "utils/vmstorepaths.h"
 #include "widgets/trayicon.h"
 #include "widgets/vmoverview.h"
 
@@ -417,16 +418,9 @@ QDir MainWindow::getVmDir(const QString &vmName) const
     return getVmBaseDir().absoluteFilePath(vmName);
 }
 
-// Defence in depth: only a direct child of the VM store may ever be removed.
 bool MainWindow::isManagedVmDir(const QDir &dir) const
 {
-    const QString base = QDir::cleanPath(getVmBaseDir().absolutePath());
-    const QString path = QDir::cleanPath(dir.absolutePath());
-
-    if (base.isEmpty() || path == base)
-        return false;
-
-    return QFileInfo(path).absolutePath() == base;
+    return VmStorePaths::isManagedVmDir(getVmBaseDir(), dir);
 }
 
 void MainWindow::setupUi()
