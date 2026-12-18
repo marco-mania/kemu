@@ -55,6 +55,7 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 | `graphicsstatustest`        | What the viewer makes of the guest's graphics report                                                                           |
 | `kemuagentprotocoltest`     | `DISPLAY_LAYOUT` and `GRAPHICS_INFO` as KEMU reads them                                                                        |
 | `kemuagentclienttest`       | The host end of the agent channel against a scripted agent on a socket pair                                                    |
+| `guestagentclienttest`      | The host end of the qemu-guest-agent channel against a scripted agent: sync, replies, errors, and deletion while connected     |
 | `wireformattest`            | Framing, CBOR bodies, scan mode, and field access of the agent protocol (shared with `kemu-agent`)                             |
 | `mimerulestest`             | Which clipboard types cross the agent port (shared with `kemu-agent`)                                                          |
 | `clipboardfilestest`        | Files on the clipboard: listing, reads, receiver, and staging (shared with `kemu-agent`)                                       |

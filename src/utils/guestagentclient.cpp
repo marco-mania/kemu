@@ -52,7 +52,11 @@ GuestAgentClient::GuestAgentClient(QObject *parent)
 
 GuestAgentClient::~GuestAgentClient()
 {
-    // Callbacks may point into objects that are going away as well.
+    // The socket is closed after the other members are gone; its
+    // disconnected() must not reach them. Callbacks may point into objects
+    // that are going away as well.
+    m_socket.disconnect(this);
+    blockSignals(true);
     m_queue.clear();
 }
 

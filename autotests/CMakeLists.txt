@@ -111,6 +111,13 @@ ecm_qt_declare_logging_category(kemuagentclienttest
                                 IDENTIFIER "KEMU"
                                 CATEGORY_NAME "org.kde.kemu")
 
+# Host end of the qemu-guest-agent channel against a scripted agent.
+ecm_add_test(guestagentclienttest.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/guestagentclient.cpp
+             TEST_NAME guestagentclienttest
+             LINK_LIBRARIES Qt6::Core Qt6::Network Qt6::Test KF6::I18n)
+target_include_directories(guestagentclienttest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+
 # Framing, CBOR bodies and field access of the agent protocol. The test is
 # kemu-agent's, as is the code.
 ecm_add_test(${CMAKE_SOURCE_DIR}/agent/autotests/agentwireformattest.cpp
