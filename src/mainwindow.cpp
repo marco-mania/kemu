@@ -4474,7 +4474,8 @@ void MainWindow::onUsbMenuAboutToShow()
 
 void MainWindow::onUsbActionTriggered()
 {
-    auto *action = qobject_cast<QAction *>(sender());
+    // The viewer's USB menu goes away with the VM, also while QEMU is asked.
+    const QPointer<QAction> action = qobject_cast<QAction *>(sender());
     if (!action)
         return;
 
@@ -4521,7 +4522,8 @@ void MainWindow::onUsbActionTriggered()
             if (entry)
                 entry->attachedUsb.insert(busKey, qemuId);
         } else {
-            action->setChecked(false);
+            if (action)
+                action->setChecked(false);
             // Let the pipe deliver what QEMU wrote along with the reply.
             QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents, 50);
             const VmRuntimeInfo *runtimeAfter = m_runtimeManager->runtime(vmName);
@@ -4546,7 +4548,8 @@ void MainWindow::onUsbActionTriggered()
             if (entry)
                 entry->attachedUsb.remove(busKey);
         } else {
-            action->setChecked(true);
+            if (action)
+                action->setChecked(true);
             KMessageBox::error(this, r.errorMessage, i18n("USB Passthrough"));
         }
     }
