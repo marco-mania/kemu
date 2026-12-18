@@ -726,6 +726,7 @@ The host treats all guest messages as untrusted input. While the agent trusts th
 
 - File sharing is disabled by default and controlled independently from clipboard sharing.
 - Receivers stage files into a dedicated `0700` directory, validate all relative paths, never follow symlinks, strip executable permissions, and check free disk space as well as entry/size caps beforehand.
+- Receivers MUST NOT mark staged files as executable or trusted (e.g., `GIO metadata::trusted`). This forces a confirmation prompt before running scripts or .desktop entries—essential because their displayed Name and Icon are peer-controlled. Original file names must still be preserved to avoid breaking intentional copies.
 - Owners serve files strictly by listing index for the active offer, preventing arbitrary path reads.
 
 ## 11. Implementation notes: Linux guest
