@@ -26,6 +26,7 @@
 #include "utils/sandboxcapabilities.h"
 #include "utils/utils.h"
 #include "utils/vmconfig.h"
+#include "utils/vmstorepaths.h"
 #include "widgets/contextualhelp.h"
 #include "widgets/inlinemessage.h"
 #include "widgets/statuslist.h"
@@ -40,7 +41,6 @@ SettingsDialog::SettingsDialog(QWidget *parent)
     setStandardButtons(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
     button(QDialogButtonBox::Ok)->setText(i18n("Save"));
     button(QDialogButtonBox::Ok)->setIcon(QIcon::fromTheme(u"document-save"_s));
-    connect(button(QDialogButtonBox::Ok), &QPushButton::clicked, this, &SettingsDialog::saveSettings);
 
     setupAppearancePage();
     setupGeneralPage();
@@ -126,7 +126,7 @@ void SettingsDialog::setupGeneralPage()
         pathEdit->setText(defaultVmBasePath());
     });
     const auto updateResetAction = [this, resetAction]() {
-        resetAction->setVisible(QDir::cleanPath(pathEdit->text().trimmed()) != defaultVmBasePath());
+        resetAction->setVisible(VmStorePaths::storePathFromInput(pathEdit->text(), QDir::homePath()) != defaultVmBasePath());
     };
     connect(pathEdit, &QLineEdit::textChanged, this, updateResetAction);
     updateResetAction();
@@ -901,15 +901,44 @@ void SettingsDialog::browseOvmfDir()
         ovmfEdit->setText(dir);
 }
 
-void SettingsDialog::saveSettings()
+void SettingsDialog::accept()
 {
+    if (saveSettings())
+        KPageDialog::accept();
+}
+
+bool SettingsDialog::saveSettings()
+{
+    const QString vmBasePath = VmStorePaths::storePathFromInput(pathEdit->text(), QDir::homePath());
+    QString pathProblem;
+    switch (VmStorePaths::checkStorePath(vmBasePath)) {
+    case VmStorePaths::StorePathProblem::None:
+        break;
+    case VmStorePaths::StorePathProblem::Relative:
+        pathProblem = i18n("Enter the storage location for virtual machines as a full path, starting with / or ~.");
+        break;
+    case VmStorePaths::StorePathProblem::Root:
+        pathProblem = i18n("The root folder cannot be the storage location for virtual machines. Choose a folder below it.");
+        break;
+    case VmStorePaths::StorePathProblem::NotAFolder:
+        pathProblem = i18n("%1 is a file, not a folder.", vmBasePath);
+        break;
+    }
+    if (!pathProblem.isEmpty()) {
+        setCurrentPage(m_pages.value(General));
+        pathEdit->setFocus();
+        KMessageBox::error(this, pathProblem);
+        return false;
+    }
+
     KSharedConfig::Ptr config = KSharedConfig::openConfig(u"kemurc"_s);
     KConfigGroup general = config->group(u"General"_s);
-    // The default is not stored, so it follows XDG_DATA_HOME.
-    if (QDir::cleanPath(pathEdit->text().trimmed()) == defaultVmBasePath())
+    // The default is not stored, so it follows XDG_DATA_HOME. An empty
+    // field means the default, too.
+    if (vmBasePath.isEmpty() || vmBasePath == defaultVmBasePath())
         general.deleteEntry("VmBasePath");
     else
-        general.writeEntry("VmBasePath", pathEdit->text());
+        general.writeEntry("VmBasePath", vmBasePath);
     general.writeEntry("OvmfPath", ovmfEdit->text());
     general.writeEntry("OvmfSearchAutomatically", ovmfAutoCheck->isChecked());
     // Never persist sandbox paths as user overrides; an empty entry means
@@ -958,14 +987,15 @@ void SettingsDialog::saveSettings()
     ExternalTools::instance().refresh();
     QemuCapabilities::instance().refresh();
 
-    accept();
+    return true;
 }
 
 QString SettingsDialog::getVmBasePath()
 {
     const KSharedConfig::Ptr config = KSharedConfig::openConfig(u"kemurc"_s);
     const KConfigGroup general = config->group(u"General"_s);
-    return general.readEntry("VmBasePath", defaultVmBasePath());
+    const QString path = VmStorePaths::storePathFromConfig(general.readEntry("VmBasePath", QString()), QDir::homePath());
+    return path.isEmpty() ? defaultVmBasePath() : path;
 }
 
 QString SettingsDialog::defaultVmBasePath()

@@ -14,10 +14,41 @@ bool VmStorePaths::isManagedVmDir(const QDir &store, const QDir &dir)
     const QString base = QDir::cleanPath(store.absolutePath());
     const QString path = QDir::cleanPath(dir.absolutePath());
 
-    if (base.isEmpty() || path == base)
+    if (QDir(base).isRoot() || path == base)
         return false;
 
     return QFileInfo(path).absolutePath() == base;
+}
+
+QString VmStorePaths::storePathFromConfig(const QString &value, const QString &home)
+{
+    // Not trimmed: a store typed with a trailing blank was used that way.
+    if (value.trimmed().isEmpty())
+        return {};
+    return QDir::cleanPath(QDir(home).filePath(value));
+}
+
+QString VmStorePaths::storePathFromInput(const QString &input, const QString &home)
+{
+    const QString path = input.trimmed();
+    if (path == u'~' || path.startsWith(u"~/"))
+        return QDir::cleanPath(home + path.mid(1));
+    return path.isEmpty() ? QString() : QDir::cleanPath(path);
+}
+
+VmStorePaths::StorePathProblem VmStorePaths::checkStorePath(const QString &path)
+{
+    if (path.isEmpty())
+        return StorePathProblem::None;
+    if (QDir::isRelativePath(path))
+        return StorePathProblem::Relative;
+    if (QDir(path).isRoot())
+        return StorePathProblem::Root;
+
+    const QFileInfo info(path);
+    if (info.exists() && !info.isDir())
+        return StorePathProblem::NotAFolder;
+    return StorePathProblem::None;
 }
 
 VmStorePaths::Removal VmStorePaths::removeVmDir(const QDir &store, const QDir &dir)

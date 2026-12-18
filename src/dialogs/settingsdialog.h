@@ -104,11 +104,14 @@ public:
     void setNetworkManager(VirtualNetworkManager *mgr);
     void setImageDatabase(ImageDatabase *db);
 
+    // Saves first; stays open if the settings cannot be saved.
+    void accept() override;
+
 private Q_SLOTS:
     void browseVmDir();
     void browseOvmfDir();
 
-    void saveSettings();
+    [[nodiscard]] bool saveSettings();
 
     void addNetwork();
     void editNetwork();

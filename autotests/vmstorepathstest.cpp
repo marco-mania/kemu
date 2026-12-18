@@ -20,10 +20,12 @@
 
 using namespace Qt::StringLiterals;
 using VmStorePaths::Removal;
+using VmStorePaths::StorePathProblem;
 
 namespace
 {
 const QString kStore = u"/srv/kemu/vms"_s;
+const QString kHome = u"/home/marco"_s;
 
 bool writeFile(const QString &path)
 {
@@ -86,6 +88,7 @@ private Q_SLOTS:
         QTest::newRow("store itself, trailing slash") << kStore << u"/srv/kemu/vms/"_s << false;
         QTest::newRow("store itself, dot") << kStore << u"/srv/kemu/vms/."_s << false;
         QTest::newRow("root store itself") << u"/"_s << u"/"_s << false;
+        QTest::newRow("child of a root store") << u"/"_s << u"/home"_s << false;
         QTest::newRow("child, back out") << kStore << u"/srv/kemu/vms/Debian/.."_s << false;
         QTest::newRow("grandchild") << kStore << u"/srv/kemu/vms/Debian/disks"_s << false;
         QTest::newRow("parent") << kStore << u"/srv/kemu"_s << false;
@@ -128,6 +131,86 @@ private Q_SLOTS:
 
         const QDir store(kStore);
         QCOMPARE(VmStorePaths::isManagedVmDir(store, QDir(store.absoluteFilePath(name))), managed);
+    }
+
+    void storePathFromConfig_data()
+    {
+        QTest::addColumn<QString>("value");
+        QTest::addColumn<QString>("expected");
+
+        QTest::newRow("absolute") << u"/data/vms"_s << u"/data/vms"_s;
+        QTest::newRow("unclean") << u"/data//old/../vms/"_s << u"/data/vms"_s;
+        QTest::newRow("empty") << QString() << QString();
+        QTest::newRow("blank") << u"  "_s << QString();
+        // Where an older KEMU started from the menu put the VMs.
+        QTest::newRow("relative") << u"vms"_s << u"/home/marco/vms"_s;
+        QTest::newRow("tilde") << u"~/vms"_s << u"/home/marco/~/vms"_s;
+        QTest::newRow("trailing blank") << u"/data/vms "_s << u"/data/vms "_s;
+        QTest::newRow("root") << u"/"_s << u"/"_s;
+    }
+
+    void storePathFromConfig()
+    {
+        QFETCH(QString, value);
+        QFETCH(QString, expected);
+
+        QCOMPARE(VmStorePaths::storePathFromConfig(value, kHome), expected);
+    }
+
+    void storePathFromInput_data()
+    {
+        QTest::addColumn<QString>("input");
+        QTest::addColumn<QString>("expected");
+
+        QTest::newRow("absolute") << u"/data/vms"_s << u"/data/vms"_s;
+        QTest::newRow("blanks") << u"  /data/vms \t"_s << u"/data/vms"_s;
+        QTest::newRow("unclean") << u"/data//old/../vms/"_s << u"/data/vms"_s;
+        QTest::newRow("home") << u"~"_s << kHome;
+        QTest::newRow("below home") << u"~/VMs"_s << u"/home/marco/VMs"_s;
+        QTest::newRow("below home, unclean") << u"~//old/../VMs/"_s << u"/home/marco/VMs"_s;
+        QTest::newRow("another user's home") << u"~bob/vms"_s << u"~bob/vms"_s;
+        QTest::newRow("relative") << u"vms/"_s << u"vms"_s;
+        QTest::newRow("empty") << QString() << QString();
+        QTest::newRow("blank") << u"  "_s << QString();
+    }
+
+    void storePathFromInput()
+    {
+        QFETCH(QString, input);
+        QFETCH(QString, expected);
+
+        QCOMPARE(VmStorePaths::storePathFromInput(input, kHome), expected);
+    }
+
+    void checkStorePath_data()
+    {
+        QTest::addColumn<QString>("input");
+        QTest::addColumn<StorePathProblem>("problem");
+
+        QTest::newRow("absolute") << u"/data/vms"_s << StorePathProblem::None;
+        QTest::newRow("below home") << u"~/VMs"_s << StorePathProblem::None;
+        QTest::newRow("empty, for the default") << QString() << StorePathProblem::None;
+        QTest::newRow("relative") << u"vms"_s << StorePathProblem::Relative;
+        QTest::newRow("another user's home") << u"~bob/vms"_s << StorePathProblem::Relative;
+        QTest::newRow("root") << u"/"_s << StorePathProblem::Root;
+        QTest::newRow("root, unclean") << u"//tmp/.."_s << StorePathProblem::Root;
+    }
+
+    void checkStorePath()
+    {
+        QFETCH(QString, input);
+        QFETCH(StorePathProblem, problem);
+
+        QCOMPARE(VmStorePaths::checkStorePath(VmStorePaths::storePathFromInput(input, kHome)), problem);
+    }
+
+    void checkStorePathOnDisk()
+    {
+        const QString file = m_tmp->filePath(u"file"_s);
+        QVERIFY(writeFile(file));
+
+        QCOMPARE(VmStorePaths::checkStorePath(m_store), StorePathProblem::None);
+        QCOMPARE(VmStorePaths::checkStorePath(file), StorePathProblem::NotAFolder);
     }
 
     void removesAFolder()
