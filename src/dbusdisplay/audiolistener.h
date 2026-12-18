@@ -90,17 +90,11 @@ Q_SIGNALS:
     void connectionLost();
 
 private:
-    friend class QemuAudioOutWorker;
-
     // Qt brings its media backend up on the first QMediaDevices use. Keeping
     // that on the GUI thread leaves the backend's object affinity where the
     // rest of the application expects it; the worker never queries devices
     // itself and is handed the current default instead.
     void pushDefaultDevice();
-    void notifyConnectionLost()
-    {
-        Q_EMIT connectionLost();
-    }
 
     QThread *m_thread = nullptr;
     QemuAudioOutWorker *m_worker = nullptr;
@@ -125,7 +119,6 @@ class QemuAudioOutWorker : public QObject
     Q_OBJECT
 
 public:
-    explicit QemuAudioOutWorker(QemuAudioListener *facade);
     ~QemuAudioOutWorker() override;
 
     // Called from the GUI thread via Qt::BlockingQueuedConnection, so the
@@ -155,6 +148,9 @@ public:
                              GDBusMethodInvocation *invocation,
                              gpointer user_data);
     static void onConnectionClosed(GDBusConnection *connection, gboolean remote_peer_vanished, GError *error, gpointer user_data);
+
+Q_SIGNALS:
+    void connectionLost();
 
 private:
     // D-Bus method handlers
@@ -201,8 +197,6 @@ private:
     void startDispatching();
 
     QTimer *m_statsTimer = nullptr;
-
-    QemuAudioListener *m_facade = nullptr;
 
     GDBusConnection *m_conn = nullptr;
     GMainContext *m_context = nullptr;

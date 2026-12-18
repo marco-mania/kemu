@@ -45,6 +45,7 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 | `asynchelperprocesstest`    | Helper processes: readiness, early exits, missing executables, and socket timeouts                                             |
 | `vmexitoutcometest`         | Classification of QEMU exits and crashes, and the runtime state they leave behind                                              |
 | `dbusdisplaytest`           | D-Bus display protocol, framebuffer updates, DMA-BUF descriptors, cursor, audio buffers, and acknowledgements                  |
+| `audiolistenertest`         | Audio output and input listeners reporting a lost connection on the GUI thread, and not after their deletion                   |
 | `controlconnectiontest`     | Asynchronous D-Bus control-connection teardown, pending calls, and file-descriptor ownership                                   |
 | `displayconsolestest`       | Console IDs and properties from QEMU, malformed consoles, and the order of heads                                               |
 | `multiheadmousemappingtest` | Pointer mapping across heads: placement, clamping, detection of the guest layout, and the agent's layout                       |
@@ -69,10 +70,12 @@ Tests marked as shared with `kemu-agent` are the agent's own (`agent/autotests/`
 
 `dbusdisplaytest` uses a local peer-to-peer GDBus connection to exercise `QemuDisplayListener` without launching QEMU. Its 13 test cases cover software and mapped scanouts, stride and buffer validation, clipped updates, short backing files, dirty regions, `Disable`, cursor and mouse events, DMA-BUF geometry and FD ownership, deferred update replies, audio jitter prebuffering, and PCM ring-buffer wraparound.
 
-`controlconnectiontest` exercises the asynchronous control-connection lifecycle without running QEMU. Its two test cases cover destruction during the D-Bus handshake and teardown with pending method calls, including FD ownership and suppression of callbacks after their owner is destroyed. Run both D-Bus suites with:
+`controlconnectiontest` exercises the asynchronous control-connection lifecycle without running QEMU. Its two test cases cover destruction during the D-Bus handshake and teardown with pending method calls, including FD ownership and suppression of callbacks after their owner is destroyed.
+
+`audiolistenertest` connects the audio output and input listeners the same way. Their GDBus connection runs on an audio thread of its own; the test checks that a lost connection reaches the GUI thread, and nothing once the listener is deleted. Run the D-Bus suites with:
 
 ```sh
-ctest --test-dir build -R '^(dbusdisplaytest|controlconnectiontest)$' --output-on-failure
+ctest --test-dir build -R '^(dbusdisplaytest|controlconnectiontest|audiolistenertest)$' --output-on-failure
 ```
 
 These suites validate protocol handling and buffer management; they are **not** end-to-end graphics tests. EGL/DMA-BUF rendering, pointer capture, and reconnecting to a live QEMU instance still require manual or integration testing in a suitable desktop session.

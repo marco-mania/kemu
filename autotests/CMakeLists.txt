@@ -160,6 +160,20 @@ ecm_qt_declare_logging_category(clipboardtest
                                 IDENTIFIER "KEMU"
                                 CATEGORY_NAME "org.kde.kemu")
 
+# Losing QEMU reaches the GUI thread, and nothing after the listener is gone.
+ecm_add_test(audiolistenertest.cpp
+             ${CMAKE_SOURCE_DIR}/src/dbusdisplay/audiolistener.cpp
+             ${CMAKE_SOURCE_DIR}/src/dbusdisplay/audioinlistener.cpp
+             ${CMAKE_SOURCE_DIR}/src/dbusdisplay/audiojitterbuffer.cpp
+             ${CMAKE_SOURCE_DIR}/src/dbusdisplay/glibeventbridge.cpp
+             TEST_NAME audiolistenertest
+             LINK_LIBRARIES Qt6::Multimedia Qt6::Test PkgConfig::GIO)
+target_include_directories(audiolistenertest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
+ecm_qt_declare_logging_category(audiolistenertest
+                                HEADER "kemu_dbusdisplay_debug.h"
+                                IDENTIFIER "KEMU_DBUSDISPLAY"
+                                CATEGORY_NAME "org.kde.kemu.dbusdisplay")
+
 ecm_add_test(controlconnectiontest.cpp
              ${CMAKE_SOURCE_DIR}/src/dbusdisplay/controlconnection.cpp
              ${CMAKE_SOURCE_DIR}/src/dbusdisplay/glibeventbridge.cpp

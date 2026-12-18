@@ -79,8 +79,11 @@ QemuAudioListener::QemuAudioListener(QObject *parent)
     m_thread = new QThread;
     m_thread->setObjectName(u"kemu-audio-out"_s);
 
-    m_worker = new QemuAudioOutWorker(this);
+    m_worker = new QemuAudioOutWorker;
     m_worker->moveToThread(m_thread);
+    // Qt drops what is still queued once the listener is gone, also when its
+    // destructor has to leave the worker behind.
+    connect(m_worker, &QemuAudioOutWorker::connectionLost, this, &QemuAudioListener::connectionLost, Qt::QueuedConnection);
 
     m_thread->start();
 }
@@ -203,11 +206,6 @@ void QemuAudioListener::setMuted(bool muted)
 // =============================================================================
 // QemuAudioOutWorker - audio thread
 // =============================================================================
-
-QemuAudioOutWorker::QemuAudioOutWorker(QemuAudioListener *facade)
-    : m_facade(facade)
-{
-}
 
 QemuAudioOutWorker::~QemuAudioOutWorker()
 {
@@ -369,13 +367,7 @@ void QemuAudioOutWorker::onConnectionClosed(GDBusConnection *, gboolean remote_p
         self->m_bridge->stop();
     qCDebug(KEMU_DBUSDISPLAY) << "Audio: Connection closed" << (remote_peer_vanished ? "(QEMU terminated)" : "(local)") << (error ? error->message : "");
 
-    // Back to the GUI thread, where the listener's users live.
-    QMetaObject::invokeMethod(
-        self->m_facade,
-        [f = self->m_facade] {
-            f->notifyConnectionLost();
-        },
-        Qt::QueuedConnection);
+    Q_EMIT self->connectionLost(); // queued to the GUI thread
 }
 
 // =============================================================================
