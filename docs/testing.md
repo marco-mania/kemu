@@ -30,6 +30,7 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 | Test                        | Coverage                                                                                                                       |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `ovfparsertest`             | OVF descriptors, hardware and disk metadata, manifests, malformed documents, and size conversions                              |
+| `archivepathstest`          | VM names and entry paths from KEMU archives and OVA files: traversal, absolute paths, odd characters, and limits               |
 | `templatestoretest`         | Template precedence, validation, cloud-init lookup, user templates, and hidden IDs                                             |
 | `templatepackagetest`       | Template package round-trips, JSON imports, archive paths, and invalid packages                                                |
 | `linkedclonestest`          | Clone backing references, frozen source VMs, and orphan detection                                                              |
