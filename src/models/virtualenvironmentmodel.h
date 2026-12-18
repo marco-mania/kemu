@@ -165,7 +165,8 @@ public:
     QMimeData *mimeData(const QModelIndexList &indexes) const override;
     bool dropMimeData(const QMimeData *data, Qt::DropAction action, int row, int column, const QModelIndex &parent) override;
 
-    // VM access
+    // VM access. reload() moves the entries, also from within the event loop of
+    // a dialog: look an entry up again after one rather than keeping it.
     VmEntry *entryByName(const QString &name);
     const VmEntry *entryByName(const QString &name) const;
     QModelIndex indexForVm(const QString &name) const;

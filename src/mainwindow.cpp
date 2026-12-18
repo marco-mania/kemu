@@ -2474,6 +2474,7 @@ void MainWindow::forgetDiskPassword(const QString &vmName, EditVmDialog *dialog,
     const VmEntry *entry = veModel->entryByName(vmName);
     if (!entry || !entry->config.isEncrypted())
         return;
+    const QString keyId = entry->config.diskKeyId();
 
     const auto answer = KMessageBox::warningContinueCancel(parent,
                                                            i18n("Remove the password of '%1' from KWallet?\n\n"
@@ -2486,7 +2487,7 @@ void MainWindow::forgetDiskPassword(const QString &vmName, EditVmDialog *dialog,
         return;
 
     const QPointer<EditVmDialog> target(dialog);
-    m_diskKeyStore->removeKey(entry->config.diskKeyId(), [this, target](bool) {
+    m_diskKeyStore->removeKey(keyId, [this, target](bool) {
         if (target)
             target->refreshEncryptionState();
         updateDetails();
@@ -2576,6 +2577,7 @@ void MainWindow::decryptSystemDisk(const QString &vmName, EditVmDialog *dialog, 
     const QDir vmDir = getVmDir(vmName);
     const QStringList diskPaths = entry->config.diskPaths(vmDir);
     const QStringList snapshots = SnapshotManager().snapshotNames(diskPaths);
+    const QString keyId = entry->config.diskKeyId();
 
     QString text = i18n(
         "Decrypt the system disk of '%1'?\n\n"
@@ -2590,7 +2592,6 @@ void MainWindow::decryptSystemDisk(const QString &vmName, EditVmDialog *dialog, 
 
     const QPointer<EditVmDialog> target(dialog);
     const QPointer<QWidget> view(parent);
-    const QString keyId = entry->config.diskKeyId();
     requestDiskKey(
         vmName,
         i18n("Enter the password of the system disk of '%1' to decrypt it.", vmName),
@@ -2682,6 +2683,8 @@ void MainWindow::changeDiskPassword(const QString &vmName, EditVmDialog *dialog,
         const VmEntry *entry = veModel->entryByName(vmName);
         if (!oldKey || !target || !entry || veModel->isBusy(vmName))
             return;
+        const QString keyId = entry->config.diskKeyId();
+        const QString systemDisk = entry->config.diskPaths(getVmDir(vmName)).value(0);
 
         // The disk properties may be closed meanwhile, the edit dialog stays.
         QWidget *const asking = view ? view.data() : target.data();
@@ -2697,9 +2700,8 @@ void MainWindow::changeDiskPassword(const QString &vmName, EditVmDialog *dialog,
         if (!accepted)
             return;
 
-        const QString keyId = entry->config.diskKeyId();
         const bool wasStored = DiskKeyStore::hasKey(keyId);
-        auto *job = new DiskPasswordJob(vmName, {entry->config.diskPaths(getVmDir(vmName)).value(0)}, *oldKey, newPassword.toUtf8(), this);
+        auto *job = new DiskPasswordJob(vmName, {systemDisk}, *oldKey, newPassword.toUtf8(), this);
         job->setTpmStateDir(getVmDir(vmName).absolutePath());
 
         // Modal over the dialog that asked, so the VM cannot start meanwhile.
@@ -2819,6 +2821,9 @@ bool MainWindow::changeISOForVm(const QString &vmName, const QString &imagePath)
     }
     if (isoPath.isEmpty())
         return false;
+    entry = veModel->entryByName(vmName); // the dialog ran an event loop
+    if (!entry || entry->isFrozen())
+        return false;
 
     // KEMU's own kemu-agent medium does not move the file dialog to its folder.
     if (isoPath != GuestAgentMedium::defaultMediumPath())
@@ -2845,6 +2850,9 @@ bool MainWindow::changeISOForVm(const QString &vmName, const QString &imagePath)
             return false;
         }
         statusBar()->showMessage(i18n("ISO changed successfully."));
+        entry = veModel->entryByName(vmName); // so did sendCommandSync()
+        if (!entry)
+            return false;
     }
 
     // Base on currentConfig for the selected VM to preserve existing behaviour,
@@ -3030,6 +3038,9 @@ void MainWindow::ejectISOForVm(const QString &vmName)
             return;
         }
         statusBar()->showMessage(i18n("ISO ejected."));
+        entry = veModel->entryByName(vmName); // sendCommandSync() ran an event loop
+        if (!entry)
+            return;
     }
 
     VMConfig cfg = (vmName == currentConfig.name()) ? currentConfig : entry->config;
@@ -3059,6 +3070,9 @@ void MainWindow::changeFloppyForVm(const QString &vmName, const QString &dropped
     }
     if (imagePath.isEmpty())
         return;
+    entry = veModel->entryByName(vmName); // the dialog ran an event loop
+    if (!entry || entry->isFrozen())
+        return;
 
     m_lastMediaDir[vmName] = QFileInfo(imagePath).absolutePath();
 
@@ -3076,6 +3090,9 @@ void MainWindow::changeFloppyForVm(const QString &vmName, const QString &dropped
             return;
         }
         statusBar()->showMessage(i18n("Floppy image changed successfully."));
+        entry = veModel->entryByName(vmName); // so did sendCommandSync()
+        if (!entry)
+            return;
     }
 
     VMConfig cfg = (vmName == currentConfig.name()) ? currentConfig : entry->config;
@@ -3113,6 +3130,9 @@ void MainWindow::ejectFloppyForVm(const QString &vmName)
             return;
         }
         statusBar()->showMessage(i18n("Floppy ejected."));
+        entry = veModel->entryByName(vmName); // sendCommandSync() ran an event loop
+        if (!entry)
+            return;
     }
 
     VMConfig cfg = (vmName == currentConfig.name()) ? currentConfig : entry->config;
@@ -4496,8 +4516,10 @@ void MainWindow::onUsbActionTriggered()
         const QByteArray stderrBefore = runtimeBefore ? runtimeBefore->stderrTail : QByteArray();
 
         const QMPResult r = entry->qmpClient->attachUsbDevice(busNum, devAddr, qemuId);
+        entry = veModel->entryByName(vmName); // the command ran an event loop
         if (r.success) {
-            entry->attachedUsb.insert(busKey, qemuId);
+            if (entry)
+                entry->attachedUsb.insert(busKey, qemuId);
         } else {
             action->setChecked(false);
             // Let the pipe deliver what QEMU wrote along with the reply.
@@ -4519,8 +4541,10 @@ void MainWindow::onUsbActionTriggered()
     } else {
         // Detach
         const QMPResult r = entry->qmpClient->detachUsbDevice(qemuId);
+        entry = veModel->entryByName(vmName); // the command ran an event loop
         if (r.success) {
-            entry->attachedUsb.remove(busKey);
+            if (entry)
+                entry->attachedUsb.remove(busKey);
         } else {
             action->setChecked(true);
             KMessageBox::error(this, r.errorMessage, i18n("USB Passthrough"));
@@ -4732,7 +4756,7 @@ void MainWindow::shutdownVMByName(const QString &vmName)
                                                         shutdownItem,
                                                         KStandardGuiItem::cancel(),
                                                         u"ConfirmVmShutdown"_s); // remembered via kemurc
-    if (answer != KMessageBox::PrimaryAction)
+    if (answer != KMessageBox::PrimaryAction || !client) // the VM may have gone meanwhile
         return;
 
     m_runtimeManager->runtimeFor(vmName).userInitiatedShutdown = true;
@@ -4917,6 +4941,10 @@ void MainWindow::saveStateVMByName(const QString &vmName, bool skipConfirm)
                                                             KGuiItem(i18n("Save State"), u"document-save"_s),
                                                             KStandardGuiItem::cancel());
         if (answer != KMessageBox::PrimaryAction)
+            return;
+        // The question ran an event loop: the VM may have gone meanwhile.
+        entry = veModel->entryByName(vmName);
+        if (!entry || !veModel->isRunning(vmName) || !entry->qmpClient || !entry->qmpClient->isConnected())
             return;
     }
 
