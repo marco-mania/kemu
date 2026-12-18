@@ -21,7 +21,6 @@
               "arch": "x86_64",
               "url": "https://geo.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg.qcow2",
               "format": "qcow2",
-              "checksum_url": "",
               "default_user": "arch"
             }
           ],

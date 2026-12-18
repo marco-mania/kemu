@@ -39,7 +39,7 @@ Minimal example (`mydistro.json`):
         {
           "version": "1.0",
           "cloud_images": [
-            { "arch": "x86_64", "url": "[https://example.org/mydistro-1.0.qcow2](https://example.org/mydistro-1.0.qcow2)" }
+            { "arch": "x86_64", "url": "https://example.org/mydistro-1.0.qcow2" }
           ]
         }
       ]
@@ -49,6 +49,8 @@ Minimal example (`mydistro.json`):
 ```
 
 Valid `os_family` values are `linux`, `windows`, `bsd`, `dos`, and `other`. Templates are loaded at startup; malformed files are skipped with a warning written to the debug log.
+
+KEMU downloads cloud images itself and only over `https`; installer ISO links may also use `http`. It checks no checksums or signatures: TLS protects the transfer, so an image is as trustworthy as the distribution's server. For an installation you have verified yourself, use an installer ISO instead.
 
 ## Hardware defaults
 

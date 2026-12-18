@@ -21,14 +21,12 @@
               "arch": "x86_64",
               "url": "https://dl.rockylinux.org/pub/rocky/10/images/x86_64/Rocky-10-GenericCloud-Base.latest.x86_64.qcow2",
               "format": "qcow2",
-              "checksum_url": "https://dl.rockylinux.org/pub/rocky/10/images/x86_64/CHECKSUM",
               "default_user": "rocky"
             },
             {
               "arch": "aarch64",
               "url": "https://dl.rockylinux.org/pub/rocky/10/images/aarch64/Rocky-10-GenericCloud-Base.latest.aarch64.qcow2",
               "format": "qcow2",
-              "checksum_url": "https://dl.rockylinux.org/pub/rocky/10/images/aarch64/CHECKSUM",
               "default_user": "rocky"
             }
           ],
@@ -45,14 +43,12 @@
               "arch": "x86_64",
               "url": "https://download.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-GenericCloud-Base.latest.x86_64.qcow2",
               "format": "qcow2",
-              "checksum_url": "",
               "default_user": "rocky"
             },
             {
               "arch": "aarch64",
               "url": "https://download.rockylinux.org/pub/rocky/9/images/aarch64/Rocky-9-GenericCloud-Base.latest.aarch64.qcow2",
               "format": "qcow2",
-              "checksum_url": "",
               "default_user": "rocky"
             }
           ],

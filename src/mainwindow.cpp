@@ -5258,7 +5258,7 @@ void MainWindow::showNewVmDialog(const QString &isoPath)
         if (needsDownload) {
             statusBar()->showMessage(i18n("Deploying '%1' - downloading cloud image…", newConfig.name()));
 
-            auto *job = new DownloadJob(image.url, imageLocalPath, Utils::ChecksumType::NONE, {}, this);
+            auto *job = new DownloadJob(image.url, imageLocalPath, this);
             jobTracker->registerJob(job);
 
             connect(job, &DownloadJob::statusMessage, this, [this](const QString &msg) {

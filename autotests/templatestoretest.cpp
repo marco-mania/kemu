@@ -232,9 +232,8 @@ private Q_SLOTS:
         // Plain literals: moc misreads "//" inside raw strings as a comment.
         QTest::newRow("file url") << QByteArray(
             "{\"id\":\"x\",\"display_name\":\"x\",\"releases\":[{\"version\":\"1\",\"cloud_images\":[{\"url\":\"file:///etc/passwd\"}]}]}");
-        QTest::newRow("checksum url") << QByteArray(
-            "{\"id\":\"x\",\"display_name\":\"x\",\"releases\":[{\"version\":\"1\",\"installer_isos\":[{\"url\":\"https://a/b.iso\",\"checksum_url\":\"ftp://a/"
-            "SUMS\"}]}]}");
+        QTest::newRow("cloud image over http") << QByteArray(
+            "{\"id\":\"x\",\"display_name\":\"x\",\"releases\":[{\"version\":\"1\",\"cloud_images\":[{\"url\":\"http://a/b.qcow2\"}]}]}");
     }
 
     void validationErrors()

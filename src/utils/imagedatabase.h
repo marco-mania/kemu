@@ -28,7 +28,6 @@ struct CloudImageInfo {
     QString arch;
     QString url;
     QString format; // "qcow2", "raw", …
-    QString checksumUrl;
     QString defaultUser;
 };
 

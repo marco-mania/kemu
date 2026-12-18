@@ -353,7 +353,6 @@ CloudImageInfo ImageDatabase::parseCloudImage(const QJsonObject &obj) const
     img.arch = obj[u"arch"_s].toString();
     img.url = obj[u"url"_s].toString();
     img.format = obj[u"format"_s].toString(u"qcow2"_s);
-    img.checksumUrl = obj[u"checksum_url"_s].toString();
     img.defaultUser = obj[u"default_user"_s].toString();
     return img;
 }

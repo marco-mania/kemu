@@ -26,47 +26,11 @@ using namespace Qt::StringLiterals;
 namespace Utils
 {
 
-enum class ChecksumType {
-    NONE = 0,
-    SHA256,
-    SHA512,
-    MD5
-};
-
 // QEMU reports epoch seconds, parsed as UTC; the user wants local time in
 // their own format.
 inline QString formatTimestamp(const QDateTime &dt)
 {
     return QLocale::system().toString(dt.toLocalTime(), QLocale::ShortFormat);
-}
-
-inline QString toString(ChecksumType type)
-{
-    switch (type) {
-    case ChecksumType::SHA256:
-        return u"SHA256"_s;
-    case ChecksumType::SHA512:
-        return u"SHA512"_s;
-    case ChecksumType::MD5:
-        return u"MD5"_s;
-    case ChecksumType::NONE:
-    default:
-        return u"NONE"_s;
-    }
-}
-
-inline ChecksumType parseChecksumType(const QString &str)
-{
-    if (str.compare("SHA256"_L1, Qt::CaseInsensitive) == 0)
-        return ChecksumType::SHA256;
-    if (str.compare("SHA512"_L1, Qt::CaseInsensitive) == 0)
-        return ChecksumType::SHA512;
-    if (str.compare("MD5"_L1, Qt::CaseInsensitive) == 0)
-        return ChecksumType::MD5;
-    if (str.compare("NONE"_L1, Qt::CaseInsensitive) == 0)
-        return ChecksumType::NONE;
-
-    return ChecksumType::NONE;
 }
 
 /**

@@ -321,9 +321,9 @@ QString TemplateStore::validationError(const QJsonObject &tpl)
             return i18n("'%1' must name a cloud-init template by its id.", key);
     }
 
-    const auto isWebUrl = [](const QJsonValue &value) {
+    const auto isWebUrl = [](const QJsonValue &value, bool httpsOnly) {
         const QUrl url(value.toString(), QUrl::StrictMode);
-        return url.isValid() && (url.scheme() == u"https"_s || url.scheme() == u"http"_s) && !url.host().isEmpty();
+        return url.isValid() && (url.scheme() == u"https"_s || (!httpsOnly && url.scheme() == u"http"_s)) && !url.host().isEmpty();
     };
 
     if (tpl.contains(u"releases"_s) && !tpl.value(u"releases"_s).isArray())
@@ -335,15 +335,16 @@ QString TemplateStore::validationError(const QJsonObject &tpl)
             return i18n("Release %1 must be an object.", i + 1);
         const QJsonObject release = releases.at(i).toObject();
         for (const QString &listKey : {u"cloud_images"_s, u"installer_isos"_s}) {
+            // KEMU downloads cloud images itself, with nothing but TLS to vouch for them.
+            const bool httpsOnly = listKey == u"cloud_images"_s;
             for (const QJsonValue &entry : release.value(listKey).toArray()) {
                 const QJsonObject image = entry.toObject();
                 // Installer ISOs may leave the URL empty and point to the download page in 'note'.
                 const bool optional = listKey == u"installer_isos"_s && image.value(u"url"_s).toString().isEmpty();
-                if (!optional && !isWebUrl(image.value(u"url"_s)))
-                    return i18n("Release %1: every entry in '%2' needs an http or https 'url'.", i + 1, listKey);
-                // Empty: no checksum published.
-                if (!image.value(u"checksum_url"_s).toString().isEmpty() && !isWebUrl(image.value(u"checksum_url"_s)))
-                    return i18n("Release %1: 'checksum_url' must be an http or https URL.", i + 1);
+                if (!optional && !isWebUrl(image.value(u"url"_s), httpsOnly)) {
+                    return httpsOnly ? i18n("Release %1: every entry in '%2' needs an https 'url'.", i + 1, listKey)
+                                     : i18n("Release %1: every entry in '%2' needs an http or https 'url'.", i + 1, listKey);
+                }
             }
         }
     }

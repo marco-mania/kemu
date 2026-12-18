@@ -7,7 +7,6 @@
 #pragma once
 
 #include <QCoreApplication>
-#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QNetworkAccessManager>
@@ -26,13 +25,13 @@
 using namespace Qt::StringLiterals;
 
 /**
- * @brief KJob that downloads an ISO file and verifies its checksum.
+ * @brief KJob that downloads a file over https.
  *
  * Features:
- * * Skips download if file already exists and is verified.
+ * * Skips the download if the file already exists.
  * * Reports progress via KJob::setPercent().
- * * Writes a .verified marker file upon successful checksum match.
- * * Supports SHA-256, SHA-512, or MD5 checksums.
+ * * Writes to a .part file and renames it once complete.
+ * * Checks no checksums: TLS protects the transfer.
  *
  */
 class DownloadJob : public KJob
@@ -41,18 +40,11 @@ class DownloadJob : public KJob
 
 public:
     /**
-     * @param url           Direct download URL.
-     * @param localPath     Full local file path to save the ISO to.
-     * @param checksumType  SHA256, SHA512 or MD5.
-     * @param checksum      Expected checksum hex string (empty = skip
-     * verification).
+     * @param url           Direct download URL; only https is accepted.
+     * @param localPath     Full local file path to save the file to.
      * @param parent        Parent QObject.
      */
-    explicit DownloadJob(const QString &url,
-                         const QString &localPath,
-                         const Utils::ChecksumType checksumType = Utils::ChecksumType::NONE,
-                         const QString &checksum = {},
-                         QObject *parent = nullptr);
+    explicit DownloadJob(const QString &url, const QString &localPath, QObject *parent = nullptr);
 
     ~DownloadJob() override;
 
@@ -85,19 +77,13 @@ private Q_SLOTS:
 
 private:
     void startDownload();
-    void verifyChecksum();
-
-    QCryptographicHash::Algorithm hashAlgorithm() const;
 
     QString m_url;
     QString m_localPath;
-    Utils::ChecksumType m_checksumType;
-    QString m_checksum;
 
     QNetworkAccessManager *m_nam = nullptr;
     QPointer<QNetworkReply> m_reply;
     QFile *m_outputFile = nullptr;
-    QCryptographicHash *m_runningHash = nullptr;
     // Set when writing to the .part file fails, e.g. on a full disk.
     QString m_writeError;
     // Set when the announced size does not fit on the disk.

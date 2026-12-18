@@ -21,14 +21,12 @@
               "arch": "x86_64",
               "url": "https://cloud-images.ubuntu.com/stonking/current/stonking-server-cloudimg-amd64.img",
               "format": "qcow2",
-              "checksum_url": "https://cloud-images.ubuntu.com/stonking/current/SHA256SUMS",
               "default_user": "ubuntu"
             },
             {
               "arch": "aarch64",
               "url": "https://cloud-images.ubuntu.com/stonking/current/stonking-server-cloudimg-arm64.img",
               "format": "qcow2",
-              "checksum_url": "https://cloud-images.ubuntu.com/stonking/current/SHA256SUMS",
               "default_user": "ubuntu"
             }
           ],
@@ -45,14 +43,12 @@
               "arch": "x86_64",
               "url": "https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img",
               "format": "qcow2",
-              "checksum_url": "https://cloud-images.ubuntu.com/resolute/current/SHA256SUMS",
               "default_user": "ubuntu"
             },
             {
               "arch": "aarch64",
               "url": "https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-arm64.img",
               "format": "qcow2",
-              "checksum_url": "https://cloud-images.ubuntu.com/resolute/current/SHA256SUMS",
               "default_user": "ubuntu"
             }
           ],
@@ -69,14 +65,12 @@
               "arch": "x86_64",
               "url": "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img",
               "format": "qcow2",
-              "checksum_url": "https://cloud-images.ubuntu.com/noble/current/SHA256SUMS",
               "default_user": "ubuntu"
             },
             {
               "arch": "aarch64",
               "url": "https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-arm64.img",
               "format": "qcow2",
-              "checksum_url": "https://cloud-images.ubuntu.com/noble/current/SHA256SUMS",
               "default_user": "ubuntu"
             }
           ],
@@ -93,14 +87,12 @@
               "arch": "x86_64",
               "url": "https://cloud-images.ubuntu.com/jammy/current/jammy-server-cloudimg-amd64.img",
               "format": "qcow2",
-              "checksum_url": "https://cloud-images.ubuntu.com/jammy/current/SHA256SUMS",
               "default_user": "ubuntu"
             },
             {
               "arch": "aarch64",
               "url": "https://cloud-images.ubuntu.com/jammy/current/jammy-server-cloudimg-arm64.img",
               "format": "qcow2",
-              "checksum_url": "https://cloud-images.ubuntu.com/jammy/current/SHA256SUMS",
               "default_user": "ubuntu"
             }
           ],

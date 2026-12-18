@@ -9,24 +9,29 @@
 
 using namespace Qt::StringLiterals;
 
-DownloadJob::DownloadJob(const QString &url, const QString &localPath, const Utils::ChecksumType checksumType, const QString &checksum, QObject *parent)
+DownloadJob::DownloadJob(const QString &url, const QString &localPath, QObject *parent)
     : KJob(parent)
     , m_url(url)
     , m_localPath(localPath)
-    , m_checksumType(checksumType)
-    , m_checksum(checksum.toLower())
 {
     setCapabilities(KJob::Killable);
 }
 
 DownloadJob::~DownloadJob()
 {
-    delete m_runningHash;
     delete m_outputFile;
 }
 
 void DownloadJob::start()
 {
+    // Nothing but TLS vouches for what arrives.
+    if (QUrl(m_url).scheme() != u"https"_s) {
+        setError(8);
+        setErrorText(i18n("%1 is not an https address. KEMU downloads images only over https.", m_url));
+        emitResult();
+        return;
+    }
+
     if (QFile::exists(m_localPath)) {
         Q_EMIT statusMessage(i18n("ISO already downloaded."));
         emitResult();
@@ -67,10 +72,6 @@ void DownloadJob::startDownload()
         return;
     }
 
-    // hash for streaming verification
-    if (m_checksumType != Utils::ChecksumType::NONE)
-        m_runningHash = new QCryptographicHash(hashAlgorithm());
-
     QNetworkRequest request{QUrl(m_url)};
 
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::NoLessSafeRedirectPolicy);
@@ -99,8 +100,6 @@ void DownloadJob::onReadyRead()
         m_reply->abort();
         return;
     }
-    if (m_runningHash && m_checksumType != Utils::ChecksumType::NONE)
-        m_runningHash->addData(data);
 }
 
 void DownloadJob::onDownloadProgress(qint64 received, qint64 total)
@@ -174,8 +173,6 @@ void DownloadJob::onDownloadFinished()
         return;
     }
 
-    Q_EMIT statusMessage(i18n("Download complete. Verifying checksum…"));
-
     QFile::remove(m_localPath);
     if (!QFile::rename(m_localPath + u".part"_s, m_localPath)) {
         setError(4);
@@ -184,38 +181,6 @@ void DownloadJob::onDownloadFinished()
         return;
     }
 
-    verifyChecksum();
-}
-
-void DownloadJob::verifyChecksum()
-{
-    if (!m_runningHash || m_checksum.isEmpty() || m_checksumType != Utils::ChecksumType::NONE) {
-        // No checksum provided – skip verification
-        Q_EMIT statusMessage(i18n("Download complete (no checksum verification)."));
-        emitResult();
-        return;
-    }
-
-    const QString computed = QString::fromLatin1(m_runningHash->result().toHex());
-
-    if (computed != m_checksum) {
-        setError(5);
-        setErrorText(i18n("Checksum mismatch!\n\nExpected: %1\nGot: %2", m_checksum, computed));
-        QFile::remove(m_localPath);
-        emitResult();
-        return;
-    }
-
-    Q_EMIT statusMessage(i18n("ISO downloaded and verified successfully."));
+    Q_EMIT statusMessage(i18n("Download complete."));
     emitResult();
-}
-
-QCryptographicHash::Algorithm DownloadJob::hashAlgorithm() const
-{
-    if (m_checksumType == Utils::ChecksumType::SHA512)
-        return QCryptographicHash::Sha512;
-    if (m_checksumType == Utils::ChecksumType::MD5)
-        return QCryptographicHash::Md5;
-
-    return QCryptographicHash::Sha256;
 }
