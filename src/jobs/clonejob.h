@@ -64,6 +64,7 @@ private:
     bool copyMetadataFiles();
     void startNextDisk();
     void onConvertFinished(bool ok);
+    void removeCreatedDir();
 
     QString m_vmName;
     QString m_cloneName;
@@ -77,4 +78,5 @@ private:
     QHash<QString, QByteArray> m_diskKeys; // key: file name
     bool m_linked = false;
     bool m_killed = false;
+    bool m_createdDstDir = false;
 };

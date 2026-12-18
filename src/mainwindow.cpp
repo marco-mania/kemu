@@ -5626,7 +5626,7 @@ void MainWindow::cloneVM()
     }
     QString suggestion = srcName + u"_clone"_s;
     int suffix = 1;
-    while (existingVmNames().contains(suggestion))
+    while (getVmBaseDir().exists(suggestion))
         suggestion = u"%1_clone%2"_s.arg(srcName).arg(++suffix);
 
     const VmEntry *srcEntry = veModel->entryByName(srcName);
@@ -5663,6 +5663,11 @@ void MainWindow::cloneVM()
     }
 
     const QDir baseDir = getVmBaseDir();
+    // Not a VM, but in the way: the clone needs a folder of its own.
+    if (baseDir.exists(cloneName)) {
+        KMessageBox::error(this, i18n("The storage location for virtual machines already contains '%1'.", cloneName), i18n("Clone VM"));
+        return;
+    }
     const QString srcPath = baseDir.filePath(srcName);
     const QString dstPath = baseDir.filePath(cloneName);
 
@@ -5671,7 +5676,7 @@ void MainWindow::cloneVM()
         requestDiskKey(srcName,
                        i18n("Enter the password of the system disk of '%1' to clone it.", srcName),
                        [this, srcName, srcUuid, srcPath, dstPath, cloneName, linked](std::optional<QByteArray> key) {
-                           if (key && !veModel->isBusy(srcName) && !existingVmNames().contains(cloneName))
+                           if (key && !veModel->isBusy(srcName) && !QFileInfo::exists(dstPath))
                                startClone(srcName, srcUuid, srcPath, dstPath, linked, *key);
                        });
         return;

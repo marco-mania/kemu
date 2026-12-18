@@ -39,6 +39,14 @@ void CloneJob::setDiskKey(const QString &fileName, const QByteArray &key)
 
 void CloneJob::start()
 {
+    // The clone gets a folder of its own; one already there is left alone.
+    if (QFileInfo::exists(m_dstPath)) {
+        setError(6);
+        setErrorText(i18n("The folder %1 already exists.", m_dstPath));
+        emitResult();
+        return;
+    }
+
     const auto &tools = ExternalTools::instance();
 
     if (!tools.isAvailable(ExternalTools::QemuImg)) {
@@ -53,10 +61,16 @@ void CloneJob::start()
                        QPair<QString, QString>(i18n("Source"), m_vmName),
                        QPair<QString, QString>(i18n("Clone"), m_cloneName));
 
-    QDir().mkpath(m_dstPath);
+    if (!QDir().mkdir(m_dstPath)) {
+        setError(6);
+        setErrorText(i18n("The folder %1 could not be created.", m_dstPath));
+        emitResult();
+        return;
+    }
+    m_createdDstDir = true;
 
     if (!copyMetadataFiles()) {
-        QDir(m_dstPath).removeRecursively();
+        removeCreatedDir();
         setError(2);
         setErrorText(i18n("Failed to copy VM metadata files."));
         emitResult();
@@ -65,7 +79,7 @@ void CloneJob::start()
 
     for (const QString &fileName : std::as_const(m_diskFileNames)) {
         if (!QFile::exists(m_srcPath + u"/"_s + fileName)) {
-            QDir(m_dstPath).removeRecursively();
+            removeCreatedDir();
             setError(3);
             setErrorText(i18n("Source disk image not found: %1", fileName));
             emitResult();
@@ -95,7 +109,7 @@ void CloneJob::startNextDisk()
         // Linked clones of encrypted disks are not offered.
         const int keyFd = DiskEncryption::secretFd(m_diskKeys.value(fileName));
         if (keyFd < 0) {
-            QDir(m_dstPath).removeRecursively();
+            removeCreatedDir();
             setError(4);
             setErrorText(i18n("The password could not be passed to qemu-img."));
             emitResult();
@@ -124,7 +138,7 @@ void CloneJob::startNextDisk()
     for (const int fd : std::as_const(keyFds))
         ::close(fd);
     if (!started) {
-        QDir(m_dstPath).removeRecursively();
+        removeCreatedDir();
         setError(4);
         setErrorText(m_process->errorText());
         emitResult();
@@ -161,7 +175,7 @@ void CloneJob::onConvertFinished(bool ok)
         return;
 
     if (!ok) {
-        QDir(m_dstPath).removeRecursively();
+        removeCreatedDir();
         setError(5);
         setErrorText(process->errorText());
         emitResult();
@@ -173,6 +187,8 @@ void CloneJob::onConvertFinished(bool ok)
         return;
     }
 
+    // From here on the folder belongs to the new VM.
+    m_createdDstDir = false;
     emitPercent(1000, 1000);
     emitResult();
 }
@@ -184,6 +200,12 @@ bool CloneJob::doKill()
     if (m_process)
         m_process->abort();
 
-    QDir(m_dstPath).removeRecursively();
+    removeCreatedDir();
     return true;
+}
+
+void CloneJob::removeCreatedDir()
+{
+    if (std::exchange(m_createdDstDir, false))
+        QDir(m_dstPath).removeRecursively();
 }
