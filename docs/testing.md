@@ -65,7 +65,7 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 | `clipboardtest`             | Clipboard sharing through `kemu-agent` against a scripted agent, including files, images, and URI lists                        |
 | `fuzz…test`                 | The fuzzers' corpora and seeds for the agent protocol's wire format, replayed without libFuzzer (see [fuzzing.md](fuzzing.md)) |
 | `virtualswitchtest`         | In-memory Ethernet framing, MAC binding, and isolation between networks                                                        |
-| `gatewayrespondertest`      | The gateway of virtual networks without NAT: ARP and ping for its address only                                                 |
+| `gatewayrespondertest`      | The gateway of virtual networks without NAT: ARP and ping for its address only, as whole IPv4 packets                          |
 | `dhcpservertest`            | The DHCP server of virtual networks: leases, reserved addresses, `DECLINE` and `RELEASE`, options, and malformed messages      |
 | `dnsservertest`             | The DNS server of virtual networks: the local zone, PTR, refusals, upstream forwarding, and malformed queries                  |
 

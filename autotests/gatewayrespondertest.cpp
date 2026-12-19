@@ -106,6 +106,35 @@ private Q_SLOTS:
     {
         QVERIFY(deliver(ping(GuestIp + 1)).isEmpty());
     }
+
+    void pingThatIsNoWholeIpv4IsIgnored_data()
+    {
+        QTest::addColumn<qsizetype>("offset");
+        QTest::addColumn<quint16>("value");
+        QTest::newRow("IPv6 version") << qsizetype(14) << quint16(0x6500);
+        QTest::newRow("more fragments") << qsizetype(20) << quint16(0x2000);
+        QTest::newRow("fragment offset") << qsizetype(20) << quint16(0x0001);
+    }
+
+    void pingThatIsNoWholeIpv4IsIgnored()
+    {
+        QFETCH(qsizetype, offset);
+        QFETCH(quint16, value);
+        QByteArray request = ping(Gateway);
+        set16(request, offset, value);
+        set16(request, 24, 0);
+        set16(request, 24, ipChecksum(request.mid(14, 20)));
+        QVERIFY(deliver(request).isEmpty());
+    }
+
+    void dontFragmentIsAccepted()
+    {
+        QByteArray request = ping(Gateway);
+        set16(request, 20, 0x4000);
+        set16(request, 24, 0);
+        set16(request, 24, ipChecksum(request.mid(14, 20)));
+        QCOMPARE(deliver(request).size(), 1);
+    }
 };
 
 QTEST_GUILESS_MAIN(GatewayResponderTest)

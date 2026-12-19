@@ -110,7 +110,10 @@ void GatewayResponder::answerIcmpEcho(const QByteArray &frame)
 
     const char *ip = frame.constData() + 14;
     const int ihl = (ip[0] & 0x0f) * 4;
-    if (ihl < 20 || frame.size() < 14 + ihl + 8)
+    if ((static_cast<quint8>(ip[0]) >> 4) != 4 || ihl < 20 || frame.size() < 14 + ihl + 8)
+        return;
+    // No reassembly: a fragment holds only part of the request.
+    if (get16(ip + 6) & 0x3fff)
         return;
     if (static_cast<quint8>(ip[9]) != kIpProtoIcmp)
         return;
