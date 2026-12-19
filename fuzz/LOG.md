@@ -46,3 +46,11 @@ Clang 18.1.3 on Ubuntu 24.04, one core. Qt 6.4.2 (with the fuzz build's minimum 
 | `netstack` | with the gateway fixes   | 5 min | 2.2 million  | —      | none                                     |
 
 Replaying the seeds showed that the gateway answered ARP with a malformed reply: fixed in _gateway: answer ARP with a well-formed reply_. The first run found that it answered ping for any IP version; it did the same for fragments. Both are fixed in _gateway: answer ping only for whole IPv4 packets_, and the target checks for fragments since. No corpus was kept from these runs.
+
+### 2026-12-19, second run of `netstack`
+
+Clang 23.1.7 on Arch Linux, Qt 6.12.1, one core.
+
+| Target     | Code                     | Time    | Inputs run   | Corpus     | Findings  |
+| ---------- | ------------------------ | ------- | ------------ | ---------- | --------- |
+| `netstack` | `63009e7`                | 15 min  | 10.1 million | +448 files | none      |
