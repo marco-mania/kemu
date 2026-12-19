@@ -170,8 +170,6 @@ Each project's `FuzzTargets.cmake` registers one replay test per target and one 
 | KEMU  | `fuzznetseedstest`   | `fuzznetstacktest`                                                              |
 | Agent | `agentfuzzseedstest` | `agentfuzzdecodebodytest`, `agentfuzzframereadertest`, `agentfuzzroundtriptest` |
 
-A corpus directory exists from the first merge on; until then, a target's test replays its seeds only.
-
 ```sh
 ctest --test-dir build -R fuzz --output-on-failure
 build/bin/fuzzframereadertest path/to/input   # Run against a single input

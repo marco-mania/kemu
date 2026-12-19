@@ -112,16 +112,11 @@ corpus() {
     echo "$(project_dir "$(project_of "$1")")/corpus/$1"
 }
 
-# Runs program on the target's corpus, once it has inputs, and its seeds.
+# Runs program on the target's corpus and its seeds.
 on_inputs() { # target, program and its options
     target=$1
     shift
-    seeds="$build/$(project_of "$target")/seeds/$target"
-    if [ -n "$(ls -A "$(corpus "$target")" 2>/dev/null)" ]; then
-        "$@" "$(corpus "$target")" "$seeds"
-    else
-        "$@" "$seeds"
-    fi
+    "$@" "$(corpus "$target")" "$build/$(project_of "$target")/seeds/$target"
 }
 
 configure() { # project, directory, extra cmake arguments

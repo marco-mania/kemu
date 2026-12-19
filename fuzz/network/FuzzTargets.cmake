@@ -37,12 +37,7 @@ function(kemu_add_net_fuzz_corpus_tests)
                                         HEADER "kemu_debug.h"
                                         IDENTIFIER "KEMU"
                                         CATEGORY_NAME "org.kde.kemu")
-        # Git keeps no empty directory: the corpus comes with the first run.
-        set(inputs ${seeds}/${target})
-        if(EXISTS ${KEMU_NET_FUZZ_DIR}/corpus/${target})
-            list(PREPEND inputs ${KEMU_NET_FUZZ_DIR}/corpus/${target})
-        endif()
-        add_test(NAME ${name} COMMAND ${name} ${inputs})
+        add_test(NAME ${name} COMMAND ${name} ${KEMU_NET_FUZZ_DIR}/corpus/${target} ${seeds}/${target})
         set_tests_properties(${name} PROPERTIES FIXTURES_REQUIRED fuzznetseeds)
     endforeach()
 endfunction()
