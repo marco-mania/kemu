@@ -88,7 +88,7 @@ void GatewayResponder::answerArp(const QByteArray &frame)
     reply.append(frame.mid(12, 2)); // ethertype ARP
 
     QByteArray body;
-    body.append(arp, 8); // htype, ptype, hlen, plen
+    body.append(arp, 6); // htype, ptype, hlen, plen
     char op[2];
     qToBigEndian<quint16>(2, op); // reply
     body.append(op, 2);
@@ -97,7 +97,7 @@ void GatewayResponder::answerArp(const QByteArray &frame)
     qToBigEndian(m_gatewayIp, gw);
     body.append(gw, 4); // sender IP
     body.append(frame.mid(14 + 8, 6)); // target MAC = original sender MAC
-    body.append(frame.mid(14 + 18, 4)); // target IP = original sender IP
+    body.append(frame.mid(14 + 14, 4)); // target IP = original sender IP
     reply.append(body);
 
     Q_EMIT frameReady(reply);

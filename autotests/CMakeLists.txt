@@ -302,6 +302,18 @@ ecm_qt_declare_logging_category(virtualswitchtest
                                 IDENTIFIER "KEMU"
                                 CATEGORY_NAME "org.kde.kemu")
 
+# The gateway of virtual networks without NAT: ARP and ping.
+ecm_add_test(gatewayrespondertest.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/gatewayresponder.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/virtualswitch.cpp
+             TEST_NAME gatewayrespondertest
+             LINK_LIBRARIES Qt6::Core Qt6::Network Qt6::Test)
+target_include_directories(gatewayrespondertest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
+ecm_qt_declare_logging_category(gatewayrespondertest
+                                HEADER "kemu_debug.h"
+                                IDENTIFIER "KEMU"
+                                CATEGORY_NAME "org.kde.kemu")
+
 # The DHCP and DNS servers of virtual networks, fed with frames as a guest sends them.
 ecm_add_test(dhcpservertest.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/dhcpserver.cpp
