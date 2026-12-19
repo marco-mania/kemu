@@ -1,40 +1,53 @@
 # Fuzzing
 
-The KEMU agent protocol wire format ([kemu-agent-protocol.md](kemu-agent-protocol.md), sections 4 and 5.3) is implemented once in `agent/common/wireformat.cpp` and shared by KEMU and `kemu-agent`. Because the host parses guest-controlled bytes, this code is fuzzed with [libFuzzer](https://llvm.org/docs/LibFuzzer.html) under AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan). Each target verifies protocol invariants beyond crash safety.
+Two parts of KEMU parse bytes that guests control, and both are fuzzed with [libFuzzer](https://llvm.org/docs/LibFuzzer.html) under AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan):
 
-The fuzzers are excluded from regular builds. However, the resulting corpus is included: both the KEMU and agent builds replay every target against its corpus and seeds as standard tests (see [Replay as tests](#replay-as-tests)).
+- The KEMU agent protocol wire format ([kemu-agent-protocol.md](kemu-agent-protocol.md), sections 4 and 5.3), implemented once in `agent/common/wireformat.cpp` and shared by KEMU and `kemu-agent`.
+- The services of KEMU's virtual networks in `src/utils/`: the gateway responder and the DHCP and DNS servers, which answer guest frames inside the KEMU process.
+
+Each target verifies invariants beyond crash safety. The fuzzers are excluded from regular builds. However, the resulting corpus is included: KEMU's build replays every target against its corpus and seeds as standard tests, and the agent's build does so for the wire format (see [Replay as tests](#replay-as-tests)).
 
 ## Targets
 
-| Target        | Input                                                                                              | Verified invariants                                                                                                                                                                                                                                                                                                                                |
-| ------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `decodebody`  | A single frame body                                                                                | `decodeBody()` accepts only section 4.2-conforming bodies and preserves the exact encoded values (`faithful()` re-reads them via `QCborStreamReader`). Re-encoding an accepted body with `encodeFrame()` decodes to the same bytes. Every `Fields` accessor returns a value exclusively for fields of its type. Rejections always report a reason. |
-| `framereader` | Read strategy (mode, scan types, filter, chunk sizes, expiration points) followed by a byte stream | Produces identical frames and end state whether fed at once or in chunks. Scan mode returns only the requested types and frames within the handshake limit, and never fails. All emitted frames conform to section 4.2. A third pass expires partial frames mid-stream.                                                                            |
-| `roundtrip`   | A frame type and a procedurally constructed body, including section 4.2 violations                 | `encodeFrame()` emits a valid section 4.1 header. `FrameReader` returns conforming bodies unchanged and rejects all others.                                                                                                                                                                                                                        |
+| Target        | Fuzzed code                                                   | Input                                                                                                                                                                                                                                          | Verified invariants                                                                                                                                                                                                                                                                                                                                |
+| ------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `decodebody`  | `decodeBody()` in `wireformat.cpp`                            | A single frame body                                                                                                                                                                                                                            | `decodeBody()` accepts only section 4.2-conforming bodies and preserves the exact encoded values (`faithful()` re-reads them via `QCborStreamReader`). Re-encoding an accepted body with `encodeFrame()` decodes to the same bytes. Every `Fields` accessor returns a value exclusively for fields of its type. Rejections always report a reason. |
+| `framereader` | `FrameReader` in `wireformat.cpp`                             | Read strategy (mode, scan types, filter, chunk sizes, expiration points) followed by a byte stream                                                                                                                                             | Produces identical frames and end state whether fed at once or in chunks. Scan mode returns only the requested types and frames within the handshake limit, and never fails. All emitted frames conform to section 4.2. A third pass expires partial frames mid-stream.                                                                            |
+| `roundtrip`   | `encodeFrame()` and `FrameReader` in `wireformat.cpp`         | A frame type and a procedurally constructed body, including section 4.2 violations                                                                                                                                                             | `encodeFrame()` emits a valid section 4.1 header. `FrameReader` returns conforming bodies unchanged and rejects all others.                                                                                                                                                                                                                        |
+| `netstack`    | `dhcpserver.cpp`, `dnsserver.cpp`, and `gatewayresponder.cpp` | A setup byte (a pool of 1 to 8 addresses, optionally no DHCP server), then records of a guest index, a frame length (16 bits, little-endian), and the frame. The target writes the guest's MAC into each frame, as the switch passes no other. | Every frame a service sends comes from its own MAC, goes to the frame's sender or to everyone, and is ARP or IPv4 with UDP or ICMP with consistent lengths, valid checksums, and no fragments. One guest frame makes the services send at most 8 frames. No address is leased to two guests or outside the pool.                                   |
 
-The section 4.2 rules checked by the targets (`conforms()` in `fuzz.h`) are derived independently from the specification rather than reused from the validator under test. `framereader` repeats its input stream up to 64 times so that short inputs trigger the reader's 64 KiB compaction threshold. Input formats are documented at the top of each target's source file.
+The section 4.2 rules checked by the wire-format targets (`conforms()` in `fuzz.h`) are derived independently from the specification rather than reused from the validator under test. `framereader` repeats its input stream up to 64 times so that short inputs trigger the reader's 64 KiB compaction threshold. `netstack` connects the three services as `VirtualSwitch` does on a network with DHCP and a local DNS zone, and feeds them the frames of four guests; the DNS server does not forward, so a run sends nothing to the host's resolver. Input formats are documented at the top of each target's source file; `fuzz/fuzz.sh list` lists the targets.
 
-## Files
+## Projects and files
 
-All files reside in `agent/fuzz/`:
+Fuzz targets live next to the code they fuzz, in the tree that builds it. Each group is a standalone CMake project, a _project_ for `fuzz.sh`:
 
-| File                                                 | Purpose                                                                               |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `decodebody.cpp`, `framereader.cpp`, `roundtrip.cpp` | Fuzz targets                                                                          |
-| `fuzz.h`                                             | Input reader, `FUZZ_CHECK`, section 4.2 conformance rules, and `roundtrip` operations |
-| `makeseeds.cpp`                                      | Seed and dictionary generator                                                         |
-| `replay.cpp`                                         | Standalone runner (without libFuzzer) for unit tests and coverage                     |
-| `CMakeLists.txt`                                     | Standalone CMake project for the fuzz build                                           |
-| `FuzzTargets.cmake`                                  | Target and corpus-test definitions shared by the fuzz build and both test builds      |
-| `fuzz.sh`                                            | Convenience wrapper executing all steps below                                         |
-| `corpus/<target>/`                                   | Corpus directory per target; one input per file, named by its SHA-1 hash              |
-| `corpus/.gitattributes`                              | Marks corpus files as binary so Git preserves raw bytes                               |
+- **`wireformat`** in `agent/fuzz/`: the wire format belongs to `kemu-agent`'s tree, which builds and replays its corpora without KEMU's other sources.
+- **`network`** in `fuzz/network/`: the network services are KEMU's.
+
+What all targets share is in `fuzz/`: the script and the log.
+
+| File                                                            | Purpose                                                                                  |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `fuzz/fuzz.sh`                                                  | Convenience wrapper executing all steps below, for every target                          |
+| `fuzz/LOG.md`                                                   | Log of fuzzing runs: toolchain, duration, inputs, findings                               |
+| `agent/fuzz/decodebody.cpp`, `framereader.cpp`, `roundtrip.cpp` | Wire-format targets                                                                      |
+| `agent/fuzz/fuzz.h`                                             | Section 4.2 conformance rules and `roundtrip` operations                                 |
+| `agent/fuzz/fuzzinput.h`                                        | Entry point, `FUZZ_CHECK`, and input reader, for both projects                           |
+| `agent/fuzz/replay.cpp`                                         | Standalone runner (without libFuzzer) for unit tests and coverage, for both projects     |
+| `fuzz/network/netstack.cpp`                                     | Network target                                                                           |
+| `fuzz/network/netfuzz.h`                                        | The network of the target and its seeds                                                  |
+| `makeseeds.cpp`                                                 | Seed and dictionary generator, one per project                                           |
+| `CMakeLists.txt`                                                | Standalone CMake project for the fuzz build, one per project                             |
+| `FuzzTargets.cmake`                                             | Target and corpus-test definitions shared by a project's fuzz build and the test builds  |
+| `corpus/<target>/`                                              | Corpus directory per target, in its project; one input per file, named by its SHA-1 hash |
+| `corpus/.gitattributes`                                         | Marks corpus files as binary so Git preserves raw bytes                                  |
 
 ## Requirements
 
 - Clang with libFuzzer and sanitizer runtimes. On Ubuntu 24.04: `clang-18` and `libclang-rt-18-dev`; elsewhere, the package providing `libclang_rt.fuzzer` for your Clang version.
 - CMake 3.22+ and Ninja.
-- Qt 6.5+ (Core module only).
+- Qt 6.5+: Core for `wireformat`, Core and Network for `network`.
 - For coverage reports: `llvm-profdata` and `llvm-cov` matching Clang's LLVM version. If version-suffixed, prepend their directory to `PATH` (on Ubuntu: `/usr/lib/llvm-18/bin`).
 
 ## Quick start
@@ -42,31 +55,32 @@ All files reside in `agent/fuzz/`:
 Run from the source tree root:
 
 ```sh
-agent/fuzz/fuzz.sh build                  # Build fuzzers, seeds, and dictionary in build-fuzz/
-agent/fuzz/fuzz.sh run framereader 1800   # Fuzz for 30 minutes
-agent/fuzz/fuzz.sh merge framereader      # Merge findings into agent/fuzz/corpus/framereader
-ctest --test-dir build -R fuzz            # Run corpus replay tests in KEMU's build
+fuzz/fuzz.sh list                   # Targets, their projects, and the code they fuzz
+fuzz/fuzz.sh build                  # Build fuzzers, seeds, and dictionaries in build-fuzz/<project>/
+fuzz/fuzz.sh run framereader 1800   # Fuzz for 30 minutes
+fuzz/fuzz.sh merge framereader      # Merge findings into agent/fuzz/corpus/framereader
+ctest --test-dir build -R fuzz      # Run corpus replay tests in KEMU's build
 ```
 
-Override the build directory with `BUILD` and the compiler with `CXX`.
+`build`, `replay`, and `coverage` take target names to restrict them; without, they cover all targets. Override the build directory with `BUILD` and the compiler with `CXX`.
 
 ## Step by step
 
-The commands below mirror `fuzz.sh` using `build-fuzz` as the build directory.
+The commands below mirror `fuzz.sh` for `framereader`, using `build-fuzz` as the build directory. For another target, use its project's directory (`agent/fuzz` or `fuzz/network`) and build directory (`build-fuzz/wireformat` or `build-fuzz/network`).
 
 ### Build
 
 ```sh
-cmake -S agent/fuzz -B build-fuzz -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=RelWithDebInfo
-cmake --build build-fuzz
+cmake -S agent/fuzz -B build-fuzz/wireformat -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build-fuzz/wireformat
 ```
 
-Targets compile with `-fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all`, so every sanitizer violation aborts immediately and libFuzzer saves the triggering input. Qt itself is not instrumented; memory errors inside Qt's CBOR reader surface only if they crash.
+Targets compile with `-fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all`, so every sanitizer violation aborts immediately and libFuzzer saves the triggering input. Qt itself is not instrumented; memory errors inside Qt (for the wire format, its CBOR reader) surface only if they crash. KEMU's sources in `network` log to a category that KEMU's build declares with ECM; the fuzz build declares it itself.
 
 ### Seeds and dictionary
 
 ```sh
-build-fuzz/fuzz_makeseeds build-fuzz/seeds
+build-fuzz/wireformat/fuzz_makeseeds build-fuzz/wireformat/seeds
 ```
 
 Generates deterministic seed artifacts:
@@ -76,60 +90,87 @@ Generates deterministic seed artifacts:
 - `seeds/roundtrip/`: a `HELLO`, nesting depth 9, texts of 4096 and 4097 bytes, and items forbidden by section 4.2.
 - `seeds/agent.dict`: protocol magic, message types, length limits, CBOR heads relevant to section 4.2, and all field names and text values above encoded as CBOR text.
 
-Seeds and the dictionary are generated rather than committed; only the corpus is version-controlled. The replay tests also generate seeds because seeds capture exact boundary cases, whereas corpus merging retains only inputs that increase coverage.
+In `build-fuzz/network`, the generator writes:
+
+- `seeds/netstack/`: DHCP leases, renewals, releases, declines, and a pool too small for two guests; name and reverse lookups between the guests, names outside the zone, EDNS, and malformed questions; ARP, ping with and without IP options, and frames the services must ignore (too short, IPv6, VLAN-tagged, fragments, other ports). They are built with the frame helpers of the unit tests in `autotests/netframes.h`.
+- `seeds/net.dict`: EtherTypes, ports, the DHCP magic cookie, the network's addresses and MACs, and the DNS names of the zone and the guests.
+
+Seeds and dictionaries are generated rather than committed; only the corpus is version-controlled. The replay tests also generate seeds because seeds capture exact boundary cases, whereas corpus merging retains only inputs that increase coverage.
 
 ### Fuzzing
 
 ```sh
-mkdir -p build-fuzz/work/framereader build-fuzz/artifacts
-build-fuzz/fuzz_framereader -dict=build-fuzz/seeds/agent.dict -max_len=8192 \
+mkdir -p build-fuzz/wireformat/work/framereader build-fuzz/wireformat/artifacts
+build-fuzz/wireformat/fuzz_framereader -dict=build-fuzz/wireformat/seeds/agent.dict -max_len=8192 \
     -max_total_time=1800 -print_final_stats=1 \
-    -artifact_prefix=build-fuzz/artifacts/framereader- \
-    build-fuzz/work/framereader agent/fuzz/corpus/framereader build-fuzz/seeds/framereader
+    -artifact_prefix=build-fuzz/wireformat/artifacts/framereader- \
+    build-fuzz/wireformat/work/framereader agent/fuzz/corpus/framereader build-fuzz/wireformat/seeds/framereader
 ```
 
 - New inputs are written to the first directory (`work/<target>`); the committed corpus and seeds are read-only.
-- `-max_len` is `8192` for `decodebody` and `framereader` (room for a 4097-byte text plus several frames) and `4096` for `roundtrip`.
-- Omit `-dict` for `roundtrip`, as its input format is not CBOR.
+- `-max_len` is `8192` for `decodebody`, `framereader` (room for a 4097-byte text plus several frames), and `netstack` (several frames), and `4096` for `roundtrip`.
+- The dictionary is `agent.dict` for `decodebody` and `framereader` and `net.dict` for `netstack`. Omit `-dict` for `roundtrip`, as its input format is not CBOR.
 - To utilize multiple cores, run targets in parallel or pass `-fork=N`.
 
-In the first campaign of the [log](../agent/fuzz/LOG.md), single-core throughput reached roughly 1,600 exec/s for `framereader`, 9,800 exec/s for `roundtrip`, and 55,000 exec/s for `decodebody`.
+In the campaigns of the [log](../fuzz/LOG.md), single-core throughput reached roughly 1,600 exec/s for `framereader`, 9,800 exec/s for `roundtrip`, 55,000 exec/s for `decodebody`, and 7,000 to 15,000 exec/s for `netstack`.
 
 ### Findings
 
-libFuzzer stops on the first finding and writes it to `build-fuzz/artifacts/<target>-crash-<sha1>` (or `-leak-`, `-timeout-`, `-oom-`). Handle it as follows:
+libFuzzer stops on the first finding and writes it to `build-fuzz/<project>/artifacts/<target>-crash-<sha1>` (or `-leak-`, `-timeout-`, `-oom-`). Handle it as follows:
 
-1. **Reproduce:** `build-fuzz/fuzz_<target> build-fuzz/artifacts/<target>-crash-<sha1>`
-2. **Minimize:** `build-fuzz/fuzz_<target> -minimize_crash=1 -runs=100000 build-fuzz/artifacts/<target>-crash-<sha1>` writes progressively smaller `minimized-from-…` files to the working directory; the last one is smallest. (No files are written if the input is already minimal.)
-3. **Fix:** Add the minimized bytes as a unit test in `agent/autotests/agentwireformattest.cpp` and fix the bug.
-4. **Preserve:** Copy the minimized input to `agent/fuzz/corpus/<target>/`, named by its SHA-1 (`sha1sum`), so future corpus tests cover it.
+1. **Reproduce:** `build-fuzz/<project>/fuzz_<target> build-fuzz/<project>/artifacts/<target>-crash-<sha1>`
+2. **Minimize:** `build-fuzz/<project>/fuzz_<target> -minimize_crash=1 -runs=100000 build-fuzz/<project>/artifacts/<target>-crash-<sha1>` writes progressively smaller `minimized-from-…` files to the working directory; the last one is smallest. (No files are written if the input is already minimal.)
+3. **Fix:** Add the minimized case as a unit test and fix the bug: for the wire format in `agent/autotests/agentwireformattest.cpp`, for `netstack` in the test of the service at fault, `autotests/dhcpservertest.cpp`, `dnsservertest.cpp`, or `gatewayrespondertest.cpp`.
+4. **Preserve:** Copy the minimized input to the target's corpus directory, named by its SHA-1 (`sha1sum`), so future corpus tests cover it.
 
 Target-check failures (`check failed:` on stderr) follow the same workflow unless the target invariant itself is buggy—in that case, fix the target and note it in the commit message.
 
 ### Adding to the corpus
 
 ```sh
-build-fuzz/fuzz_framereader -merge=1 -max_len=8192 agent/fuzz/corpus/framereader \
-    build-fuzz/work/framereader build-fuzz/seeds/framereader
+build-fuzz/wireformat/fuzz_framereader -merge=1 -max_len=8192 agent/fuzz/corpus/framereader \
+    build-fuzz/wireformat/work/framereader build-fuzz/wireformat/seeds/framereader
 ```
 
-`fuzz.sh merge` runs this command. Using the committed corpus as the destination adds only inputs that provide new coverage and removes nothing. After changes to `wireformat.cpp`, it usually adds inputs even if the run reported nothing new: libFuzzer measures coverage on the changed code and, while loading, saves inputs that cover it differently to the work directory. Because files are SHA-1-named, concurrent additions merge in Git without conflicts. Commit any new files alongside a new entry in [`agent/fuzz/LOG.md`](../agent/fuzz/LOG.md).
+`fuzz.sh merge` runs this command. Using the committed corpus as the destination adds only inputs that provide new coverage and removes nothing. After changes to the fuzzed code, it usually adds inputs even if the run reported nothing new: libFuzzer measures coverage on the changed code and, while loading, saves inputs that cover it differently to the work directory. Because files are SHA-1-named, concurrent additions merge in Git without conflicts. Commit any new files alongside a new entry in [`fuzz/LOG.md`](../fuzz/LOG.md).
+
+### Logging a run
+
+Each run gets an entry at the end of [`fuzz/LOG.md`](../fuzz/LOG.md), like the entries before it:
+
+- **Heading:** `### <date>, <occasion>`, e.g. `### 2026-12-18, after the repeated-key fix`. Runs for the same occasion share one entry.
+- **First line:** Clang version, OS, Qt version, and cores per target, plus any local change to the build, such as a lowered minimum Qt version.
+- **Table:** One row per target and run.
+  - _Code:_ the fuzzed commit (`git rev-parse --short HEAD`), or a description while the code is not committed.
+  - _Time:_ the duration passed to `fuzz.sh run`. A finding stops the run earlier; to know when, start it with `time`.
+  - _Inputs run:_ `stat::number_of_executed_units` from the final statistics, in millions.
+  - _Corpus:_ `+N files` from the merge's line `MERGE-OUTER: N new files …`, the corpus size after minimizing, or `—` if nothing was kept.
+  - _Findings:_ `none`, or the finding in a few words.
+- **Below the table:** how findings were fixed, with the fix's commit subject in italics, and what matters for the next run, such as saturation or uncovered code.
 
 ### Minimizing the corpus
 
 ```sh
-mkdir -p build-fuzz/merged/framereader
-build-fuzz/fuzz_framereader -merge=1 -max_len=8192 build-fuzz/merged/framereader \
-    agent/fuzz/corpus/framereader build-fuzz/work/framereader build-fuzz/seeds/framereader
+mkdir -p build-fuzz/wireformat/merged/framereader
+build-fuzz/wireformat/fuzz_framereader -merge=1 -max_len=8192 build-fuzz/wireformat/merged/framereader \
+    agent/fuzz/corpus/framereader build-fuzz/wireformat/work/framereader build-fuzz/wireformat/seeds/framereader
 rm -rf agent/fuzz/corpus/framereader
-mv build-fuzz/merged/framereader agent/fuzz/corpus/framereader
+mv build-fuzz/wireformat/merged/framereader agent/fuzz/corpus/framereader
 ```
 
-`fuzz.sh minimize` rebuilds the corpus as the smallest set covering the union of the existing corpus, work directory, and seeds. Because different Clang versions measure coverage slightly differently and minimization replaces files even without new findings, run it only after substantial changes to `wireformat.cpp` and commit it separately.
+`fuzz.sh minimize` rebuilds the corpus as the smallest set covering the union of the existing corpus, work directory, and seeds. Because different Clang versions measure coverage slightly differently and minimization replaces files even without new findings, run it only after substantial changes to the fuzzed code and commit it separately.
 
 ### Replay as tests
 
-`FuzzTargets.cmake` registers one replay test per target in both KEMU's build (`fuzzdecodebodytest`, `fuzzframereadertest`, `fuzzroundtriptest`) and the agent's build (`agentfuzz…test`). Each test runs its target once over every corpus and seed file via `replay.cpp` (using that build's compiler and flags) and fails on any invariant violation. The prerequisite test `fuzzseedstest` (`agentfuzzseedstest`) generates the seeds first; CTest enforces this dependency even when running a single target test:
+Each project's `FuzzTargets.cmake` registers one replay test per target and one test that generates the seeds first; CTest enforces this dependency even when running a single target test. Each replay test runs its target once over every corpus and seed file via `replay.cpp` (using that build's compiler and flags) and fails on any invariant violation.
+
+| Build | Seeds                | Replay tests                                                                    |
+| ----- | -------------------- | ------------------------------------------------------------------------------- |
+| KEMU  | `fuzzseedstest`      | `fuzzdecodebodytest`, `fuzzframereadertest`, `fuzzroundtriptest`                |
+| KEMU  | `fuzznetseedstest`   | `fuzznetstacktest`                                                              |
+| Agent | `agentfuzzseedstest` | `agentfuzzdecodebodytest`, `agentfuzzframereadertest`, `agentfuzzroundtriptest` |
+
+A corpus directory exists from the first merge on; until then, a target's test replays its seeds only.
 
 ```sh
 ctest --test-dir build -R fuzz --output-on-failure
@@ -139,26 +180,27 @@ build/bin/fuzzframereadertest path/to/input   # Run against a single input
 ### Coverage
 
 ```sh
-cmake -S agent/fuzz -B build-fuzz/coverage -G Ninja -DCMAKE_CXX_COMPILER=clang++ \
+cmake -S agent/fuzz -B build-fuzz/wireformat/coverage -G Ninja -DCMAKE_CXX_COMPILER=clang++ \
     -DCMAKE_BUILD_TYPE=RelWithDebInfo -DKEMU_FUZZ_COVERAGE=ON
-cmake --build build-fuzz/coverage
-LLVM_PROFILE_FILE=build-fuzz/coverage/framereader.profraw \
-    build-fuzz/coverage/fuzz_framereader agent/fuzz/corpus/framereader
+cmake --build build-fuzz/wireformat/coverage
+LLVM_PROFILE_FILE=build-fuzz/wireformat/coverage/framereader.profraw \
+    build-fuzz/wireformat/coverage/fuzz_framereader agent/fuzz/corpus/framereader build-fuzz/wireformat/seeds/framereader
 # … repeat for decodebody and roundtrip
-llvm-profdata merge -o build-fuzz/coverage/all.profdata build-fuzz/coverage/*.profraw
-llvm-cov report -instr-profile=build-fuzz/coverage/all.profdata build-fuzz/coverage/fuzz_decodebody \
-    -object build-fuzz/coverage/fuzz_framereader -object build-fuzz/coverage/fuzz_roundtrip \
+llvm-profdata merge -o build-fuzz/wireformat/coverage/all.profdata build-fuzz/wireformat/coverage/*.profraw
+llvm-cov report -instr-profile=build-fuzz/wireformat/coverage/all.profdata build-fuzz/wireformat/coverage/fuzz_decodebody \
+    -object build-fuzz/wireformat/coverage/fuzz_framereader -object build-fuzz/wireformat/coverage/fuzz_roundtrip \
     agent/common/wireformat.cpp
 ```
 
-`fuzz.sh coverage` also outputs annotated HTML to `build-fuzz/coverage/html/`. Uncovered lines indicate missing edge cases in the seeds.
+`fuzz.sh coverage` does this per project, over corpus and seeds (so run `fuzz.sh build` first), and also outputs annotated HTML to `build-fuzz/<project>/coverage/html/`. The report for `network` covers `dhcpserver.cpp`, `dnsserver.cpp`, and `gatewayresponder.cpp`. Uncovered lines indicate missing edge cases in the seeds; for `netstack`, the DNS server's forwarding stays uncovered by design.
 
 ## When to fuzz
 
 Fuzz on events, not on a schedule. Between runs, `ctest` replay tests guard the existing corpus.
 
-- **Changes to `agent/common/wireformat.cpp` or a fuzz target:** Fuzz affected targets (default: 30 min each).
-- **Qt minor upgrades:** Fuzz all three targets. Behavior changes in Qt's CBOR reader (see the `int64` entry in the [log](../agent/fuzz/LOG.md)) are only caught by replay tests if an existing input triggers them.
-- **Major changes (e.g., new protocol versions):** Add seeds and unit tests first, then fuzz each target for 1–2 hours.
+- **Changes to `agent/common/wireformat.cpp` or a wire-format target:** Fuzz affected targets (default: 30 min each).
+- **Changes to `dhcpserver.cpp`, `dnsserver.cpp`, `gatewayresponder.cpp`, or `netstack`:** Fuzz `netstack` (default: 30 min).
+- **Qt minor upgrades:** Fuzz the three wire-format targets. Behavior changes in Qt's CBOR reader (see the `int64` entry in the [log](../fuzz/LOG.md)) are only caught by replay tests if an existing input triggers them.
+- **Major changes (e.g., new protocol versions):** Add seeds and unit tests first, then fuzz each affected target for 1–2 hours.
 
 **When to stop:** A target is saturated when no `NEW` lines appear and `cov:` stagnates for 10–15 minutes. Longer runs yield negligible value. For `wireformat.cpp`, saturation is typically reached within 30 minutes.

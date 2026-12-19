@@ -63,7 +63,7 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 | `mimerulestest`             | Which clipboard types cross the agent port (shared with `kemu-agent`)                                                          |
 | `clipboardfilestest`        | Files on the clipboard: listing, reads, receiver, and staging (shared with `kemu-agent`)                                       |
 | `clipboardtest`             | Clipboard sharing through `kemu-agent` against a scripted agent, including files, images, and URI lists                        |
-| `fuzz…test`                 | The fuzzers' corpora and seeds for the agent protocol's wire format, replayed without libFuzzer (see [fuzzing.md](fuzzing.md)) |
+| `fuzz…test`                 | Fuzzer corpora and seeds of the wire format and of the network services, replayed without libFuzzer ([fuzzing.md](fuzzing.md)) |
 | `virtualswitchtest`         | In-memory Ethernet framing, MAC binding, and isolation between networks                                                        |
 | `gatewayrespondertest`      | The gateway of virtual networks without NAT: ARP and ping for its address only, as whole IPv4 packets                          |
 | `dhcpservertest`            | The DHCP server of virtual networks: leases, reserved addresses, `DECLINE` and `RELEASE`, options, and malformed messages      |

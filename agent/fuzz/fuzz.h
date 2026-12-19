@@ -6,9 +6,9 @@
 
 #pragma once
 
-// What the fuzz targets share: their entry point, a reader for the input and
-// the rules of section 4.2, written from the specification rather than from
-// the validator they check.
+// What the agent's fuzz targets share besides fuzzinput.h: the rules of
+// section 4.2, written from the specification rather than from the validator
+// they check.
 
 #include <QByteArrayView>
 #include <QCborArray>
@@ -25,62 +25,8 @@
 #include <cstdlib>
 #include <limits>
 
+#include "fuzzinput.h"
 #include "wireformat.h"
-
-extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size);
-
-[[noreturn]] inline void fuzzCheckFailed(const char *condition, const char *file, int line)
-{
-    std::fprintf(stderr, "%s:%d: check failed: %s\n", file, line, condition);
-    std::abort();
-}
-
-// Like assert(), but also in release builds.
-#define FUZZ_CHECK(condition) ((condition) ? void() : fuzzCheckFailed(#condition, __FILE__, __LINE__))
-
-/// Takes the fuzzer's bytes from the front; past the end it gives zeros.
-class FuzzInput
-{
-public:
-    FuzzInput(const uint8_t *data, size_t size)
-        : m_data(reinterpret_cast<const char *>(data), qsizetype(size))
-    {
-    }
-
-    QByteArrayView take(qsizetype count)
-    {
-        const QByteArrayView taken = m_data.first(std::clamp<qsizetype>(count, 0, m_data.size()));
-        m_data = m_data.sliced(taken.size());
-        return taken;
-    }
-
-    quint8 byte()
-    {
-        const QByteArrayView taken = take(1);
-        return taken.isEmpty() ? 0 : quint8(taken[0]);
-    }
-
-    quint16 u16()
-    {
-        return quint16(byte() | byte() << 8);
-    }
-
-    quint64 u64()
-    {
-        quint64 value = 0;
-        for (int i = 0; i < 8; ++i)
-            value |= quint64(byte()) << (8 * i);
-        return value;
-    }
-
-    QByteArrayView rest()
-    {
-        return take(m_data.size());
-    }
-
-private:
-    QByteArrayView m_data;
-};
 
 /// Whether value may appear in a body by section 4.2. level counts the
 /// containers down to and including value; the body itself is level 1.

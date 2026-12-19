@@ -29,9 +29,20 @@ Clang 23.1.7 on Arch Linux, Qt 6.12.1, one core.
 Clang 18.1.3 on Ubuntu 24.04, one core per target. Qt 6.4.2 (with the fuzz build's minimum Qt version temporarily lowered locally).
 
 | Target        | Code       | Time   | Inputs run   | Corpus     | Findings |
-| ------------- | -----------| ------ | ------------ | ---------- | -------- |
+| ------------- | ---------- | ------ | ------------ | ---------- | -------- |
 | `decodebody`  | `7b3635fd` | 15 min | 31.1 million | +115 files | none     |
 | `framereader` | `7b3635fd` | 15 min | 1.2 million  | +25 files  | none     |
 | `roundtrip`   | `7b3635fd` | 15 min | 6.0 million  | +22 files  | none     |
 
 All targets saturated: no `NEW` lines, no `cov:` growth. The merge still added inputs covering the changed code.
+
+### 2026-12-19, first runs of `netstack`
+
+Clang 18.1.3 on Ubuntu 24.04, one core. Qt 6.4.2 (with the fuzz build's minimum Qt version temporarily lowered locally).
+
+| Target     | Code                     | Time  | Inputs run   | Corpus | Findings                                 |
+| ---------- | ------------------------ | ----- | ------------ | ------ | ---------------------------------------- |
+| `netstack` | before the gateway fixes | 17 s  | 0.26 million | —      | ping with another IP version got a reply |
+| `netstack` | with the gateway fixes   | 5 min | 2.2 million  | —      | none                                     |
+
+Replaying the seeds showed that the gateway answered ARP with a malformed reply: fixed in _gateway: answer ARP with a well-formed reply_. The first run found that it answered ping for any IP version; it did the same for fragments. Both are fixed in _gateway: answer ping only for whole IPv4 packets_, and the target checks for fragments since. No corpus was kept from these runs.

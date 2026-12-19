@@ -14,7 +14,7 @@
 
 #include <cstdio>
 
-#include "fuzz.h"
+#include "fuzzinput.h"
 
 static bool runFile(const QString &path)
 {
