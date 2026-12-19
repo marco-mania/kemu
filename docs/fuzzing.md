@@ -75,7 +75,7 @@ cmake -S agent/fuzz -B build-fuzz/wireformat -G Ninja -DCMAKE_CXX_COMPILER=clang
 cmake --build build-fuzz/wireformat
 ```
 
-Targets compile with `-fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all`, so every sanitizer violation aborts immediately and libFuzzer saves the triggering input. Qt itself is not instrumented; memory errors inside Qt (for the wire format, its CBOR reader) surface only if they crash. KEMU's sources in `network` log to a category that KEMU's build declares with ECM; the fuzz build declares it itself.
+Targets compile with `-fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all`, so every sanitizer violation aborts immediately and libFuzzer saves the triggering input. With `-fsanitize-address-use-after-return=always`, ASan also catches references into stack frames that have returned, such as a `QStringBuilder` kept beyond its operands, at little cost. `fuzz_makeseeds` is sanitized the same way, without libFuzzer. Both projects set the Qt definitions that `KDECompilerSettings` sets for KEMU and `kemu-agent`, among them `QT_USE_QSTRINGBUILDER`, so the fuzzed code compiles as it ships. Qt itself is not instrumented; memory errors inside Qt (for the wire format, its CBOR reader) surface only if they crash. KEMU's sources in `network` log to a category that KEMU's build declares with ECM; the fuzz build declares it itself.
 
 ### Seeds and dictionary
 
