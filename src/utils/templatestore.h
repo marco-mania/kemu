@@ -82,6 +82,12 @@ public:
     /// The cloud-init templates a template refers to, as ImageDatabase resolves them.
     [[nodiscard]] static QStringList cloudInitIds(const QJsonObject &tpl);
 
+    /// The qemu_defaults an imported template may set: hardware only,
+    /// nothing that names host files or ports or reaches QEMU's command line.
+    [[nodiscard]] static const QStringList &importableDefaultKeys();
+    /// Removes every other key from @p tpl's qemu_defaults; returns them.
+    static QStringList dropUnimportableDefaults(QJsonObject &tpl);
+
 private:
     [[nodiscard]] QString hiddenFilePath() const;
 

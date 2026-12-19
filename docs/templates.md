@@ -6,7 +6,7 @@ OS templates define the operating systems available when creating a VM, includin
 
 Under *Settings → Templates*, you can create, duplicate, customise, reset, hide, and share templates; changes take effect immediately.
 
-- **Sharing:** *Export* creates a `.kemu-template.tar.gz` package containing `template.json` and its referenced cloud-init templates. *Import* accepts both packages and plain `.json` files (packages can also be opened directly from the file manager).
+- **Sharing:** *Export* creates a `.kemu-template.tar.gz` package containing `template.json` and its referenced cloud-init templates. *Import* accepts both packages and plain `.json` files (packages can also be opened directly from the file manager) and keeps only the hardware defaults of each template, see [Hardware defaults](#hardware-defaults).
 - **Cloud-init templates:** The *Cloud-Init Templates* tab lists available placeholders and previews rendered output using deployment defaults. Templates named `network-*` provide network configuration, while all others provide user data. The new VM dialog also lets you choose a different user-data template from the one set by the OS template.
 
 ## Where templates come from
@@ -92,6 +92,7 @@ KEMU downloads cloud images itself and only over `https`; installer ISO links ma
 - Options the host cannot provide are kept in the new VM's configuration but take no effect when it starts; the VM settings turn them off once saved. Of the hardware, the new VM dialog only replaces a graphics adapter QEMU lacks and turns off 3D where QEMU has none.
 - With `"audio_device": "sb16"`, an object `sb16_config` sets `irq`, `dma`, `dma16`, and `iobase` (defaults 5, 1, 5, and 0x220, the latter written as decimal `544`).
 - Keys a VM gets when it is created, such as `name`, disk files, or `mac_address`, do not belong in a template.
+- An imported template keeps only the keys of this table and `sb16_config`. KEMU removes every other key from its `qemu_defaults`, such as `extra_args`, image or shared folder paths, and port forwarding, and lists what it removed: a template from elsewhere must not give a VM host files, ports, or QEMU arguments. Own templates may set any key of a VM's `config.json`.
 
 Example: a template for a Linux distribution that starts with 3D, direct GPU memory access, and Vulkan:
 

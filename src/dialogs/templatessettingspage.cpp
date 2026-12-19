@@ -405,8 +405,9 @@ void TemplatesSettingsPage::importPackage(const QString &path)
     QStringList imported;
     QStringList problems;
     QStringList cloudInitIds;
+    bool changed = false;
 
-    for (const QJsonObject &tpl : package->templates) {
+    for (QJsonObject tpl : package->templates) {
         const QString id = tpl.value(u"id"_s).toString();
         if (const QString invalid = TemplateStore::validationError(tpl); !invalid.isEmpty()) {
             problems << i18n("%1: %2", id.isEmpty() ? i18n("Template without id") : id, invalid);
@@ -422,11 +423,17 @@ void TemplatesSettingsPage::importPackage(const QString &path)
             if (answer != KMessageBox::PrimaryAction)
                 continue;
         }
+        // A template from elsewhere must not hand the VM host files, ports or QEMU arguments.
+        const QStringList dropped = TemplateStore::dropUnimportableDefaults(tpl);
         if (!m_store.saveUserTemplate(tpl, &error)) {
             problems << i18n("%1: %2", id, error);
             continue;
         }
         imported << id;
+        if (!dropped.isEmpty()) {
+            problems << i18n("%1: removed %2", id, dropped.join(u", "_s));
+            changed = true;
+        }
         for (const QString &cloudInitId : TemplateStore::cloudInitIds(tpl)) {
             if (!cloudInitIds.contains(cloudInitId))
                 cloudInitIds << cloudInitId;
@@ -464,8 +471,15 @@ void TemplatesSettingsPage::importPackage(const QString &path)
         imported.isEmpty() ? i18n("No templates were imported.") : i18np("Imported one template.", "Imported %1 templates.", imported.size());
     if (problems.isEmpty())
         KMessageBox::information(this, summary, i18n("Import OS Templates"));
-    else
+    else if (!changed)
         KMessageBox::informationList(this, summary + u' ' + i18n("Some entries were skipped:"), problems, i18n("Import OS Templates"));
+    else
+        KMessageBox::informationList(this,
+                                     summary + u' '
+                                         + i18n("Some entries were skipped or changed; imported templates keep only the hardware defaults of "
+                                                "their VM settings:"),
+                                     problems,
+                                     i18n("Import OS Templates"));
 }
 
 void TemplatesSettingsPage::openFolder()

@@ -327,6 +327,54 @@ QString TemplateStore::validationError(const QJsonObject &tpl)
     return {};
 }
 
+const QStringList &TemplateStore::importableDefaultKeys()
+{
+    // The hardware defaults of docs/templates.md.
+    static const QStringList keys = {
+        u"use_kvm"_s,        u"ram"_s,
+        u"use_balloon"_s,    u"use_prealloc"_s,
+        u"cpu_model"_s,      u"cpu_cores"_s,
+        u"disk_size_gb"_s,   u"machine_type"_s,
+        u"gpu_type"_s,       u"gpu_mem"_s,
+        u"monitor_count"_s,  u"gpu_3d_acceleration"_s,
+        u"gpu_host_blobs"_s, u"gpu_hostmem"_s,
+        u"gpu_vulkan"_s,     u"gpu_native_context"_s,
+        u"audio_device"_s,   u"sb16_config"_s,
+        u"disk_interface"_s, u"net_card"_s,
+        u"network_mode"_s,   u"usb_controller"_s,
+        u"pointer_device"_s, u"keyboard_device"_s,
+        u"use_uefi"_s,       u"use_secureboot"_s,
+        u"use_tpm"_s,        u"use_localtime"_s,
+        u"use_acpi"_s,       u"guest_agent"_s,
+    };
+    return keys;
+}
+
+QStringList TemplateStore::dropUnimportableDefaults(QJsonObject &tpl)
+{
+    const auto value = tpl.constFind(u"qemu_defaults"_s);
+    if (value == tpl.constEnd())
+        return {};
+    if (!value->isObject()) {
+        tpl.remove(u"qemu_defaults"_s);
+        return {u"qemu_defaults"_s};
+    }
+
+    QJsonObject defaults = value->toObject();
+    QStringList dropped;
+    for (auto it = defaults.begin(); it != defaults.end();) {
+        if (importableDefaultKeys().contains(it.key())) {
+            ++it;
+        } else {
+            dropped << it.key();
+            it = defaults.erase(it);
+        }
+    }
+    if (!dropped.isEmpty())
+        tpl[u"qemu_defaults"_s] = defaults;
+    return dropped;
+}
+
 QStringList TemplateStore::cloudInitIds(const QJsonObject &tpl)
 {
     const QString id = tpl.value(u"id"_s).toString();

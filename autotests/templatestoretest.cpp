@@ -199,6 +199,86 @@ private Q_SLOTS:
         QVERIFY(count > 10);
     }
 
+    // Imported templates keep the hardware defaults the docs list.
+    void importableDefaultsAreTheDocumentedOnes()
+    {
+        QFile doc(QFINDTESTDATA(u"../docs/templates.md"_s));
+        QVERIFY(doc.open(QIODevice::ReadOnly));
+        const QString text = QString::fromUtf8(doc.readAll());
+        const qsizetype begin = text.indexOf(u"\n## Hardware defaults"_s);
+        QVERIFY(begin >= 0);
+        const qsizetype end = text.indexOf(u"\n## "_s, begin + 1);
+        QStringList documented{u"sb16_config"_s};
+        for (const QString &line : text.mid(begin, end < 0 ? -1 : end - begin).split(u'\n')) {
+            // A row of the table: | `key` | values | default |
+            if (line.startsWith(u"| `"_s))
+                documented << line.section(u'`', 1, 1);
+        }
+
+        QStringList importable = TemplateStore::importableDefaultKeys();
+        importable.sort();
+        documented.sort();
+        QCOMPARE(importable, documented);
+    }
+
+    void importKeepsShippedDefaults()
+    {
+        const QDir dir(QFINDTESTDATA(u"../data/templates.d"_s));
+        QVERIFY(dir.exists());
+        QStringList droppers;
+        for (const QString &file : dir.entryList({u"*.json"_s}, QDir::Files)) {
+            QFile f(dir.filePath(file));
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            for (const QJsonValue &value : QJsonDocument::fromJson(f.readAll()).object().value(u"templates"_s).toArray()) {
+                QJsonObject tpl = value.toObject();
+                const QStringList dropped = TemplateStore::dropUnimportableDefaults(tpl);
+                if (dropped.isEmpty())
+                    continue;
+                // "-serial none" for old Windows versions.
+                QCOMPARE(dropped, QStringList{u"extra_args"_s});
+                droppers << tpl.value(u"id"_s).toString();
+            }
+        }
+        droppers.sort();
+        QCOMPARE(droppers, QStringList({u"windows2000"_s, u"windows98"_s, u"windowsnt4"_s, u"windowsxp"_s}));
+    }
+
+    void importDropsHostAccess()
+    {
+        QJsonObject tpl = QJsonDocument::fromJson(R"({
+            "id": "x", "display_name": "X",
+            "qemu_defaults": {
+                "ram": 2048, "sb16_config": {"irq": 7},
+                "extra_args": "-virtfs local,path=/home,mount_tag=h,security_model=none",
+                "shared_path": "/home", "shared_name": "h",
+                "iso": "/etc/passwd", "boot_iso": true, "floppy": "/etc/shadow",
+                "port_forwards": [{"protocol": "tcp", "host_port": 2222, "guest_port": 22}],
+                "mac_address": "52:54:00:12:34:56", "uuid": "00000000-0000-0000-0000-000000000001"
+            }
+        })")
+                              .object();
+
+        const QStringList dropped = TemplateStore::dropUnimportableDefaults(tpl);
+        QCOMPARE(
+            dropped,
+            QStringList(
+                {u"boot_iso"_s, u"extra_args"_s, u"floppy"_s, u"iso"_s, u"mac_address"_s, u"port_forwards"_s, u"shared_name"_s, u"shared_path"_s, u"uuid"_s}));
+        QCOMPARE(tpl.value(u"qemu_defaults"_s).toObject().keys(), QStringList({u"ram"_s, u"sb16_config"_s}));
+        QCOMPARE(tpl.value(u"display_name"_s).toString(), u"X"_s);
+    }
+
+    void importDropsMalformedDefaults()
+    {
+        QJsonObject tpl{{u"id"_s, u"x"_s}, {u"qemu_defaults"_s, u"extra"_s}};
+        QCOMPARE(TemplateStore::dropUnimportableDefaults(tpl), QStringList{u"qemu_defaults"_s});
+        QVERIFY(!tpl.contains(u"qemu_defaults"_s));
+
+        const QJsonObject without{{u"id"_s, u"x"_s}};
+        tpl = without;
+        QVERIFY(TemplateStore::dropUnimportableDefaults(tpl).isEmpty());
+        QCOMPARE(tpl, without);
+    }
+
     void validationErrors_data()
     {
         QTest::addColumn<QByteArray>("json");
