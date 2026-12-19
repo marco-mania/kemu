@@ -260,7 +260,8 @@ void writeOthers()
 // Byte strings for libFuzzer's -dict, as name="\xNN…" lines.
 void writeDictionary()
 {
-    const auto entry = [](const char *name, const QByteArray &bytes) {
+    // With QStringBuilder, a deduced return type would refer to line.
+    const auto entry = [](const char *name, const QByteArray &bytes) -> QByteArray {
         QByteArray line = QByteArray(name) + "=\"";
         for (const char c : bytes)
             line += "\\x" + QByteArray::number(quint8(c), 16).rightJustified(2, '0');
