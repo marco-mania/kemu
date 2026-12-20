@@ -9,6 +9,12 @@ ecm_add_test(ovfparsertest.cpp ${CMAKE_SOURCE_DIR}/src/utils/ovfparser.cpp
              LINK_LIBRARIES Qt6::Core Qt6::Test)
 target_include_directories(ovfparsertest PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
+# Free text written into OVF descriptors.
+ecm_add_test(xmltexttest.cpp
+             TEST_NAME xmltexttest
+             LINK_LIBRARIES Qt6::Core Qt6::Test)
+target_include_directories(xmltexttest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+
 ecm_add_test(templatestoretest.cpp ${CMAKE_SOURCE_DIR}/src/utils/templatestore.cpp
              TEST_NAME templatestoretest
              LINK_LIBRARIES Qt6::Core Qt6::Test KF6::I18n)

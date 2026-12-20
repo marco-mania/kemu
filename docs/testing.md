@@ -30,6 +30,7 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 | Test                        | Coverage                                                                                                                       |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `ovfparsertest`             | OVF descriptors, hardware and disk metadata, manifests, malformed documents, and size conversions                              |
+| `xmltexttest`               | Free text for OVF export: characters XML forbids are dropped, the rest survives Qt's writer and reader unchanged               |
 | `archivepathstest`          | VM names and entry paths from KEMU archives and OVA files: traversal, absolute paths, odd characters, and limits               |
 | `vmstorepathstest`          | The VM store path as read and typed, and what may be removed from it: VM folders only, never through a link                    |
 | `clonejobtest`              | Clones: a folder of their own, refused if anything is in the way, removed again on failure or cancel                           |

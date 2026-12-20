@@ -23,6 +23,7 @@ extern "C" {
 #include <KLocalizedString>
 
 #include "utils/qemuimgprocess.h"
+#include "utils/xmltext.h"
 
 using namespace Qt::StringLiterals;
 
@@ -385,10 +386,12 @@ bool OvaExportJob::createOvfDescriptor()
     xml.writeTextElement(u"Info"_s, u"A virtual machine exported from KEMU"_s);
     xml.writeTextElement(u"Name"_s, m_vmName);
 
-    if (!m_config.comment().isEmpty()) {
+    // The only free text: pasted text can carry control characters.
+    const QString annotation = XmlText::withoutForbidden(m_config.comment());
+    if (!annotation.isEmpty()) {
         xml.writeStartElement(u"AnnotationSection"_s);
         xml.writeTextElement(u"Info"_s, u"Description of the virtual machine"_s);
-        xml.writeTextElement(u"Annotation"_s, m_config.comment());
+        xml.writeTextElement(u"Annotation"_s, annotation);
         xml.writeEndElement();
     }
 
@@ -536,7 +539,7 @@ bool OvaExportJob::createOvfDescriptor()
     xml.writeEndDocument();
 
     file.close();
-    return file.error() == QFileDevice::NoError;
+    return !xml.hasError() && file.error() == QFileDevice::NoError;
 }
 
 bool OvaExportJob::createManifest()
