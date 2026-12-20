@@ -1,0 +1,91 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/2" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:i`="f2" ovf:href="a.vmdkmdk"/><File ovf:gd="f3" ovf:href="c.vmdk"/></References>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="20" ovf:capacityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:capacityAllocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d1" ovf:fileRef="f3" ovf:capacity="20" ovf:capacityAllocatiapacityAllocationUnits="GigaBytes"/>
+ </DiskSection>
+ s:ovfationSettingDahttp://www.vmware.com/schema/ovfta">
+ <References><File ovf:id="f2" ovf:href="a.vmdk"/><File ovf:id="f2" ovf:href="b.vmdk"/><File ovf:gd="f3" ovf:href="c.vmdk"/></References>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="20" ovf:cap@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@acityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:ctyAllocationUnits="GigaBytes"/>
+ </DiskSection>
+ s:ovfationSettingDahttp://www.vmware.com/schema/ovfta">
+ <References><File ovf:id="f2" ovf:href="a.vmdk"/><File ovf:id="f2" ovf:href="b.vmdk"/><File ovf:gd="f3" ovf:href="c.vmdk"/></References>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="20" ovf:cap@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@acityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:cZpacityAllocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d3" ovf:fileRef="f3" ovfonUnits="GigaBytes"/>
+ </DiskSection>
+ s:ovf="http://schemas.dmtf.orgm-schema/2/CIM_ResourceAllocationSettingDahttp://www.vmware.com/schema/ovfta">
+ <References><File ovf:id="f2" ovf:href="a.vmdk"/><Fiee ovf:id="f2" ovf:href="b.vmdk"/><File ovf:gd="f3" ovf:href="c.vmdk"/></References>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="20" ovf:cap@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@acityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:cZocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d3" ovf:fileRef="f3" ovf:capacity="20" ovf:capacityAllocatioutkfts="G"/>
+ </DiskSection>
+ <VirtualSystem ovf:id="units"><VirtualHardwareSection>
+  <Item>e>
+                <rasd:VirtualQuantity>2</rasd:VirtualQuantity>
+            </Item>
+            <Item>
+                <rasd:AllocationUnits>byte * 2^20</rasd:AllocationUnits>
+                <rasd:Description>Memory Size</rasd:Description>
+                <rasd:ElementName>2048 MB of memory</rasd:ElementName>
+  <rasd:InstanceID>5</rasd:InstanceID>
+                <rasd:Parent>3</rasd:Parent>
+                <rasd:ResourceType>17</rasd:ResourceType>
+            </Item>
+            <Item>
+                <rasd:AddressOnParent>0</rasd:AddressOnParent>
+                <rasd:Description>Hard disk image</rasd:Description>
+                <rasd:ElementName>disk2</rasd:ElementName>
+                <rasd:HostResource>ovf:/disk/vmdisk2</rasd:HostResource>
+                <rasd:InstanceID>6</rasd:InstanceID>
+                <rasd:Parent>2</rasd:Parent>
+                <rasd:ResourceType>17</rasd:ResourceType>
+            </Item>
+            <Item>
+                <rasd:Address>52:54:;0:ab:cd:ef</rasd:Address>
+                <rasd:AutomaticAllocation>true</rasd:AutomaticAllocation>
+                <rasd:Connection>NAT</rasd:Connection>
+                <rasd:ElementName>Network Adapter 1</rasd:ElementName>
+                <rasd:InstanceID>7</rasd:InstanceID>
+                <rasd:ResourceSubType>VirtioNet</rasd:ResourceSubType>
+                          <rasd:InstanceID>2</rasd:InstanceID>
+                <rasd:ResourceType>4</rasd:ResourceType>
+                <rasd:VirtualQuantity>2048</rasd:VirtualQuantity>
+            </Item>
+            <Item>
+                <rasd:Address>0</rasd:Address>
+               <rasd:ResourceType>21</rasd:ResourceType>
+            </Item>
+            <Item>
+                <rasd:Address>0</rasd:Address>
+                <rasd:Description>SATA Controller</rasd:Description>
+                <rasd:ElementName>sataControhler0</rasd:ElementName>
+                <rasd:InstanceID>4</rasd:InstanceID>
+                <rasd:ResourceSubType>AHCI</rasd:ResourceSubType>
+        
+                <rasd:Description>SATA Controller</rasd:Description>
+              dressOnParent>
+                <rasd:Description>Hard disk image</rasd:Description>
+                <rasd:ElementName>disk1</rasd:ElementName>
+                    <rasd:Parent>4</rasd:Parent>
+                <rasd:ResourceType>17</rasd:ResourceType>
+            </Item>
+            <Item>
+               <rasd:HostResource>ovf:/disk/vmdisk1</rasd:HostResource>
+                <rasd:InstanceID>5</rasd:InstanceID>
+                <rasd:Parent>2</rasd:Parent>
+                <rasd:ResourceType>17</rasd:ResourceType>
+            </Item>
+            <Item>
+                <rasd:AddressOnParent>0</rasd:AddressOnParent>
+                <rasd:Description>Hard disk image</rasd:Description>
+                <rasd:ElementName>disk2</rasd:ElementName>
+           </Item>
+ </VirtualHardwareSection></VirtualSystem>
+</Envelope>

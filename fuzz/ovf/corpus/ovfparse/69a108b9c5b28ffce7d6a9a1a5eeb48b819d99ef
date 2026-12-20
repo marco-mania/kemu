@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="htvelope/0" xmlns:ovf=".dmtf.or/1ovf">
+  <References><File ovf:href="applik" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSectioiskSection>
+  <VirtualSystem ovf:ad="vm">
+    <vmw:ExtraConfig ovf:ruired="f2ocationSettingData" xmlns:vmw="http://www.v"/>
+      <vmw:ExtraConfig ovf:required="false" elope>

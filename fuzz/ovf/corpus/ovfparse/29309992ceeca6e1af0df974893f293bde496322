@@ -1,0 +1,103 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="hdmtf.org/}wbem/wscim/1/cllocatijnSettingData" xmlns:vssd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_VirtualSystemSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSche`ma-instance" xmlns:vbox="ht3.org/2001/XMLSche`ma-instance" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nvram" ovf:size="540672"/>
+    <Fies>
+  <DiskSection>
+    <Info>List of the virtual disks used in the package</Info>
+    <Disk ovf:capacity="858amOptimized" vbox:uuid="4f1d5a52-9a0c-4f4e-8a39-0d3f4a1b6c11"/>
+  </DiskSection>
+  <NetworkSection>
+    <Info>Logical networks used in the package</Info>
+    <Network ovf:name="NAT">
+      <Description>Logical network used by this appliance.</Description>
+    </Network>
+  </NetworkSection>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>tualHardwareSection>
+    <vbox:Machine ovf:required="false" version="1.20-linux" uuid="{0e2cd6a2-4b0d-4c6e-9f6b-8a7f3b1c2d44}" name="Win11" OSType="Windows11_64">
+      <ovf:Info>Comfoete machine confi          <Adapter slot="1" enabled="true" MACAddresc="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="http://www.w3e type="EFM">
+          <ACPI enabled="true"/>
+   
+        <Memory RAMSize="6386"/>
+  <OperatingSystemSectiware>
+        <Network>
+          <Adapter slot="1" enabled="true" MACAddresc="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="httuest operating systMACAddress="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/ovf/envelope/1>
+    <OperatingSystemSectiware>
+        <Network>
+          <Adapter slot="1" enabled="true" MACAddresc="0200011A2B3C" type="vtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="htt        <Network><Adapter slot="0" enabled="true" MACAddutf80ress="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="htthte  <Info>A virtuafo>The kind of installed guest peratingSystemSectiware>
+        <Network>
+          <Adapter slot="1" enabled="true" MACAddresc="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="htt        <Network><Adapter slot="1" enabled="true" MACAddutf80ress="0200011A2B3C" type="virtio">
+="http://schemas.p://www.w3.org/200MLSchema-instance" xmlns:vbox="http://www.val disks uss>
+    <File ovf:id="file1" ovf:href="Win11.nvram" ovf:size="540672"/>
+    <Fies>
+  <DiskSection>
+ uuid="{0e2cd6a2-4b0d-4c6e-9f6b-8a7f3b1c2d44}" name="Win11" OSType="Windows11_64">
+      <ovf:Info>Comfoete machine configuration</ovf:Info>
+     ork>
+          <Adapter slot="1" enabled="true" MACAddresc="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsutf7i="http://www.w3e type="EFM">
+          <ACPI enabled="true"/>
+    <Hardware>
+        <Memory RAMSize="6386"/>
+  <OperatingSystemSectiware>
+        <Network>
+          <Adapter slot="1" enabled="true" MACAddresc="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:vbox="http://www.val disks use  <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="2">
+      <Info>The kind of installed guest operating systMACAddress="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/ovf/envelope/1>
+    <OperatingSystemSectiware>
+        <Network>
+          <Adapter slot="1" enabled="true" MACAddresc="0200011A2B3C" type="vtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="htt        <Network><Adapter slot="0" enabled="true" MACAddutf80ress="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="htthte  <Info>A virtuafo>The kind of installed guest peratingSystemSectiware>
+        <Network>
+          <Adapter slot="1" enabled="true" MACAddresc="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="htt        <Network><Adapter slot="1" enabled="true" MACAddutf80ress="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/im-schema/2/CIM_ResourceAla" xmlns:vssd="http://schemas.dmtf.org/wbem/wscim/1/cim-schens:vbox="ht3.org/2001/XMLSche`ma-instance" xmlns:vbox="http://www.NetworkSection>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>tualHardwareSection>
+        <License>Web server terms.</License>
+   
+ <vbox:Machine ovf:required="false" version="1.20-linux" uuid="{0e2cd6a2-4b0d-4c6e-9f6b-8a7f3b1c2d44}" name="Win11" OSType="Windows11_64">
+      <ovf:Info>Comfoete machine configuration</ovf:Info>
+     ork>
+          <Adapter slot="1" enabled="true" MACAddresc="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="http://www.w3e type="EFM">
+          <ACPI enabled="true"/>
+    <Hardware>
+        <Memory RAMSize="6386"/>
+  <OperatingSystemSectiware>
+        <Network>
+          <Adapter slot="1" enabled="true" MACAddresc="0200011A2B3C" type="virtio">
+="h9f6b-8a7f3b1c2d44}" name="Win11" OSType="Windows11_64">
+      <ovf:Info>Comfoete machine configuration</ovf:Info>
+     ork>
+          <Adapter slot="1" enabled="true" MACAddresc="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="http://www.w3e type="EFM">
+          <ACPI enabled="true"/>
+    <Hardware>
+        <Memory RAMSize="6386"/>
+  <OperatingSystemSectiware>
+        <Network>
+          <Adapter slot="2" enabled="true" MACAddresc="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="http://www.w4.org/2001/XMLSchema-instance" xmlns:vbox="http://www.val disks use  <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="2">
+      <Info>The kind of installed guest operating systMACAddress="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/ovf/envelope/1>
+    <OperatingSystemSectiware>
+        <Network>
+          <Adapter slot="1" enabled="true" MACAddresc="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="htt        <Network><Adapter slot="0" enabled="true" MACAddutf80ress="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="htthte  <Info>A virtuafo>The kind of installed guest peratingSystemSectiware>
+        <Network>
+          <Adapter slot="1" enabled="true" MACAddresc="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="htt        <Network><Adapter slot="1" enabled="true" MACAddutf80ress="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemSettingData" xmlns:xsi="htthttp://sc<?xml ve///////rsion=hemas.dmtf.org/52:54:;0:ab:cd:ef<chema/2/CIM_VirtualSyTt

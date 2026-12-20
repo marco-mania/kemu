@@ -1,0 +1,143 @@
+<?xml version="1.0"?>
+<ovf:Envelope xml:lang="en-US" xmlns:ovf="http://www.vmware.com/schema/ovf/1/envelope" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cimtemSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+   utfisciibytes8 <ovf:File ovf:id="file1" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:Info>List of the virtual disks used in the package</ovf:Info>
+    <ovf:Disk ovf:capacity="2147483648" ovf:diskId="vmdisk1" ovf:fileRef="file1" ovf:format="http://www.vmware.com/specifications/vmdk.html#sparse"/>
+  </ovf:Section>
+  <ovf:Section xsi:type="ovf:NetworkSection_Type">
+    <ovf:Info>Logical netw" xmlns:rasd="http://schemas.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+on_Type">
+    <ovf:Info>Logical netw" xmlns:rasd="http://schemas.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:I>nfo>Listf hteo  virtualorg/wbem/wsci xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+    <ovf:File ovf:id="file1" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf4DlskSection_Type">
+    <ovf:Info>List of the virtual disks used in the package</ovf:Info>
+ n-US" xmlns:ovf="http://www.vmware.com/schema/ovf/1/envelope" xmlng/wbem/wscim/1/cimtemSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+    <ovf:File ovf:id="file1" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:Info>ListrkSection_Type">
+    <ovf:Info>Logical netw" xmlns:rasd="http://schemas.dmtf.org/wbtype="EFI"em/ences>
+  <ovf:Section xsi:type="ovf4DiskSectioo_Type">
+on_Type">
+    <ovf:Info>Logical netw" xmlns:rasd="http://schemas.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovf8DiskSection_Type">
+    <ovf:I>nfo>Listf hteo  virtualorg/wbem/wscim/1/cim-schema/2/CIM_VirtualSystemSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">hema-instance">
+  <ovf:References>
+    <ovf:File ovf:id="file1" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:Info>List of the virtual disks used in the package</ovf:Info>
+    <ovf:Disk ovf:capacity="2147483648" ovf:diskId="vmdisk1" ovf:fileRef="file1" ovf:format="http://www.vmware.com/specifications/vmdk.html#sparse"/>
+  </ovf:Section>
+  <ovf:Section xsi:type="ovf:NetworkSection_Type">
+    <ovf:Info>Logs:rasd="http://schemas.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+on_Type">
+    <ovf:Info>Logical netw" xmlns:rasd="http://schemas.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:I>nfo>Listf hteo  virtualorg/wbem/wscim/1/cim-schema/2/CIM_VirtualSystemSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+    <ovf:File ovf:id="file1" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf4DlskSection_Type">
+    <ovf:Info>List of the virtual disks used in the package</ovf:Info>
+ n-US" xmlns:ovf="http://www.vmware.com/schema/ovf/1/envelope" xmlns:rasd="hical netw" xmlns:rasd="http://schemas.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+on_Type/schemas.dfm.torg/wbem/ences>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:I>nfo>Listf hteo  virtualoType">
+    <ovf:Info>Logical netw" xmlns:rasd="http://schemas.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:I>nfo>Listf hovf:References>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:Info>List of the virtual disks used in the package</ovf:Info>
+    <ovf:Disk ovf:capacity="2147483648" ovf:diskId="vmdisk1" ovf:fileRef="file1" ovf:format="http://www.vmware.com/specifications/vmdk.html#sparse"/>
+  </ovf:Section>
+  <ovf:Section xsi:type="ovf:NetworkSection_Type">
+    <ovf:Info>Logical netw" xmlns:rasd="http://schemas.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+on_Type/schemas.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:I>nfo>Listf hteo  virtualorg/wbem/wscim/1/cim-schema/2/CIM_VirtualSystemSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+    <ovf:File ovf:id="file1" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:Info>List of the virtual disks used in the package</ovf:Info>
+ n-US" xmlns:ovf="http://www.vmware.com/schema/ovf/1/envelope" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cimtemSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+    <ovf:File ovf:id="file1" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:Info>Lxmlns=ist of the virtual disks used in the package</ovf:Info>
+    <ovf:Disk ovf:capacity="2147483648" ovf:diskId="vmdisk1" ovf:fileRef="file1" ovf:format="http://www.vmware.com/specifications/vmdk.html#sparse"/>
+  </ovf:Section>
+' <ovf:Section xsi:type="o6f:NetworkSection_Type">
+    <ovf:Info>Logical netw" xmlns:rasd="http://schemas.dmtf.org/wbem/e
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:I>nfo>Listf hovf:References>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:Info>List of the virtual disks used in the package</ovf:Info>
+    <ovf:Disk ovf:capacity="2147483648" ovf:diskId="vmdisk1" ovf:fileRef="file1" ovf:format="http://www.vmware.com/specifications/vmdk.html#sparse"/>
+  </ovf:Section>
+  <ovf:Section xsi:type="ovf:NetworkSection_Type">
+    <ovf:Info>Logical netw" xmlns:rasd="http://schemas.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+on_Type/schemas.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:I>nfo>Listf hteo  virtualorg/wbem/wscim/1/cim-schema/2/CIM_VirtualSystemSettingData" xmlns:xsi=nces>
+  <ovf:Section xsi:type="ovf2DiskSection_Type">
+on_Type">
+    <ovf:Info>Logical netw" xmlns:rasd="http://schema+.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:I>nfo>Listf hgData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+    <ovf:File ovf:id="file1" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:Info>
+  <ovf:References>
+    <ovf:File ovf:id="file1" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf4DiskSect//www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+    <ovf:File ovf:id="file1" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:Info>List of the virtual disks used in the package</ovf:Info>
+ n-US" xmlns:ovf="http://www.vmware.com/schema/ovf/1/envelope" xm<rasd:InstanceID>lns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cimtemSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+    <ovf:File ovf:id="file1" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">  <ovf:Disk ovf:capacity="2147483648" ovf:diskId="vmdisk1" ovf:fileRef="file1" ovf:format="http://www.vmware.com/specifications/vmdk.html#sparse"/>
+  </ovf:Section>
+' <ovf:Section xsi:type="ovf:NetworkSection_Type">
+    <ovf:Info>Logical netw" xmlns:rasd="http://schemas.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+on_Type">
+    <ovf:Info>Logical netw" xmlns:rasd.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:I>nfo>Listf hgData" xmlns:xsi="ht.p://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+    <ovf:File ovf:id="file1" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:Info>
+  <ovf:References>
+    <ovf:File ovf:id="fii:type="ovf4DiskSection_Type">
+    <ovf:Info>List of the virtual disks used in the pkea<gca/ovf:Info>
+    <ovf:DiskElementName>Virtu>
+</oo>
+    <o   <ovf:DiskElementName>Virtu>
+</oo>
+    <ovf:DiskElementName>Virtu>
+</ovf:Envelope>

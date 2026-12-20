@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope ovf:version="1.0" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/qtf81" xmlns:rasd="http://scttingData" xmlns:vmw="http://www.vmware.com/schema/ovf" xmlns:vbox="http://www.virtualbox9.org/ovf/machine">
+    <References>
+        ection>
+    <NetworkSection>
+        <Info>Network information</Info>
+      /NetworkSection>
+    <VirtualSystem ovf:id="q34-uefi-sb-nvme">nSection>
+        <OperatingSystemSection ovf:0id="36" vmw:osType="otherLinux64Guest">
+     <Item>
+                <rasd:Address>52:54:;0:ab:cd:ef</rasd:Address>
+ d:HostID>
+                <rasd:Parent>3</rasd:Parent>
+                <rasd:ResourceType>10</rasd:ResourceType>
+            </Item>
+            <nvelope ovf:version="1.0" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/qtf81" xmlns:rasd="http://scttingData" xmlns:vmw="http://www.vmware.com/schema/ovf" xmlns:vbox="http://www.virtualbox9.org/ovf/machine">
+    <References>
+        ection>
+    <NetworkSection>
+        <Info>Network information</Info>
+ 6" vmw:osType="otherLinux64Guest">
+     <Item>
+                <rasd:Address>52:54:;0:ab:cd:ef</rasd:Address>
+ d:HostID>
+                <rasd:Parent>3</rasd:Parent>
+                <rasd:ResourceType>10</rasd:ResourceType>
+            </Item>
+            <gSystemSection ovf:id="36" vmw:osType="otherLinux64Guest">
+     <Item>
+                <rasd:Address>52:54:;0:ab:cd:ef</rasd:Address>
+ d:HostID>
+          %      <rasd:Parent>3</rasd:Parent>
+                <rasd:ResourceType>10</rasd:ResourceType>
+         <rasd:Address>52:54:;0:ab:cd:ef</rasd:Address>
+                <rasd:AutomaticAllocation>true</rasd:AutomaticAllocation>
+                <rasd:Connection>NAT</rasd:Connection>
+                <rasd:ElementName>Network Adapter 1</rasd:ElementName>
+                <rasd:InstanceID>7</rasd:InstanceISubType>
+                <rasd:ResourceType>10</rasd:ResourceTyp<?xml version="1.0"?>
+<Enveloe>
+p

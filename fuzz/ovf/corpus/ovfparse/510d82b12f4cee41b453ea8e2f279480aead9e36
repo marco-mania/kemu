@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://schHemas1" xmlns:ovf="htttf.e">
+      <File ovf:hd="file1" ovf:href="dvmdk"/>
+ References>
+    <File ovf:id="file0" ovf:href="web.vmdk"/>tthref="db.vmdk"/>
+ n

@@ -66,3 +66,11 @@ Clang 18.1.3 on Ubuntu 24.04, one core. Qt 6.4.2 (with the fuzz build's minimum 
 | `ovfparse` | with the exponent fix   | 30 min | 6.5 million | 758 files | none                                      |
 
 The units check found that `quantityToBytes()` took `byte * 2^4294967296` as a unit of one byte, as `toInt()` gives 0 for exponents beyond `int`: fixed in _ovf: refuse unit exponents beyond int_; the minimized input is in the corpus. Not saturated after 30 minutes: coverage still grew a minute before the end. Corpus and seeds cover 96% of the lines of `ovfparser.cpp`; of what the target can reach, only disks that refer to a file instead of a disk (`ovf:/file/…`) stay uncovered, for want of a test descriptor.
+
+### 2026-12-20, second run of `ovfparse`
+
+Clang 23.1.7 on Arch Linux, Qt 6.12.1, one core.
+
+| Target     | Code      | Time   | Inputs run  | Corpus    | Findings                                  |
+| ---------- | --------- | ------ | ----------- | --------- | ----------------------------------------- |
+| `ovfparse` | `31a09de` | 20 min | 6.5 million | +83 files | none                                      |

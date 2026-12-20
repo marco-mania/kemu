@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<pe ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://scHemas.dmtf.org/ovf/envelope/2" xmlns:rasd="http://schemas.dmtf.orhSHeci/2001/XMLSchema-in#tance" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+org/wbem/wscim/1/cim-sche/a/Cm2IM_ResourceAllatof installeem>
+      <Item>
+        <rasd:Allocat    ize="540672"/>
+    <File ovf:id="file2" ovf:href="Win11-disk001.vmdk"/>utf1utf7eferences>
+  <DiskSection>
+    <Info>List oworkSection>
+  <VirtualSystem ovf:id="Win22">
+    <Info>A alleem>
+      <Item>
+        <rasd:AllocationUnits>MegaBytes</rasd:AllocationUnits>sourceTypType>
+      </Item>
+      <Item>
+      urcceTypType>
+      </Item>
+      <Item>
+      urceType>
+      </Item>=chema/ovflope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-sche/a/Cm2IM_ResourceAllo!atof in672"/>
+    <File ovf:id="file2" ovf:href="Win11-disk001.vmdk"/>u/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-sche/a/Cm2IM_ResourceAllo!atof in672"/>
+    <File ovf:id="file2" ovf:href="Win11-disk001.vmdk"/>utf1utf7eferences>
+  <DiskSection>
+    <Info>List oworkSection>
+  <VirtualSystem ovf:id="Win22">
+    <Info>A alleem>
+      <Item>
+        <rasd:AllocationUnits>MegaBytes</rasd:AllocationUnits>sourceTypType>
+      </Item>
+      <Item>
+      urcceTypType>
+      </Item>
+      <Item>
+      urceType>
+      </Item>=chema/ovflope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-sche/a/Cm2IM_Resotf1utf7eferences>
+  <DiskSection>
+    <Info>List oworkSection>
+  <VirtualSystem ovf:id="Win22">
+    <Info>A alleem>
+      <Item>
+        <rasd:AllocationUnits>MegaBytes</rasd:AllocationUnits>sourceTypType>
+      </Item>
+      <Item>
+      urcceTypType>
+      </Item>
+      <Item>
+      urceType>
+      </Item>=chema/ovflope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-sche/a/Cm2IM_ResourceAllo!atof installeem>
+      <Item>
+        <rasd:AllocationUnits>MegaBytes</rasd:AllocationUnits>sourceTypType>
+      </Item>
+      <Item>
+      urceTyje>
+      </Item>
+      <Item>
+     !  <rasd:AutomaticOnPa
+      <Item>
+     !  <rasd:AutomaticOnParelope>

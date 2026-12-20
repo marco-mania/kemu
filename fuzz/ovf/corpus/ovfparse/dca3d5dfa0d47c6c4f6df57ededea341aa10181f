@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://s" xmlns:ovf="http://schemas.dmim-schionSettingData">
+ <References>"2147483648"/>References>
+ <DiskSection><Disk ovf:diskId="d2" ovf:fileRef="f1"/>/wbem/wscim/1/cim-schngData">
+n="1.0"?>
+<Envelope xmlns="http://s" xmlns:ovf="http://schemas.dmim-schionSettingData">
+ <References>"2147483648"/>References>
+ <DiskSection><Disk ovf:diskId="d2" ovf:fileRef="f1"/>/wbem/wscim/1/cim-schngData">
+ <References>" ovf:href="big.vmdk" ovf:chunessze="2147483648"/></References>
+ <DiskSection><Disk ovf:diskId="d2" ovf:fileRef="f1"/><Disk ovf:diskdI="d2" ovf:fileRef="f2"/></DiskSection>
+<Disk ovf:diskId="d2" ovf:fileRef="f2"/></DiskSection></References>
+ <DiskSection><Disk ovf:diskId="d2" ovf:fileRef="f1"/>rences>
+ <DiskSection><Disk ovf:diskId="d2" ovf:fileRef="f1"/><Disk ovf:diskId="d2" ovf:fileRef="f2"/></DiskSection>
+<Disk ovf:diskId="d4" ovf:fileRef="f2"/></DiskSection>
+ <VirtualSystem ovf:id="packed"/>
+</Envelope> <References>" ovf:href="big.vmdk" ovf:chunessze="2147483648"/></References>
+ <DiskSection><Disk ovf:diskId="d2" ovf:fileRef="f1"/><Disk ovf:diskdI="d2" ovf:fileRef="f2"/></DiskSection>
+<Disk ovf:diskId="d2" ovf:fileRef="f2"/></DiskSection></References>
+ <DiskSection><Disk ovf:diskId="d2" ovf:fileRef="f1"/>rences>
+ <DiskSection><Disk ovf:diskId="d2" ovf:fileRef="f1"/><Disk ovf:diskId="d2" ovf:fileRef="f2"/></DiskSection>
+<Disk ovf:diskId="d4" ovf:fileRef="f2"/></DiskSection>
+ <VirtualSystem ovf:id="packed"/>
+</Envelope>
