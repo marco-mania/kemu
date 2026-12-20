@@ -128,8 +128,9 @@ qint64 unitBytes(const QString &units, qint64 defaultUnitBytes)
         if (!m.hasCaptured(1))
             return 1;
         const qint64 base = m.captured(1).toLongLong();
-        const int exponent = m.hasCaptured(2) ? m.captured(2).toInt() : 1;
-        return base > 0 && exponent <= 64 ? checkedPower(base, exponent) : 0;
+        bool exponentFits = true;
+        const int exponent = m.hasCaptured(2) ? m.captured(2).toInt(&exponentFits) : 1;
+        return base > 0 && exponentFits && exponent <= 64 ? checkedPower(base, exponent) : 0;
     }
 
     // Textual units are binary in practice: exports write "MegaBytes" for

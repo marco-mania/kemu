@@ -308,6 +308,9 @@ private Q_SLOTS:
         QTest::newRow("zero") << 0LL << u"GB"_s << 0LL;
         QTest::newRow("negative") << -1LL << u"GB"_s << 0LL;
         QTest::newRow("huge exponent") << 1LL << u"byte * 2^70"_s << 0LL;
+        QTest::newRow("exponent beyond int") << 5LL << u"byte * 2^4294967296"_s << 0LL;
+        QTest::newRow("exponent beyond qint64") << 5LL << u"byte * 2^99999999999999999999"_s << 0LL;
+        QTest::newRow("factor beyond qint64") << 5LL << u"byte * 99999999999999999999"_s << 0LL;
         QTest::newRow("product overflow") << (1LL << 40) << u"byte * 2^30"_s << 0LL;
     }
 
