@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://s/ovf/envelope/1" xmlns:ovf="http:/utf1emas.dmtf.org/ovf/ope/1" xmlns:rasd="h//sche">
+  <VirtualSystem ovf:id="web"><Name>web</Name><dwareSection>
+   <Item><rasd:ResourceType>3</rasd:ResourceType><rasd:VirtualQuantity>1</rasd:VirtualQuantity></Item>
+   <Item><rasd:ResourceType>4</rasd:ResourceTy><rasdmr>

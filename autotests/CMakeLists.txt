@@ -141,6 +141,10 @@ kemu_add_fuzz_corpus_tests("")
 include(${CMAKE_SOURCE_DIR}/fuzz/network/FuzzTargets.cmake)
 kemu_add_net_fuzz_corpus_tests()
 
+# And for the OVF parser.
+include(${CMAKE_SOURCE_DIR}/fuzz/ovf/FuzzTargets.cmake)
+kemu_add_ovf_fuzz_corpus_tests()
+
 # Files on the clipboard: listing, reads, receiver and staging. The test is
 # kemu-agent's, as is the code.
 ecm_add_test(${CMAKE_SOURCE_DIR}/agent/autotests/agentclipboardfilestest.cpp

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmln`="http://schemas.dmtf.org/1" xmlns:ovf="wwwf">
+  <References><File ovf:href="appliance-disk2.vmdk" ovf:id="file1" ize="123"/></References>
+  n>
+( <VirtualSystem ovf:id="vm">http   <Item><rasdeIDualtseySm>
+</Envelope>

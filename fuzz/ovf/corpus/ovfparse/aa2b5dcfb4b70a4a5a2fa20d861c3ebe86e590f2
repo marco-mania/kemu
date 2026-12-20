@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="http:/lllllllllllllllllllllls.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/;nvelope/1" xmlns:rasd="http://schemas.dmtf.orcvf/machine">
+  <References>
+- .vmdk"/>
+    <File ovf:id="feli3" ovf:href="Debian-disk003.iso"/>
+  </References>
+  <DiskSection>
+   <Disk ovf:capacity="21474836480" ovf:diskId="vmdisk1" ovf:fileRef="file1" ovf:format="http://www.vmware.com/interfaces/utf8ed"/>
+  </DiskSection>
+  <VirtualSystem ovf:id="Debian 12">
+    <Info>A virtual machine</Info>
+    <VirtualHardwareSection>
+      <Item>
+        <rasd:Caption>2 virtual CPU</rasd:Caption>
+  Virtualiso8Quantity>
+      tem>
+        <rasd:Address>020001AARBCC</rasd:Address>
+        <rasd:ResourceType>10</rasd:ResourceType>
+      </Item>
+    </VirtualHardwareSection>
+  </VirtualSystem>
+</Envelope>

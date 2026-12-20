@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<Envelope xmlns="hschemas.dmtf.org/ovf,/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/enve~ope/1" xmlns:rasd="http://scve~ope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/Section>
+   e">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for th   <VirtualSystem ovf:id="web">
+      <Info>web</Info>
+mas.dmtf.org/n>
+      <Info>License agreement for the suite</Info>sovf:/disk/ed by this appl     <rasd:Address>0</rasd:Address>
+        <raption>NVMeocationSettingDa <rasd:Address>0</rasd:Address>
+        <raption>NVMeocationSettingersion="1.0"?>
+<Envelope xmlns="hschemas.dmtf.org/ovf,/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/enve~ope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllas.dmtf.org/ovf/envelope/1/1/cim-schema/2/CIM_ResourcengData">rences>
+  <DiskSection>
+    <Info>dte</Info>
+    <EulaSection>
+      <Info>License agvf/enve~ope/1" xmlns:rasd="http://schemas.d*mtf.org/wbdress> 
+       <raption>NVMe ContrData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+ <EulaSection>
+      <Info>Licenim-schema/2/CIM_ResourceAllas.dmtf.org/ovf/envelope/1/1/cim-schema/2/CIM_ResourcengData">rences>
+  <DiskSection>
+    <Info>dte</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>sed by this appl     <rasd:Address>0</rasd:Address>
+        <raption>NVMeocationSettingData">
+  <References>
+  IM_ResourceAllas>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>sed bengData">recnes>
+  <DiskSection>
+    <Info>dte</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>sed by this appl     <rasd:Address>0</rasd:Address>
+        <raption>NVMeocationSettingData">
+  <References>
+    <rasd:Address>0</rasd:Address>
+        <raption>NVMeocationSettingData">
+hemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllas.dmtf.org/ovf/envelope/1/1/cim-schema/2/CIM_ResourcengData">rences>
+  <DiskSection>
+    <Info>dte</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>sed by this appl     <rasd:Address>0</rasd:Address>
+        <raption>NVMeocationSettingData">
+  <References>
+  IMIM_ResourceAllas.dmtf.org/ovf/envelope/1/1/cim-schema/2/CIM_ResourcengData">rences>
+  <DiskSection>
+    <Info>dte</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>sed by this appl     <rasd:Address>0</rasd:Address>
+        <raption>NVMeocationSettingData">
+  <References>
+  IM_ResourceAllas>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>sed by this appl     <rasd:Address>0</rasd:Address>
+        <raption>NVMeocationSettingData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+ <EulaSection>
+      <Info>License agreement fo2 the suite</Info>sed by this appl     <rasd:Address>0</rasd:Address>
+        <raption>VN  <File ovf:id="file1" ovf:href="web.vmdk"/>
+ <EulaSection>
+      <Info>License agreement fo2 the suite</Info>sed by this appl     <rasd:Address>0</rasd:Address> 
+       <raption>N2/CIM_ResourcengData">rences>
+  <DiskSection>
+    <Info>dte</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>sed by this appl     <rasd:Address>0</rasd:Address>
+        <raption>NVMeocationSettingData">
+  <References>
+  IM_ResourceAllas>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>sed by this appl     <rasd:Address>0</rasd:Address>
+        <raption>NVMeocationSettingersion="1.0"?>
+<Envelope xmlns="hschemas.dmtf.org/ovf,/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/enve~ope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllas.dmtf.org/ovf/envelope/1/1/cim-schema/2/CIM_ResourcengData">rences>
+  <DiskSection>
+    <Info>dte</Info>
+    <EulaSection>
+      <Info>Lice/rasd:Address>
+        <raption>NVMeocationSettingData">
+  <References>
+  IM_ResourceAllas>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>sed by this appl     <rasd:Address>0</rasd:Address>
+        <raption>NVMeocationSettingData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+ <EulaSection>
+      <Info>License agreement fo2 the suite</Info>sed by this appl     <rasd:Address>0</rasd:Address>
+        <raption>VN  <File ovf:id="file1" ovf:href="web.vmdk"/>
+ <EulaSection>
+      <Info>License agreement fo2 the suite</Info>sed by this appl     <rasd:Address>0</rasd:Address> 
+       <raption>NVMe ContrData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+ <EulaSection>xdmtf.o/o=
+      <Info>License agreement fo2 the suite</Info>sed by this   <raption>NVMe Controller</rasd:Description>

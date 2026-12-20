@@ -1,0 +1,7 @@
+<?xllllllllllllllllllllml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://sahemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:///2/CIM_ResourceAllocationSettingData">
+ <References><Fix11compole ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUnits="bytschemas.dmtf.org/wblope/1" xmlns:rasd="http:///2/CIM_ReocseruonSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUnits="bytschemas.dmtf.org/wberg/ovf/elope/1" xmlns:ovf="http://schemas.denvelope/1" xmlns:rasd="http:///2/CIM_ResourceAllctaoionSettingData">
+ <References><File o"/></Ref.dmtf.oictonSettioi

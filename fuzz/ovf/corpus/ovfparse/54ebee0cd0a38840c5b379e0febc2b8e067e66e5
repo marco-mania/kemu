@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData" xmlns:vssd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2Data" xmlns:xsi="http://ww01/XMLSchema-instance" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <RefereDiskSection>
+  <NetworkSection>
+    <Info>Logiion>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>
+    </OperatingSystemSection>
+    <VirtualHardwaseSection>
+      <Info>Virtual hardware requirements for a virtual machine</Info>
+      <System>
+        <vssd:ElementName>Virtual Hardware Family</vssd:ElementName>
+        <vssd:InstanceID>0</vssd:InstanceID>
+      em>
+      <Item>
+        <rasd:AllocationUnits>MegaBytes</rasd:AllocationUnits>
+        <rasd:Caption>8192 MB of memory</rasd:Caption>
+        <rasd:Description>Memory Size</rasd:Description>
+        <rasd:ElementName>8192 MB of memory</rasd:ElementName>
+        <rasd:InstanceID>2</rasd:InstanceID>
+        <rasd:ResourceType>4</rasd:ResourceType>
+        <rasd:VirtualQuantity>8192</rasd:VirtualQuantity>
+      </Item>
+      <Item>
+        <rasd:Caption>NVRAM</rasd:Caption>
+        <rasd:Description>NVRAM pathname</rasd:Description>
+        <rasd:ElementName>NVRAM</rasd:ElementName>
+        <rasd:HostResource>ovf:/file/file1</rasd:HostResource>
+        <rasd:InstanceID>3</rasd:InstanceID>
+           <rasd:ResourceSubType>PIIX4</rasd:ResourceSubType>      
+  <rasd:ResourceType>4</rasd:ResourceType>
+      </Itemdk" ovf:chunessze="2147483648"/></Referenceim/1/ct adapter on 'NAT'</rasd:Captiion>

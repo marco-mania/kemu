@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="tf.org/ovf/envureBoot.enablede/1" xmlns:ovf="egData" xmlns:xsi="httpSchema-instance" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+    >
+    <Network ovf:name="NAT">
+      <Description>Logical network used by this appliance.</Description>
+on>
+  <VirtualSystem ovf:id="Win56">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>Tht operating system</Info>
+     <vbox:OSType> <Description>W

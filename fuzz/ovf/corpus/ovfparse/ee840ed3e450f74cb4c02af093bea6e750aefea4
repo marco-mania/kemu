@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<Envelope xmlns="lope/1" xmlns:ovf="http:[/schemase/1" xmlns:rasd="http:/AllocationSettingData">
+  <Refereeferences>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>05</rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>5MACAddress=02:03</rasd:MACAddress><rasd:ResourceType>06</rasm>
+  <m>
+</Envelo    

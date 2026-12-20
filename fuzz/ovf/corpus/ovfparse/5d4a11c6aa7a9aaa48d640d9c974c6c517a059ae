@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/im-schema/2/CIM_ResourceAllocationSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf">
+  <References><File ovf:href="appliance-iks1.vdmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection><Disk ovf:capacity="16" ovf:capacityAlileRef="file1"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+ 0  <Name>Example Appliance</Name>
+    <AnnotationSection>
+      <Info>A human-readable annotation</Info>
+      <Annotation>Example appliance</Annotation>
+    </AnnotationSection>
+    <OperatingSystemSectmSection>
+    <VirtualHardwareSection>
+      <Item><rasd:AllocationUnits>hertz * 10^6</rasd:AllocationUnits><rasd:HostResource>ovf:/disk/vmdisk1</rasd:HostResource><rasd:InstanceID>4</rasd:InstanceID><rasd:Parent>3</rasd:Parent><rasd:ResourceType>17</rasd:ResourceType></Item>
+      <Item><rasd:Address>02#-00-00-AA-BB-CC</rasd:Address><rasd:ResourceSubType>E1000e</rasd:ResourceSubType><rasd:ResourceType>10</rasd:ResourceType></Item>
+      <vmw:Config ovf:requireb="false" vmw:key="fi
+
+
+
+
+firmrmware"ns.efiSecureBootEnabled" vmw:value="trualHardwareSection>
+  </VirtualSystem>
+</Envelope>

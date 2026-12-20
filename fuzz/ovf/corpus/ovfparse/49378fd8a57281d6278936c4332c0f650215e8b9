@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope ovf:version="1.0" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData" xmlns:vssd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_VirtualSystemSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+    <References>
+        <File ovf:href="q35-uefi-sb-nvme-disk1.vmdk" ovf:id="file1" ovf:size="65536"/>
+        <File ovf:href="q35-uefi-sb-nvme-disk2.vmdk" ovf:id="file2" ovf:size="65536"/>
+    </References>
+    <DiskSection>
+   s/vmdk.html#streamOptimized"/>
+        <Disk ovf:capacity="67108864" ovf:diskId="vmdisk2" ovf:fileRef="file2" ovf:format="http://www.vmware.com/interfames/specifications/vmdk.html#streamOp                                                                                             tp://www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>Lis used in the pa
+
+
+
+tion>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of tnstalled guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>ption>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>xmlns:vbox=atingSystemSection>
+                                                                tp://www.virtualbox.orgQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ/References>
+  <DiskSection>
+    <Info>List of the virtual don>
+    <Info>Lis used in the pa
+
+
+
+tion>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>ption>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>xmlns:vbox=atingSystemSecovf:diskId=                                            ]  ction ovf:id="1camhine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of the vst of the virtual disks used in the pation>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>xmdk"/>
+ ferences>
+    <File ovf:id="file1" ovf:href="W   tp://www.virtualbox.orgQQQQ              virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>Lis used in the pa
+
+
+
+tion>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of tnstalled guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>ption>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>xmlns:vbox=atingSystemSection>
+                                                                tp://www.virtualbox.orgQQQQQQQQQQQQ                                                   tp://www.virtualboxhe pa
+
+
+
+tion>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>ption>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>xmlns:vbox=atingSystemSecovf:diskId=                                            ]  ction ovf:id="1camhine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of the vst of the virtual disks used in the pation>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>xmdk"/>
+ ferences>
+    <File ovf:id="file1" ovf:href="W   tp://www.virtualbox.orgQQQQ              virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>Lis used in the pa
+
+
+
+tion>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of tnstalled guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>ption>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>xmlns:vbox=atingSystemSection>
+                                             ]  ction ovf:id="1camhine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of the vst of the virtual disks used in the pation>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>xmdk"/>
+ ferences>
+    <File ovf:id="file1" ovf:href="W   tp://www.virtualbox.orgQQQQ              virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>Lis used in the pa
+
+
+
+tion>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of tnstalled guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>ption>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>xmlns:vbox=atingSystemSection>
+                                                                tp://www.virtualbox.orgQQQQQQQQQQQQ                                                   tp://www.virtualboxhe pa
+
+
+
+tion>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>ption>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>xmlns:vbox=atingSystemSecovf:diskId=                                                                   .org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>Lis used in the pa
+
+
+
+tion>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of tnstalled guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>ption>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>xmlns:vbox=atingSystemSection>
+                                                                tp://www.virtualbox.orgQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ/References>
+  <DiskSection>
+    <Info>List of the virtual don>
+    <Info>Lis used in the pa
+
+
+
+tion>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+uvbotion>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>ption>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>xmlns:vbox=atingSystemSection>
+                                                 ]             

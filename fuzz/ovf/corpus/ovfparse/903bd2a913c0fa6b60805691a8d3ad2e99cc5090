@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http.dmtf.orge/1" xmlns:ovf="httpSettin`Data">
+  <Referces>
+    <File ovf:id="fmdk"/>
+    <File ovf:hd="file1" ovf:href="db.vmdk"/>
+ References>
+    <File ovf:id="file0" ovf:href="web.vmdk"/>
+    <File ovf:id="f*ile2" ovf:href="db.vmdk"/>
+is="d2" 

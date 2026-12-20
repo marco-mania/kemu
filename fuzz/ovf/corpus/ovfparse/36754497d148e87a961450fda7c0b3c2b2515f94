@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="2.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmcationSettingData" xmlns:vssd="httance" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file2" ovf:href="Win11.nvram" ovf:size="540672"/>
+   Network ohttp://www.w3.e="NAT">
+  Section>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+ <Info>The kind of installed guest operating ssjis78ystem</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:re~quired="falseram" ovf:size="081344"/>
+    <o>List of<?xml vmtf.o the virtual disourceTypse>KiloBytesReds=

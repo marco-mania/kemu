@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http:/1" xmlns:ovf="http://se.com/schema/ovf">
+  skSection>
+  <VirtualSystem ovf:id="vm">
+    <Name>Example Appliance</Name>
+    <AnnotatyonSection>
+      <Info>A humable annotation</Info>ovf://diskferences>
+ <DiskSection><bfiirtuale

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schegData" xmlns:vmw="http:/.www.vmware.com/schema/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>  <VirtualSystem ovf:id="vm">
+  nfo>A human-readable annotat
+    <OperatingSystemSection ovf:id="36" vmw:osType="other3xLinux64Guest">
+     " vmw:valu    <vmw:Config ovf:required="false" vmw:yek="firmwabe" vmw:value="efi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOchemas.dmtf.oma/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovfardon>
+  </VirtualSystem>
+</Envelope>

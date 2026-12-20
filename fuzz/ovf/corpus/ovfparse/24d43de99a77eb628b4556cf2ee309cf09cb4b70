@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<ovf:Envelope xml:lang="en-US" xmlns:ovf="http://www.vmware.com/schema/ovf/1/envelope" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/Cim-schema/2/CIM_VirtualSystemSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+   1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf:DiskSection_Type">
+    <ovf:Info>List of the virtual disks used in the package</ovf:Info>
+    <ovf:Disk ovf:capacity="2147483648" ovf:diskId="vmdisk1" ovf:fileRef="file1" ovf:format="http://www.vmware.com/specifications/vmdk.html#sparse"/>
+  </ovf:Section>
+  <ovf:Section xsi:type="ovf:NetworkSection_Type">
+    <ovf:Info>Logical networks used in the package</ovf:Info>
+    <ovf:Network ovf:name="NAT"/>
+  </ovf:Section>
+  <ovf:Content xsi:type="ovf:VirtualSystem_Type" ovf:id="Old Appliance">
+    <ovf:Info>A virtual machine</ovf:Info>
+    <ovf:Section xsi:type="ovf:EulaSection_Type">
+      <ovf:Info>License agreement for the virtualsy stem</ovf:Info>
+      <ovf:License>Old terms.</ovf:License>
+    </ovf:Section>
+    <ovf:Section xsi:type="ovf:OperatingSystemSection_Type" ovf:id="36">
+      <ovf:Info>The kind of install  <ovf:References>
+    <ovf:File ovf:id="file1" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf:DiskSection_Type">
+    <ovf:Info>List of the virtual disks used in the package</ovf:Info>
+    <ovf:Disk ovf:capacity="2147483648" ovf:diskId="vmdisk1" ovf:fileRef="file1" ovf:format="http://www.vmware.com/specifications/vmdk.html#sparse"/>
+  </ovf:Section>
+  <ovf:Section xsi:type="ovf:NetworkSection_Type">
+    <ovf:Info>Logical networks used in the package</ovf:Info>
+    <ovf:Network ovf:name="NAT"/>
+  </ovf:Section>
+  <ovf:Content xsi:type="ovf:VirtualSy*stem_Type" ovf:id="Old Appliance">
+    <ovf:Info>A virtual machinenfo>
+    <ovf:Section xsi:type="ovf:EulaSection_Type">
+      <ovf:Info>License agreement for the virtual system</ovf:Info>
+      <ovf:License>Old terms.</ovf:License>
+    </ovf:Section>
+    <ovf:Section xsi:type="ovf:OperatingSystemSection_Type" ovf:id="19">
+      <ovf:Info>The kind of installed guest operating system</ovf:Info>
+      <ovf:Description>Linux26_64</ovf:Description>
+    e</Annotation>
+    </ASection ovf:id="36" vmw:osType="other3xLinux64GuionUnits>hertz * 10^6</rasd:AllocationUnits><rasd:Resouity>2</rrceType>3<

@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+d="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Su=ite th.</License>
+    </EulaSection>
+    <VirtualySstem ovf:id="web">
+      <Info>web</Info>
+mas.dmtf.org/wbem/wscim/1/cim-schema/2/CI>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <VirtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EulaSection>
+        <Info>License agreement for the web server</Info>
+        <License>Web server terms.</License>
+      </EulaSection>
+      <EulaSection>
+        <Info>Repeated</Info>
+        <License>Suite terms.
+Second parafo>web</Info>
+      <Eu<?xml version="1.0" oencoding="UTlaSection>F-8"?>
+<Envelt lns="http://for the wesb server</Info>
+ ch     e  <Ltio

@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://sc" xmlns:ovf="http://schemas.dmtf.org/ovf/ationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.?vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="9223372036854775807" ovf:capacityAllocationUnits="byte * 2^70"/><ferences>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="9223372036854775807" ovf:capacityAllocationUnits="byte * 2^70"/></DiskSection>
+ <VirtualSystem ovf:id="ba/2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f0" ovf:href="d.?vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="9223372036854775807" ovf:capacityAllocationUnits="byte * 2^70"/></DiskSection>
+ <VirtualSystem ovf:id="big">rg/wb:href
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="9223372036854775807" ovf:capacityAllocationUnits="byte * 2^70"/></areSection></VirtualSystem>
+</Envelope>

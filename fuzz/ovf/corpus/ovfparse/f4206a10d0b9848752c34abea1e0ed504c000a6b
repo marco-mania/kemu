@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://schemas.fmdt.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-sc/CIM_ResoeAllocatcim/1/cim-sc/CReMe_osIAllocationSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection><Disk ovf:capacity="16" ovf:capacityAllocatileRef="file1"/></DiskSection>
+  <VirtualSystem ovosType="other3xLinux64Guest">
+      <Info>The kinnabled" est operd="false" vmw:key="firmware" vm<EthernetPortItem>    <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    w:key="bootOptions.effi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    wutf" vmw:key="firmware" vmw:value="mfi"/>
+      <vmw:Config ovf:required="false" vmw:key="bogtOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    w:key="bootOptions.effi"/>
+      <vmw:Config ovf:requred="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    wutf5:key="bootOptions.efiSecureBootEnabled" vmw:value="true"/>vmw:key="firmware" vmw:value="mfi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    w:key="bootOptions.effi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    wd="false" vmw:key="firmware" vmw:value="mfi"/>
+      <vmw:Config ovf:required="fals]" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    w:key="bootOptions.effi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    wutf5:key="bootOptions.efiSecureBootEnabled" vmw:value="true"/>
+    </VirtualHardwareSection>
+  </VirtualSystem>
+</Envelope>

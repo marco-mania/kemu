@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemaop1" xmlns:rasd="htem/wscim/1/cim-schionSettingData">
+ences>
+ <DiskSection><Disk ovf:diskId="d2" ovf:fileRef="f1"/>/wbem/wscim/1/cim-sc
+ <References>" ovf:href="biutf7dk" ovf:chunessze="147483648"/></References>
+ <DiskSection><Disk ovf:diskId="d2" ovf:fi9d="d2" ovf:fileRef="f2"/></DiskSection>
+<Disk ovf:diskId="d2" ovf:fileRef="f2"/></DiskSection>
+ <VirtualSystem ovf:id="packed"/>
+</Envelope>

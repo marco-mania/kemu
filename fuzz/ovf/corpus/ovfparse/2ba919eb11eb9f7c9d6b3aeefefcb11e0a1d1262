@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovpe/2" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wncim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+    le ovf:id="file2" ovf:href="db.vmdk"/>
+  </References>
+  <DiskSection>o>
+  ollection ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <VirtualSystem ovf:id="web">
+      <Info>weB</Info>
+      <EulaSection>
+        <Info>License agreement for the web server</Info>   <License>Web server terms.</License>
+      </EulaSection>
+      <EulaSection>
+        <Info>Repeated</Info>
+        <License>Suiteelope>

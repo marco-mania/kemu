@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/pe/1" xmlns:ovf="http:/g/ovf/envelope/1">
+  <References>
+    <File ovf:id="f1" ovf:href="vm.nvram"/>
+    <File ovf:id="f2" ovf:href="vm-disk1.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>disks</Info>
+  s.dmtf.org/ovf/envelope/as.dmtf.orgpe/1">
+  <References>
+    <File ovf:id="f1" ovf:href="vm.nvram"/>
+    <File ovf:id="f2" ovf:href="vm-disk1.vmdk"/>
+  </References>
+  <DiskSectionlope>

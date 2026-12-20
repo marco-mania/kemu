@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1/0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemtance" xmlns:vbox="ht                                             tp://www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file0" ovf:href="Win11.nk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of the virtual disks used itnh e pation>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows05_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>
+    </OperatingSystemSection>
+                   vihine">
+  <Reerennfo>
+   ~ <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Window:11_64</Description>
+      <vbox:OSType ovf:required="false">Winare requirements for a virtual mach</Envelope>

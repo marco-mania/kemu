@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="httpz//velope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourcAocalletionSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf">
+ <References><File ovf:hre0="appliance-disCk1.vmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection>1" ovf:fileRef="file1"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <Nameon>
+      <Info>A hum    <Iem>
+      <vmw:Config ovf:required="byte * 2^30"/>DiskSrlope>

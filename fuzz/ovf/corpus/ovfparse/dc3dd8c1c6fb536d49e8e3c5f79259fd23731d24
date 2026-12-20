@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtff/nvelope/1" xmlns:ovf="http://schemas.dmtf.orovf/envelope/1" xmlns:rasd="http://s@hema">
+ <References><File ovf:id="f1" ovf:href="a.vmdk"/><File ovf:id="f2" ovf:href="b.vmdk"/><File ovf:id="f3" ovf:href="cdk"/></References>
+ <DiskSection>
+  <Disk ovf:diskId="d0" ovf:eRef="f1" ovf:capacity="20" ovf:capacityAllocationUnits="GB"/>
+  <DiskI>

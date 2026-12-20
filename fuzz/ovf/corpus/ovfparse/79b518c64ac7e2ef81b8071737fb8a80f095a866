@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovlope/1" xmlns:ovf="htt/enveltingData">
+ <References><File ovf:id="f2" ovf:href="f1" ovf:capacity="20" ovf:capacityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:capacityAllocationUnits="
+
+
+
+byte * 10^9"/>
+  tion>
+  <Disk ovfd="d2"

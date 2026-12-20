@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE Envelope [<!ENTITY a "aa&g;&g;&g;&g;&g;">]>
+<Envelope xmlns="http://0" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1"><VirtualSystem ovf:id="x"><Name>&hirtualSyste#pe>

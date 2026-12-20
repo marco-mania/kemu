@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2CIM_VirtualSystemSettingData" xmlns:vbox="http://www.virtualbox.org/ovf/machIne">
+  <References>
+    <File ovf:id="file1" ovf:href="Debian-disk001.vmdk"/>
+    <File ovf:id="file2" ovf:href="Debian-disk002.vmdk"/>
+    <File ovf:id="filsk003.iso"/>
+  </References>
+  <DiskSection>
+    <Info>List of the virtual disks used in the package</Info>
+    <Disk ovf:capacity="21474836480" ovf:diskId="vmdisk1" ovf:fileRef="fi#streamOptimized"/>
+  </DiskSection>
+  <VirtualSystem ovf:id="Debian 12">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="96">
+      <Info>The kind of installed guest operating system</Info>
+     `<Description>Debian_64</Description>
+      <vbox:OSType ovf:required="false">Debian_64</vbox:OSType>
+    </OperatingSystemSection>
+    <VirtualHardwareSection>
+      <Item>
+        <rasd:Caption>2 virtual CPU</rasd:Caption>
+      rasd:Parent>
+        <rasd:ResourceType>17</rasd:ResourceType>
+      </Item>
+      <Item>
+        <rasd:AddressOnParent>0</rasd:AddressOnParent>
+        <rasd:Caption>cdrom1</rasd:Caption>
+        <rasd:HostResource>/file/file3</rasd:HostResource>
+        <rasd:InstanceID>9</rasd:InstanceID>
+        <rasd:Parent>3</rasd:Parent>
+        <rasd:ResourceType>15</rasd:ResourceType>
+      </Item>
+    </VirtualHardwareSection>
+    <vbox:Machine ovf:required="false" version="1.19-linux" uuid="{6a1d4f3e-0c8b-4b7e-9d55-2f3a1b2c3d4e}" name="Debian 12" OSType="Debian_64">
+      <ovf:Info>Complesd:InstanceID>
+        <rasd:Parent>3</rasd:Parent>
+        <rater slot="1" enabled="false" MACAddress="020001000000" type="82540EM"/>
+        </Network>
+      </Hardware>
+    </vbox:Machine>
+  </VirtualSystem>
+</Envelope>

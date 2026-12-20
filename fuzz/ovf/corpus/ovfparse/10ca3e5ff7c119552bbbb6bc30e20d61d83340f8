@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtrceocationSettingData">
+  <References>
+    <File oef="db.vmdk"/>
+  </References>
+  <DiskSection>
+    ovf:capacity=ileRef="file2" ovf:format="x"/>
+  </DiskSection>
+  <VirtualSystemCollection ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement suite</Info>
+      <License>Suite terms.
+Secoraph.</License>
+    </EulaSection>
+    <VirtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EulaSection>
+        <Info>License agreement for the web server</Info>
+        <License>Web server terms.</License>
+   
+        <License>Suite terms.
+S`econd paragraph.</License>
+      </EulaSection>
+    </VirtualSystem>
+     </VirtualSystemCollection>
+</Envelope>

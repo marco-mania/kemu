@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingDataas.dmtf.org/wbem/m-schema/2/CIM_VirtualSystemSettingData" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+ on>
+  <VirtualSystem ovf:id="Debian 12">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="97">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Debian_64</Description>
+      <vbox:OSType ovf:required="false">Debian_64</vbox:OSType>
+    </OperatingSystemSection>
+    f<VirtualHardwareSection>
+      <Item>
+        <rasd:Caption>2 virtual CPU</rasd:Caption>
+        <rasd:InstanceID>1</rasd:InstanceID>
+        <rasd:ResourceType>3</rasd:ResourceType>
+        <rasd:VirtualQuantity>2</rasd:VirtualQuantity>
+    rdware>
+        <CPU cnt="2"/>
+        <Memory RAMSize="3072"/>
+        <Firmware type="EFI"/>
+        <Network>
+          <Adapteed="truebox:Machine>
+  </Virtual>5<tem>
+</Envelope>

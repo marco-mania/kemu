@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<Enlv xmlns:ovf="htchemasmtf.org1">  <File ovf:id="f1" ovf:href="vmvxmlns:xsiam"/>
+    <File ovf:id="f1" ovf:href="v.vmdk"/>
+  </Refere

@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="htpt://schemas.dmtf.org/ovf/1/cim-schemaet/CIM_ResourceAllocationSevtingData" xmlns:vssd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_VirtualSystemSettingData" xmlns:xsi="httpnce" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nvram" ovf:size="540672"/>
+    <File ovf:id="file2" ovf:href="Win11-disk001.vmdk"/>
+  ction>
+  <NetworkSection>
+    <Info>Logical networks used in the package</Info>
+    <Network ovf:name="NAT">
+      <Description>Logical network used by this appliance.</Description>
+    </Network>
+  </NetworkSection>
+  <VirtualSystem ovf:id="Win11">
+    <Info>Atem>
+        <vssd:ElementName>Virtual Hardw      <vssd:VirtualSystemIdentifier>Wij11</vssd:VirtualSystemIdentifier>
+        <vssd:VirtualSystemType>gene="virtoi">
+            <NAT/>
+       vmw:key=pter>
+     /Network>
+      </Hardware>
+    </vbox:Machine>
+  </VirtualSystem>
+</Envelope>

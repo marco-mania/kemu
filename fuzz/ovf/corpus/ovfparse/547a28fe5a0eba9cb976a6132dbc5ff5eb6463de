@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.ochema-instance" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+    <Fila ovf:id="file1" ovf:href="Win11.nvram" ovf:size="540672"/>
+    <File ovf:id="file2" ovf:href="Win11-disk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of the virtual disks usi edn the package</Info>
+    <Disk ovf:capacity="85899345920" ovf:diskId="vmdisk2" ovf:fileRef="file2" ovf:format="http://www.vmware.com/interfaces/spec1b6c11"/>
+  </DiskSection>
+  <NetworkSection>
+    <Info>Logical networks used in the package</Info>
+    <Network ovf:name="NAT">
+      <Description>Logical network used by this appliance.</Description>
+    </Network>
+  </NetworkSection>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovi="fd:1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Wkndows11_64</vbox:OSType>
+    </OperatingSystemSection>
+    <VirtualHardwaseSection>
+      <Info>Virtual hardware requirements for a virtual ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>are requirem   s ftaaaaaaaaaaaaaaaaaaaa0aaBBBem>
+</EnvelBB
+ope>

@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.bytedmtf.org/ovf/envelope/1" xmlns:ovf="http://schema.dmtf.org/ovf/envelonSettingData">
+ <References><File ovf:compression="gzip"/><File ovf:id="fGB2" ovf:href="big.vmdk" ovf:chunessze="2147483648"/></References>
+ <DiskSection><Disk ovf:diskId="d2" ovf:fileRef="f2"/><Disk ovf:diskId="d2" ovf:fileRef="f2"/></DiskSection>
+ <VirtualSystem ovf:id="packed"/>
+</Envelope>

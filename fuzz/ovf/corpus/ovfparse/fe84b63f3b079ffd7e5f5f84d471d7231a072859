@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<Envelope xmlns="htschemas.nvelope/0" xmlns:ovf="htpe/1" xmlns:rasd="honSetusf8Data">
+  ><Finces>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSeItem>
+    <Item><rasd:MACAddress>1w2:03</rasd:MACAddress><rasd:ResourceType>10</rasd:Resourvelope>

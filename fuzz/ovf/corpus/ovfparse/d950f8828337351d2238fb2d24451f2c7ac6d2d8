@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://org/ovf/envelope/1" xmlns:ovf="http://schemas.dmf/envelope/1" xmlns:rasd="http://schea" xmlns:vmw="http://wwom/sch1ema/ovf">
+  <RefeskSection>
+  <VirtualSystem ovf:id="vm">
+    <Name>Example Appliance</Name>nbc <AnnotationSection>
+      <Info>A human-readable innotati=on</Info>
+      <Annotation ovf:id="79" vmw:osTynUnits="byte * 2^30" ovf:dkskId="vmdisk1" ovf="appi1" ovf:size="123"/></References>
+   xutf3ecalSystem

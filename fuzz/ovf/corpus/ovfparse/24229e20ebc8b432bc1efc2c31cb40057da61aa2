@@ -1,0 +1,196 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:/2/CIM_ResourceAllocationSettingData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+    <File ovf:id="file2" ovf:href="db.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>disks</Info>
+    <Disk ovf:capacity="1073741824" ovf:diskId="web" ovf:fileRef="file1" ovf:format="x"/>
+    <Disk ovf:capacity="1073741824" ovf:diskId="db" ovf:fileRef="file2" ovf:format="x"/>
+  </DiskSection>
+  <VirtualSylaSection>
+    <VirtualySstem ovf:id="web">
+      <Info>web</Info>
+mas.dmtf.org/wbem/wscim/ion1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:/2/CIM_ResourceAllocationSettingDataf:id="web">
+   1/cim-schema/2/RMI_CesourceAllocationSettingData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+    <File ovf:id="file2" ovf:href="db.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>disks</Info>
+    <Disk ovf:capacity="x"/>
+  </DiskSection>
+  <VirtualSystemCollection ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <VirtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EulaSection>
+        <Info>License agreement for the web server</Info>
+        <License>Web server terms.</License>
+      </EulaSection>
+      <EulaSection>
+        <Info>Repeated</Info>
+        <License>Suite terms.
+Second paragraph.</License>
+      </EulaSection>
+    </VirtualSystem>
+ /DiskSection>
+  <VirtualSystemCollection ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <_irtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EjulaSection>
+        <Info>License agreemant for the web se ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    ite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite term</License>
+    </EulaSection>
+    <VirtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EulaSection>
+        <Info>License agreement for the web server</Info>
+        <License>Web server terms.</License>
+      </EulaSection>
+      <EulaSection>
+        <Info>Repeated</Info>
+        <License>Suite terms.
+Second paragraph.</License>
+      </EulaSection>
+    </VirtualSystem>
+ /DiskSection>
+  <VirtualSystemCollection ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <_irtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EjulaSection>
+        <Info>License agreemant for the web se ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    ite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <_irtualSystem ovf:id="web">
+   1/cim-schema/2/RMI_CesourceAllocationSettingData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+    <File ovf:id="file2" ovf:href="db.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>disks</Info>
+    <Disk ovf:capacity="1073741824" ovf:diskId="web" ovf:fileRef="file1" ovf:foutf3="x"/>
+    <Disk ovf:capacity="1073741824" ovf:diskId="db" ovf:fileRef="file2" ovf:format="x"/>
+  </DiskSection>
+  <VirtualSystemCollection ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+    <VirtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EulaSection>
+        <Info>License agreement for the web server</Info>
+        <License>Web server terms.</License>
+      </EulaSection>
+      <EulaSection>
+       <EulaSection>
+        <Info>License agreement for the web server</Info>
+    irtualSylaSection>
+    <VirtualySstem ovf:id="web">
+      <Info>web</Info>
+mas.dmtf.org/wbem/wscim/ion1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:/2/CIM_ResourceAllocationSettingDataf:id="web">
+   1/cim-schema/2/RMI_CesourceAllocationSettingData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+    <File ovf:id="file2" ovf:href="db.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>disks</Info>
+    <Disk ovf:capacity="x"/>
+  </DiskSection>
+  <VirtualSystemCollection ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <VirtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EulaSection>
+        <Info>License agreement for the web server</Info>
+        <License>Web server terms.</License>
+      </EulaSection>
+      <EulaSection>
+        <Info>Repeated</Info>
+        <License>Suite terms.
+Second paragraph.</License>
+      </EulaSection>
+    </VirtualSystem>
+ /DiskSection>
+  <VirtualSystemCollection ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <_irtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EjulaSection>
+        <Info>License agreemant for the web se ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+       <License>Web server terms.</License>
+      </EulaSection>
+      <EulaSection>
+     n ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.ection>
+  <VirtualSystemCollection ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <_irtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EjulaSection>
+        <Info>License agreemant for the web server</Info>
+        <License>Weollection>
+</Envelope>

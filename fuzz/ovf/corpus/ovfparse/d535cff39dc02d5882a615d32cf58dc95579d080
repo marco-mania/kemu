@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http:s.dmtf.org/wbem/wscim/1/cim-schema/2/CIMData" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Debian-disk001.vk003.iso"/>
+  </References>
+  <DiskSection>
+    <Info>List of the virtual disks used in the package</Info>utf8utf8
+    <Disk ovf:capacity="21474836480" ovf:diskId="vmdisk1" ovf:fileRef="file1" ovf:format="http://www.vmware.com/interfaces/specifaces/specifications/vmdk.html#streamOptimized"/>
+  </DiskSection>
+  <VirtualSystem ovf:id="Debian 12">
+    <Info>A virtual m>rdwareSection>
+    <vbox:Machine ovf:required="false" version="0.19-linux" uuid="{6a1d4f3e-0c8b-4b7e-9d55-2f3a1b2c3d4e}" name="Debian 12" OSType="Debian_64">
+      <ovf:Info>Complete machine configuration</ovf:Info>
+      <Hardption>Debian_64</Description>
+      </Envelope>>3</Yas <rater slot="1" enabled="faEnvelope>

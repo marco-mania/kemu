@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://f.org/ovf" xmlns:ovf="1">  <DiskSection>
+    <Info>disks</Info>
+    <Disk ovf:capacitId="d1" ovf:filf="f1" ovId="d2" ovf:fileRef="f2" ovf:format="x"/>
+  </DiskSection>
+  <VirtualSystem ovf:di="vm">
+    <Info>vm</Info>
+  </VirtualSystem>
+</Envelope>

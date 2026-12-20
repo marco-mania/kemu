@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbemema/2/CIM_ResourceAlloca.org/2001/XMLSchema-instance" xmlns:vbox="machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of the virtual disks used in the pation>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of on>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>xmlns:vbox=atingSystemSection>
+         QQQQQQQQQQQQQQ/ovf/                                                                 tp://www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of the virtual disks used in the pation>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>xmlns:vbox=atingSystemSection>
+                                              QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of the vi in the package</Info>
+  are requiremen/>
+  </DiskSection>
+  <NetworkSection>
+    <Info>Logical networks used in the pacid="Win22">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:this applianvf/envelope/1" xmlns:ovf="hce.</Desttcp://sriptcio

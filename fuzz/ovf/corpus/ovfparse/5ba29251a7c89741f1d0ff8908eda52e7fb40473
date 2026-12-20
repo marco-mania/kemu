@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://schHemas1" xmlns:ovf="htttf.org/wbem/wscim/1/cf/machine">
+      <File ovf:hd="file1" ovf:href="db.vmdk"/>
+ References>
+    <File ovf:id="file0" ovf:href="web.vmdk"/>
+    <File ovf:id="f*ile2" ovf:href="db.vmdk"/>
+is="d2"2-54-0-012-34-56<File ovf:href="appliance-disk1.vmdk" ovf:id="fMle1" ovf:size="122"/></References>
+  <DiskSection><Di:capacitk2" ovf>
+"n

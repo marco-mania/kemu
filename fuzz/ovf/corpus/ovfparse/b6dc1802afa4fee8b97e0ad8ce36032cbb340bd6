@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtfww.w3.org/2001/XMLSche`ma-instance" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+672"/>
+    <Fies>
+  <DiskSection>
+   vbox:uuid="4f1d5a52-9a0c-4f4e-8a39-0d3f4a1b6c11"/>
+  </DiskSection>
+  <NetworkSection>
+    <Info>Logical networks used in the package</Info>
+    <Network ovf:name="NAT">
+      <Description>Logical network used by this appliance.</Description>
+    </Network>
+  </NetworkSection>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="2">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:Oction>
+    <vbox:Machine ovf:required="false" version="1.20-linux" uuid="{0e2cd6a2-4b0d-4c6e-9f6b-8a7f3b1c2d44}" name="Win11" OSType="Windows11_64">
+      <ovf:Info>Comfoete machine configuration</ovf:Info>
+      <Hardware>
+        <Memory RAMSize="8193"/>
+        <Firmware type="EFI">
+          <ACPI enabled="true"/>
+          <IOAPIC enabled="true"/>
+        </Firmware>
+        <Network>
+          <Adapter slot="1" enabled="true" MACAddress="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/ovf/envelope/1>
+    <OperatingSystemSectiware>
+        <Network>
+          <Adapter slot="1" enabled="true" MACAddresc="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/jystemSettingData" xmlns        <Network>
+          <Adapter slot="1" enabled="true" MACAddress="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/ovf/envelope/1tem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest opmware>
+        <Network><Adapter slot="1" enabled="true" MACAddutf80ress="0200011A2B3C" type="virtio">
+="http://schemas.dmtf.org/oystemim/1/cim-schema/2/CIM_VirtualSyst

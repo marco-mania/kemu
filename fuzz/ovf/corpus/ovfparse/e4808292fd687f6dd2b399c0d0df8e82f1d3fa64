@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/2" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/2" xmlns:rasd="http:cettingData" xmlns:epasd="http://schemas.dmtf.org/w_EthernetPortAlloc">
+ <References><File ovf:id="f0" ovf:href="v2.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="8" ollocationUnits="byte * 2^30"/></DiskSection>
+ <VirtualSystem ovf:id="ovf2vm">n>
+  <Item><rasd:ResourceType>3</rasd:ResourceType><rasd:VirtualQuantity>2</rasd:VirtualQuantity></Item>
+  <EthernetPortItem><epasd:Address>DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD1:02:03</epasd:Address><epasd:ResourceType>10<
+ </Vpe>

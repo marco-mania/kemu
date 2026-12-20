@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.fmtf.org/ovf/envelope/0" xmlns:ovf="http://schemas.dmtf.org/ovf/envelopsuite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for theefi suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <Virt>
+      <Info>web</Info>
+      <EulaSection>
+        <Info>License agreement for the web server</Info>
+        <License>Web server terms.</License>
+      </EulaSection>
+      <EulaSection>
+        <Info>Repeated</Info>
+        <License>Suite terms.
+Second paragraph.</License>      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <lection>
+</Envelope>

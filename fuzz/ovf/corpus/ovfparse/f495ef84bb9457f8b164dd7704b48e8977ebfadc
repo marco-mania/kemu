@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<ovf:Envelope xml:lang="en-US" xmlns:ovf="htdp://www.vmware.com/schema/ovf/1/envelope" xmlns:rasd="http://schemas.dmtf.org/wbex22ccim/1alSystemSettingDa9a" xmlns:xsi="http://www.w2.org/2001/XMLSchema-instance">
+  >
+( <ovf:Section xsi:type="ovf:ion_Type">
+    <ovf:Info>Logical networks used in the package</ovf:Info>NAT"/>
+  </ovf:Section>
+  <ovf:Content xsi:type="ovf:ce">
+Section>
+  <ovf:Content xsi:type="ovf:ce">
+    <ovf:Info>A virtual vf:Section xsi:type="ovf:EulaSecstemSection_Type" ovf:id="36">
+
+  <ovf:Content xsi:type="ovf:Vistem_Type" ovf:id="Old Appliance">
+    <ovf:Info>A virtual machine</ovf:Info>
+   ype" ovf:id="16">
+     tion>
+  <ovf:Content xsi:type="ovf:VirtualSyvelope>

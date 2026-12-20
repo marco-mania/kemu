@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas/envrg/wbchema/ovf">
+  <References><File oizg="123"/></References>
+  <DiskSection><Disk ovf:capacity="16" ovf:capacityAllocatileRef="file1"/></DiskSection>
+  <VirtualSystem ovosType="other3xLinux64Guest">
+      <Info>The kind  vmw:key="firmware" vm<EthdrnetPortItem>   rg/ovf/envelOptions.efope/iSecureBootEem/wscim/1/cim-sc/CIM_ResoeAllocatcim/1/cim-sc/CIM_ResoeAllocationSettefiSecureBootEnableeBootEem/wscim/1/ceferences>
+  <DiskSection><Disk ovf:capacity="16" ovf:capacityAllocatileRef="file1"/></DiskSection>
+  <VirtualSystem ovosType="other3xLinux64Guest">
+      <Info>The kind of inEnvelope xmlns="http://schemfutf95:key="bootOptions.efiSecur"false" vmw:key="firmware" vm<EthdrnetPortItem>   rg/ovf/envelOptions.efope/iSecureBootEem/wscim/1/cim-sc/CIM_ResVirtualSystem ovosType="other3xLinux64Guest">
+      $<Info>The kind of inEnvelope xmlns="http://schemf5:key="bootOptions.efiSecur"false" vmw:key="firmware" vm<EthdrnetPortItem>   rg/ovf/envelOptions.efope/iSecur>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envrg/wbchema/ovf">
+key="bootOptions.efiSecur"false" vmw:key="firmware" vm<EthdrnetPortItem>   rg/ovf/envelOptions.efope/iSecureBootEem/wscim/1/cim-sc/CIM_ResoeAllocatcim/1/cim-sc/CIM_ResoeAllocationSettefiSecureBootEnableeBootEem/wscim/0/cimkey="firmware" vm<EthdrnetPortItem>   rg/ovf/envelOptions.efope/iSecureBootEem/wscim/1/cim-firmware" vm<EthdrnetPortItem>   rg/ovf/envelOptions.es:vmw="http://www.vmware.com/schema/ovf">
+  <References>Envelope xmlns="http://schemf5:key="bootOptions.efiSecureBootEnabled" est$ operd="false" vmw:key="firmware" vm<EthdrnetPortItem>   rg/ovf/envelOptions.efope/iSecureBootEnab2" xledml" vmwey="bootOptions2efiSecur"false" vmw:key="firmware" vm<EthdrnetPortItem>   rg/ovf/envelOptions.efope/iSecur>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envrg/wbchema/ovf">
+  <References><File oize="123"/></References>
+  <DiskSection><D/></DiskSection>
+  <VirtualSystem ovosType="other3xLinux64Guest">
+      <Info>The kind of inEnvelope xmlns="http://schemf5:key="bootOptions.efiSecur"false" vmw:key="firmware" vm<EthdrnetPortItem>   rg/ovf/envelOptions.efope/iSecureBootllocatcim/1/cim-sc/CIM_ResoeAllocationSettefiSecureBootEnableeBootEem/wscim/1/cim-sc/CIM_Res
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection><Disk ovf:capacity="16" ovf:capacityAllocatileRef="file1"/></DiskSection>
+  <VirtualSystem ovosType="other3xLinux64Guest">
+      <Info>The kind of inEnvelope xmlns="http://schemfutf47:key="bootOptions.efiSecur"false" vmw:key="firmware" vm<EthdrnetPortItem>   rg/ovf/enveler3xLinux64Guest">
+      $<Info>The kind of inEnvelope xmlns="http://schemf5:key="bootOptions.efiSecur"false" vmw:key="firmware" vm<EthdrnetPortItem>   rg/ovf/envelOptions.efope/iSecur>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envrg/wbchema/ovf">
+key="bootOptions.efiSecur"false" vmw:key="firmware" vm<EthdrnetPortItem>   rg/ovf/envelOptions.efope/iSecureBootEem/wscim/1/cim-sc/CIM_ResoeAllocatcim/1/cim-sc/CIM_ResoeAllocationre" vm<EthdrnetPortItem>   rg/ovf/envelOptions.efope/iSecureBootEem/wscim/1/cim-sc/CIM_ResoeAllocatcim/1/cim-sc/CIM_ResoeAllocationSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf">
+  <References>Envelope xmlns="http://schemf5:key="bootOptions.efiSecureBootEnabled" est$ operd="false" vmw:key="firmware" vm<EthdrnetPortItem>   rg/ovf/envelOptions.es:vmw="http://www.vmware.com/schemanvelOptions.efope/iSecureBootEem/wscim/1/cim-firmware" vm<EthdrnetPortItem>   rg/ovf/enve" est$ operd="false" vmware" vm<EthdrnetPortItem>   rg/ovf/envelotEnab2" xledml" vmw

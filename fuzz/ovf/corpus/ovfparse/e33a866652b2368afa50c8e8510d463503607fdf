@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http:/org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/Cut_ResourceAllocationSettingData">
+ <References><Filn>
+ <VirtualSystem ovf:id="vm">
+  <Name>
+     My Server
+  </Name>
+  <VirtualHardwareSection>
+   <Item><rasd:ResourceType>
+      3
+   </rasd:ResourceType><rasd:VirtualQuantity> 4 </rasd:VirtualQuantity></Item>
+ lns:rasd="http:AllocationSetting>
+  <VirtualHardwareSection>
+   <Item><rasd:ResourceType>
+      3
+   </rasd:ResourceType><rasd:VirtualQuantity> 4 </rasd:VirtualQuantity></Item>
+   <im>
+</Envelope>

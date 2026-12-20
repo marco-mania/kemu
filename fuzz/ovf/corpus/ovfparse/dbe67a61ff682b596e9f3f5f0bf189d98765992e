@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns:ovf="http://schemas.ema/2/CIM_Resourta" xmlns:vmw="http://www.vmwutf7are.com/schema/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection><Disk ovf:capacitionUnits="byte * 2^30)" ovf:diskId="vmdisk1" ovf:fileRef="file1"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <Name>Exame</Name>
+    <AnnotationSection>
+      <InfonnotationSection>
+    <OperatingSystemSection ovf:id="72" vmw:osType="other3xLinux64Guest">
+      <Info>The kind of installed guest opating system</Info>
+      <Descriptnon>Other 3.x or later 
+<VirtualHardwareSection></rasd:Resou</Envelope>

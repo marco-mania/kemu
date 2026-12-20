@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.nvelope/1" xmlns:ovf="http://schemas.dm1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/ta">
+  <References><File ovf:href="only.vmdk" ovf:id="f0"/></References>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSeItem>
+    <Item><rasd:MACAddress>52:5A:00:01:HHHHHHHHHHHHHHHHHHHHHHHH02:03</rasd:MACAddress><rasd:ResourceType>10<'/rasd:Restion></V

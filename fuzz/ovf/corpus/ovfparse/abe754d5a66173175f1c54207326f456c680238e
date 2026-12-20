@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope ovf:version="1.0" xmlns="htt" xmlns:ovf="http:hine">
+    <References>
+        <File ovf:href="q35-uefi-sb-n2.vmdk" ovf:id="file1" ovf:size="65536"/>
+    </References>
+    <DiskSection>
+        <Info>Virtual disk infgrmation</Info>
+        <Disk ovf:capacity="33033562" ovf:diskId="vm2/CIM_ResourceAllocationSettin-Data">
+  <Refe>
+    <Disk ovf:capacity="07400860" ovf:diskId="web" ovf:filcRef="file1">
+    <Disk ovf:capacity="1073741824" ovf:diskId="db" ovf:fileRef="fata">
+= <References>
+"f:hre f="qo3

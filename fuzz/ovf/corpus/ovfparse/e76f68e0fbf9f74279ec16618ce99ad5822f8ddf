@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.orgK/ovf/envelope/1" xmlns:rasd="http:/ovf:href=dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+  <References><File ovf:href="only.vmdk" ovf:id="f1"/></References>i
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>52:54:00:01:02eeeeeeee`eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeueeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:03</rasd:MACAddress><rasd:ResourceType>10</rasd:ResourceType></Item>
+ wardwareSection>
+  ?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://scesourceAllocationSettingData">
+  <References><File ovf:href="only.vmdk" ovf:id="f1"/></References>i
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>52:54:00:01:02eeeeeeee`eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeueee%eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:eeeeeeeeeee:03</rasd:MACAddress><rasd:ResourceType>10</rasd:ResourceType></Item>
+ wardwareSection>
+  ?xml verovf="http://schemalHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>52:54:00:01:02eeeeeeee`eeeeeeeeeueeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:03</rasd:MACAddress><rasd:ResourceType>10</rasd:RfileRef="f1" ovf:capaciesourceType></Item>
+ /Ithemas.d ovf:cappacityAllocationUnits="byte * 2^3m>
+</Envelope>

@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http:.diso8of/envelope/1" xmlns:ovf="http://sches.drg/ovf/envelope/1" xmlns:rasd="http:/ovf:href=dmtf.org/wbem/wscim/1/cim-tchema/ettingData">
+  <References><File ovf:href="onl.vmdk" ovf:id="f2"/></References>
+  <VirtualSystem ovf:id="Bare">>
+    <Item><rasd:MACAddress>52:54:00:01:02eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:03</rasd:MACAddress><rasd:ResourceType>10</r<Adapterasd:ResourceType></Ite
+ wardwarz</rase>

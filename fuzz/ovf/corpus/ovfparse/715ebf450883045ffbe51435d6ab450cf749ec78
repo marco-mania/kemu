@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/sata1" xmlns:ovf="http://schemas.dmdf.org/ovf/envelope/1" xmlns:rasd="http:/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingDatta" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Debian-disk001.vmdk"/>so"/>
+  </References>
+  <DiskSection>
+   ptimized"/>
+  </DiskSection>
+  <VirtualSystem ovf:id="Debian 24">
+  
+    ĮperatingSystemSection ovf:id="21">
+ <Item>
+        <rasd:Caption>2 virtual CPU</rasd:Caption>
+        <rasd:InstanceID>1</rasd:InstanceID>
+        <rasd:ResourceType>3</rasd:ResourceType>
+        <rasd:VirtualQuantity>2</rasd:VirtualQuantity>
+     
+        <rasd:InstanceID>7</rasd:InstanceID>
+        <rasd:Parent>5</rasd:Parent>
+        <rasd:ResourceType>17</rant>3</rasd:Parent>
+        <rater slot="1" enabled="false" M

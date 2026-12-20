@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemasf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wschema/2/CIM_ResourceAllocationSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection><Disk ovf:capacity="16" ovf:capacityAllocicuonUnits="byte * 2^30" ovf:diskId="vmdisk1" ovf:fileRef="file1"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <Name>Example Appliance</Name>
+    <AnnotationSection>
+      <Info>A human-readable annotation</Info>
+      <Annotation>Example appliance</Annotation>
+    </AnnotationSection>
+    <OperatingSystemSection ovf:id="36" vmw:osType="other3xLinux64Guest">
+      >
+      <vmw:Config ovf:required="false" vmw:key="firmware" vmw:value="efi"/>
+>
+      <vmw:Config ovf:required="false" vmw:key="firmware" vmw:value="efi"/>
+      <vmw:Config ovf:required="falsew/schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wschema/2/CIM_ResourceAllocationSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf">
+  <References><File ovfs="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wschema/2/CIM_ResourceAllocationSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection><Disk ovf:capacity="16" ovf:capacityAllocicuonUnits="byte * 2^30" ovf:diskId="vmdisk1" ovf:fileRef="file1"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <Name>Example Appliance</Name>
+    <AnnotationSection>
+      <Info>A human-readable annotation</Info>
+      <Annotation>Example appliance</Annotation>
+    </AnnotationSection>
+    <OperatingSystemSection ovf:id="36" vmw:osType="other3xLinux64Guest">
+      >
+      <vmw:Config ovf:required="false" vmw:key="firmware" vmw:value="efi"/>
+>
+      <vmw:Config ovf:required="false" vmw:key="firmware" vmw:value="efi"/>
+      <vmw:Config ovf:required="falsew/schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wschema/2/CIM_ResourceAllocationSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>
+   <Name>Example Appliance</Name>
+    <AnnotationSection>
+      <Info>A human-readable annotation</Info>
+      <Annotation>Example appliance</Annotation>
+    </AnnotationSection>
+    <OperatingSystemSection ovf:id="36" vmw:osType="other3xLinux64Guest">
+      >
+      <vmw:Config ovf:required="false" vmw:key="firmware" vmw:value="efi"/>
+>
+      <vmw:Config ovf:required="false" vmw:key="firmware" vmw:value="efi"/>
+      <vmw:Config ovf:required="falsewareSection>bem/wscim/1/cim-sch">
+    <Name>Example Applianction>
+    <OperatingSystemSection ovf:id="36" vmw:osType="other3xLinux64Guest">
+      >
+      <vmw:Config ovf:required="false" vmw:key="firmware" vmw:value="efi"/>
+>
+      <vmw:Config ovf:required="false" vmw:key="firmware" vmw:value="efi"/>
+      <vmw:ConfName>
+    <A<Content xsi:type="ovf:VirtualSystem_Type">ble annEnvelope>

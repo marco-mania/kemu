@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<Enveloe xmlns="elope/1" xmlns:ovf="http:/">
+icu  <References>
+    <File ovf:id="f1" ovf:f="a.vmdkutf8"/>
+  </References>
+</Enpe>

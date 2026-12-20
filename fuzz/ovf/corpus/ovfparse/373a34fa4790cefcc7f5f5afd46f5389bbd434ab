@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<Envelope xmlns="hschemas.dmg/ovf/enve~ope/1" xmlns:rasd="http://schemas.dmtf.org/ttingData">
+  <References>
+    <File ovf="web.vmdk"/>
+   hrnces>
+  <DiskSection>
+    <Info>dte</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>sed by this ip"pl     <rasd:Address>0</rasd:Address>
+        <raption>NVMe Controllera:r/<Description>

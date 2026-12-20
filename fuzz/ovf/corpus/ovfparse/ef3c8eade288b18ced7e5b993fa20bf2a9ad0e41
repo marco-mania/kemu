@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lajg="en-US" xmlns="httmas.dmtf.org/ovf/envelope/1" xmlns:ovf="httttingData" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1ian-disk002.vmdk"/>
+    <File ovf:id="file3" ovf:href="Debian-disk003.iso"/>ion>
+  <VirtualSystem ovf:id="Debian 24">
+maSection>
+%     <Item>
+References>
+    <File ovf:id="file1" ovf:href="Win11.nvram" oze="490117"/>
+    <File ovf:id="file2" ovf:href="Win11-disk001.vmdk"/>
+  </>17<0://f:siurceType>
+   ze="5ardw     a

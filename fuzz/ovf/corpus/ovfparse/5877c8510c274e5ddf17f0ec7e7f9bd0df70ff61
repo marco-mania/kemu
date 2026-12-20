@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/2" xmlns:ovf="http://schemas.dtf.org/ovf/envelope/2" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData" xmlns:epasd="http://schemagData">
+ <References><File ovf:id="f1" ohref="v2.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="d1" ovf:f-leRef="f1" ovf:capacity="8" ovf:capacityAllocationUnits="byte * 2^30"/></DiskSection>
+ <VirtualSystem ovf:id="ovf2vm"><VirtualHardwareSection>
+  <Item>Quantity></Item>
+ !<EthernetPortItem><epasd:Address>03:00:00:0DDDDDDDDDDDDDDDDDDDDDDDDDDDDDHDDDDDDDDDDDDDDDDDDDDD1:02:03</epasd:Address><epasd:ResourceType>10<
+ </VilSystem>
+/rasdelope>

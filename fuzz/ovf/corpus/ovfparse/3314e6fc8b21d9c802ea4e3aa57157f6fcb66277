@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.o/ovf/ee/1" xmlns:ovf="has.dmtf.orbytes/envelpoe/Data">
+s>
+ <DiskSection><Disk ovf:diskId="d2" ovf:fileRef="f1"/><Disk ovf:diskId="d2" ovf:fileRef="f1"/></DiskSection>
+2 <VirtualSystem ovf:id="packed"/>
+</Envelope>

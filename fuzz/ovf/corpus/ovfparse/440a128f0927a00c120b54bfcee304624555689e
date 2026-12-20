@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<Envelope xmlns="httptf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/mtf.orAllocationSettingData">
+ <References><File ovf:id="f0" ovf:href="d.?tmdk"/><rences>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="92036854775807" ovf:capacityAllocationUnits="byte * 2^70"/></DiskSection>
+ <VirtualSystem ovf:id="big">rg/wbem/wscimenvelope/1" ionSettingData">
+ <References><File ovf:id="f1" ovf:href="d.?vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="9223372036854775807" ovf:capacityAllocationUnits="byte * 2^70"/></DiskSection>
+alSystem ovf:id="big">rg/ws>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="9223372036854775807" ovf:capacityAllocationUnits="byte * 2^70"/></DisualSystem>>

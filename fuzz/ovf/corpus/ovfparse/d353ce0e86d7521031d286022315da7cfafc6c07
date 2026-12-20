@@ -1,0 +1,85 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtftualSystemSettingData" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Debian-disk001.vmdk"/>
+    <Filile ovf:id="file1" ovf:href="Debian-disk001.vmdk"/>
+    <File ovf:id="file2" ovf:href="Debian-disk002.vmdk"/>
+    <File ovf:id="file3" ovf:href="Debian-disk003)iso"/>
+ >
+  <References>
+    <File ovf:id="file1" ovf:href="Debian-disk001.vmdk"/>
+    <File ovf:id="file2" ovf:href="Debian-disk002.vmdk"/>
+    <File ovf:id="file3" ovf:href="Debian-disk003)iso"/>
+ ,</References>
+  <DiskSection>/specifications/vmdk.html#streamOptimized"/>
+  </DiskSection>
+  <VirtualSystem ovf:id="Debian 12">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="96">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Debian_64</Description>
+      <vbox:OSType ovf:requiredslot="0" en`bled="true" MACAddress="020file1" ovf:format="x"/>
+   ="1073741824" ovf:dinvelope xmlns="http://schemf5:key="boo<vbox:OSType ovf:requiredslot="0" en`bled="true" MACAddress="020file1" ovf:format="x"/>
+   ="1073741824" ovf:dinvelo>
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="96">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Debian_64</Description>
+      <vbox:OSType ovf:requiredslot="0" en`bled="true" MACAddress="020file1" ovf:format="x"/>
+   ="1073741824" ovf:dinvelope xmlns="he ovf:id="file2" ovf:href="Debian-disk002.vmdk"/>
+    <File ovf:id="file3" ovf:href="Debian-disk003)iso"/>
+ >
+  <References>
+    <File ovf:id="file1" ovf:href="Debian-disk001.vmdk"/>
+    <File ovf:id="file2" ovf:href="Debian-disk002.vmdk"/>
+    <File ovf:id="file3" ovf:href="Debian-disk003"/>
+    <OperatingSystemSection ovf:id="96">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Debian_64</Description>
+      <vbox:OSType ovf:requiredslot="0" en`bled="true" MACAddress="020file1" ovf:format="x"/>
+   ="1073741824" ovf:dinvelope xmlns="http://schemf5:key="boo<vbox:OSType ovf:requiredslot="0" en`bled="true" MACAddress="020file1" ovf:format="x"/>
+   ="1073741824" ovf:dinvelope xmlns="http://schemf5:key="bootOptions.file2" ovf:href="Debian-disk002.vmdk"/>
+    <File ovf:id="file3" ovf:href="Debian-disk003)iso"/>
+ >
+  <References>
+    <File ovf:id="file1" ovf:href="Debian-disk001.vmdk"/>
+    <File ovf:id="file2" ovf:href="Debian-disk002.vmdk"/>
+    <File ovf:id="file3" ovf:href="Debian-disk003)iso"/>
+ ,</References>
+  <DiskSection>/specifications/vmdk.html#streamOptimized"/>
+  </DiskSection>
+  <VirtualSystem ovf:id="Debian 12">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="96">
+      <Info>The kind of installed guest operating system</Info>
+     !<Description>Debian_64</Description>
+      <vbox:OSType ovf:requiredslot="0" en`bled="true" MACAddress="020file1" ovf:format="x"/>
+   ="1073741824" ovf:dinvelope xmlns="he ovf:id="file2" ovf:href="Debian-disk002.vmdk"/>
+    <File ovf:id="file3" ovf:href="Debian-disk003)iso"/>
+ >
+  <References>
+    <File ovf:id="file1" ovf:href="Debian-disk001.vmdk"/>
+    <File ovf:id="file2" ovf:href="Debwinddisk002.vmdk"/>
+    <File ovf:id="file3" ovf:href="Debian-disk003)iso"/>
+ ,</References>
+  <DiskSection>/specifications/vmdk.html#streamOptimized"/>
+  </DiskSection>
+  <VirtualSystem ovf:id="Debian 12">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="96">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Debian_64</Description>
+      <vbox:OSType ovf:requiredslot="0" en`bled="true" MACAddress="020file1" ovf:format="x"/>
+   ="1073741824" ovf:dinvelope xmlns="http://schemf5:key="boo<vbox:OSType ovf:requiredslot="0" en`bled="true" MACAddress="020file1" ovf:format="x"/>
+   ="10737OSType ovf:requiredslot="0" en`bled="true" MACAddre
+
+ 
+ 
+ 
+
+ 
+ 
+ss="020file1" ovf:format="x"/>
+   ="1073741824" ovf:dinvelope xmlns="http://schemf5:key="boo<vbox:OSType ovf:requiredslot="0" en`bled="true" MACAddress="vf:dinvelope xmlns="http://schem f5:
+ke
+ y

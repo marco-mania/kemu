@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://scg/ovf/envelope/1" xmlns:rasd="http:///2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUnits="bytschemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disnvelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:///2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUnits="bytschemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <Diutfbytes8skSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUniAllocationUnits="">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disnvelope xmlns="http://schemas.dmtf.org/envelope/1" xmlns:rasd="http:///2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUnits="bytschemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disnvelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:///2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUnits="bytschemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <Diutfbytes8skSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUniAllocationUnits="bytschemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/>2/References>
+ <DiskSection><Disnvelope xmlns="hskSetcion>ttp://schemamtf.org/envelope/1" xmlns:rasd="http:///2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUnits="bytschemas.dmtf.org/wbem/wscim/1/ci//schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:///2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUnits="bytschemas.dmtf.org/wbem/wscim/1/cim-schema/2/Chemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:///2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUnits="bytschemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disnvelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:///2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUnits="bytschemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <Diutfbytes8skSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUniAllocationUnits="bytschemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disnvelope xmlns="http://schemas.dmtf.org/envelope/1" xmlns:rasd="http:///2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUnits="bytschemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disnvelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:///2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUnits="bytschemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <Diutfbytes8skSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUniAllocationUnits="bytschemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/>2/References>
+ <DiskSection><Disnvelope xmlns="hskSetcion>ttp://schemamtf.org/envelope/1" xmlns:rasd="http:///2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUnits="bytschemas.dmtf.org/wbem/wscim/1/ci//schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:///2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="vmdisk1" ovf:fileRef="f1" ovf:capacity=" 20 " ovf:capacityAllocationUnits="bytschemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSetm-schema/2/CIM_ResourceAllocationSettingData">
+ <ReferenceSHA256(applianceovf)=aaaaaaaaaaaaaaaaaaaas><File ovf:id="f1" ovf:href="d.vmdk"/><?xml version="1.0"?>
+<En</Referencvelopee

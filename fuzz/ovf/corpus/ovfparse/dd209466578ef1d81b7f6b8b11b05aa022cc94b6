@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.nvelope/1" xmlns:ovf="http://schemas.dmtf.org/o" xmlns:rasd="http://schemas.dmtf.org/wbem/wscingData">
+  <References><File ovf:href="only.vmdk" ovf:id="f1"/></References>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address>/rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>52:firmware54:00:01:HHHHHHHHHHHHHHHHHHHHHHHH02:03</rasd:MACAddress><rasd:ResourceType>10</rasd:u8"

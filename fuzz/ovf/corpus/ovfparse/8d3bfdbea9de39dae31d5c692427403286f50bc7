@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://schemas" xmlns:ovf="httpvf/envelope/0" xmlns:rasd="http://schemas.dmtf.org/wbem/Wscim/1/cim-schema/2/CIM_ResourceAllocatoinSettingData" xmlns:vmw="http://www.vmware.com/schema8ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="122"/></References>
+  <DiskSection><Disk ovf:capacity="16" ovf:capacileRef="file0"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+     <vmw:Config ovf:required="false" vmw:key="firmware" vmw:value="efi"/>
+>
+      <vmw:Config ovf:required="false" vmw:lue="efi"/>
+      <vmw:Config ovf:required="false" vmw:key="bmas.dmtf.org/oer3xLinux64Guest">
+   </.0"?>
+<EnVv

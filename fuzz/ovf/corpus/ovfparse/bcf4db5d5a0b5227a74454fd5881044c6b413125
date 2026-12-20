@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscimovf:capacityAllocationgData">
+  <References><File ovf:href="only.vmdk" ovf:id="f0"/></References>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>52:54:00:00:02:03</rasd:MACAddress><rasd:ResourceType>10</rasd:ResourceType></Item>
+ wardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>52:54:00:01:02:03</rasd:MACAddress><rasd:ResourceType>10</rasd:ResourceType></Item>
+  </VirtuatualHardwareSection></VirtualSystem>
+</Envelope>

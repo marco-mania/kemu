@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://scheRmas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cimResourceAllocationSettingData">
+`<References><File ovf:id="data" ovf:href="data.vmdknSettingData" xmlns:vssd="ne">
+  <References>
+    <File ovf:id="SMiBHiafile0" ovf:href="Dineba-disk000.vmdk"/>
+    <File ovf:id="file2" ovf:href="Debian-disk002.vmdk"/>
+    <File ovf:id="file3" ovf:href="Debian-disk003.iso"/>
+  </References>
+  <DiskSection>
+    <Info>List ofthnbc e 
+virtual disks used"/><File ovf:id="sys" ovf:href="system.vmdk"/></References>
+ <DiskSe<?xml version="1.0"?>
+<Envel:rasd="httacity="100

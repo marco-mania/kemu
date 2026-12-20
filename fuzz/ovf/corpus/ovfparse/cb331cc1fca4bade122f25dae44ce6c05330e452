@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="htingData">
+ <References><File ovf:id="f1" ovf:href="d.vmdk"/></References>
+ <DiskSection><Disk ovf:diskI="d1" ovf:fileRef="f1" ovf:capacity="9223372036854775807" ovf:capacityAllocationUnits="byte * 2^70"/>on>
+ <Virt>rg/wbem/wscim/1/cim-eitcon><Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="9223372036854775807" ovf:capacityAllocationUnits="byte * 2^70"/></DiskSectSystem>
+</Envelope>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF08"?>
+<Envelope xmlns="httpvf/envelope/1" xmlns:ovf="httpchema/orf">
+  <References><File ovfe="123"/></References>
+  <DiskSection> ovf:feRef="file1"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <Name>Epliγγγγcγγγγγγγγγγγγγγγance</Name>
+    <AnnotationSection>
+     <Referetion>
+  <><rasd:/AllV

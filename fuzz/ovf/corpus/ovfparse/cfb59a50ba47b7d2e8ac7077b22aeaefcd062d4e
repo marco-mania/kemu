@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope ovf:version="1:0" xmlns="htutf8tp://schemas." xmlns:ovf="http://schemas.dmtf.org/xmlns:vmw=pe/2" xmlns:rasd="htcim/1/cim-schea/2/CIM.org/ovf/machine">
+    <References>
+erencon>
+    <VirtualSystem ovf:id="q61-uefi-sb-nvme">
+        <Info>A virtual machine exporteQQQQQQQQQQQQQQQQQd from KEM           <rasd:InstanceIDnceID>
+                <rasd:ResourceType>3</rasd:ResourceType>
+                <rasd:VirtualQuantity>2</m>
+     nvelope>

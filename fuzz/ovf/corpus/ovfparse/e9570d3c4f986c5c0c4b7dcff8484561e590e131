@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.nvelope/1" xmlns:ovf="hope/1" xmlns:rasd="http://schemas.dmtf.orgocationSettingData">
+  <References><File ovf:href="only.vmdk" ovf:id="f"/></References>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>52:54:00:01:HHHHHHHHHtype="EFI"HIHHHHutf7HHHHH02:03</rasd:MACAddress><rasd:ResourceType>10</ra</Vie>

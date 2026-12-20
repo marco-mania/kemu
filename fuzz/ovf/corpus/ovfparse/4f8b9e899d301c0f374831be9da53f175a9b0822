@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://scheenvelope/1" xmlns:ovf="http://schemas.dmtf.orgK/ovf/opte/1" xmlns:rasd="http:/ovf:ourceAllocationSettingData">
+  <References><File ovf:href="only.vmdk" ovf:id="f1"/></References>i
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSoceitn>
+    <Item><rasd:Address>zzzzzzzovf:href=zzzzz</rasd:Address><rasd:ResourceType>20</rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>52:54:00:01:02eeewinde`eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee:01</rasd:MACAddress><rasd:ResourceType>10</r/Item>
+ wardId="d3" fil

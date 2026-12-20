@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<efielope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf://schemas.dmtf.org/wbchema/ovf">
+  <References><File ovf:href="appliance-qtf8disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>
+tion>
+  <VirtualSystem ovosType="other3xLinux64Guest">
+      $<Info>Th/e kind omkns="http://schemf5:knces>" vmw:key="firmware" vm<EthdrnetPortItem>   rBootEem/CIM_ResoeAllomcctai/0/cim-sc/CI)_ResoeAllocatio<EthdrnetPortItem>   rgs.efope/iSecureBottin" est$ operd="false" vmw:key="f las"evmw:key="firmware" vm<EthdrnetPortItem> est$ operd="false" vmw:key="firamwre" vm<EthdrnetPortItem>   rg/ovotEna=b2" xledml" vmw

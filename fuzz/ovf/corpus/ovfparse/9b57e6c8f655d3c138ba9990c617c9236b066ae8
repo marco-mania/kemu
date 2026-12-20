@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<ovf:Envelope xml:lang="en-US" xmlns:ovf="http:///ettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+    <ovf:File ovf:id="file1" ovf:href="old-disiskSection_Type">
+    <ovf:Info>List of the virteal disks used in the package</ovf:Info>
+    <ion>
+  <ovf:Content xsi:type="ovf:VirtualSystem_Type" ovf:id="Old Appliance">
+    <ovf:Info>A virtualreement for the virtual ovf:Info>
+ on>
+    <ovf:Section xsi:type="ovf:OperatsSginytemSection_Type" ovf:id="36">
+      <ovf:Info>Tf installed guest e requirem
+ on>
+    <ovf:Section xsi:type="ovf:OperatsSginytemSection_Type" ovf:id="36">
+      <ovf:Info>Tf installe:Content>
+</ovf:Envelope>

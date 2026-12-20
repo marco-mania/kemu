@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/eingData">
+ <Reefiferencesces>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f1"/><Disk ovf:diskId="d2" ovf:fileRef="f2"/></DiskSection>
+ <VirtualSystem ovf:id="pttp://ettigatnaD">
+ <References><File ovf:id="f1" ovf:href="disk.vmdk.gz47483648"/></References>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f!"/><Disk ovf:rasd="http://schemas.dmtf.org/wbem/AlliotaconSettingData">
+ <References><File ovf:mdk"/><File ovfystem>
+</Envelope>

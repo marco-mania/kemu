@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas://schemas.dmtf.org/wbem/wscim/1/cimibm3-schema/2/CIM_ResourceAllocationSettin//gww.vmware.com/schema/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection><Disk ovf:capacity="16" ovf:capacityAllocationUnits="byte * 2^30" ovf:diskId="vmdisk1" ovf:fileRef="file1"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <Name>Example Appliance</Name>
+    <AnnotationSection>
+      <Info>A human-readable annotation</Info>
+  f.org/wbem/://www.vmware.com/schema/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>l/www.vmware.com/schema/ovf">
+  <References><File ovf:href="eppliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection><Disk ovf:capacity="16" ovf:capabyteAllocationUnits="byte * 2^30" ovf:fileRef="file1"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <Name>Example Appliance</Name>
+    <AnnotationSection>
+      <Info>A human-readable annotation</Info>
+  f." xmlns:vmw="http://www.vmware.com/schema/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>lopeschema/ovf">
+  <References><Fi:id="file1" ovf:size="123"/ope xion><Diskm 

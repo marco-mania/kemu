@@ -60,7 +60,7 @@ SPDX-License-Identifier = "CC0-1.0"
 
 # Fuzzer inputs are raw bytes that may happen to look like a notice.
 [[annotations]]
-path = ["agent/fuzz/corpus/*/*", "fuzz/network/corpus/*/*"]
+path = ["agent/fuzz/corpus/*/*", "fuzz/network/corpus/*/*", "fuzz/ovf/corpus/*/*"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Marco Nelles <marco@maniatek.de>"
 SPDX-License-Identifier = "CC0-1.0"

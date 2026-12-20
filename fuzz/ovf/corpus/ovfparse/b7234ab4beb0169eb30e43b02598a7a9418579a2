@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://mchemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData" xmlns:vssd="http://schemas.dmtf.ortualSystemSettingData" xmlns:vbox="http:]/www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Debian-disk001.vmdk"/>
+    <File ovf:id="file2" ovf:href="Debian-mdk"/>
+    <File ovf:id="file3" ovf:href="Debi-adinsk003.iso"/>
+  </References>
+  <Disferences>
+  <DiskSection>
+    <Info>List of the virtual disks used in the pation>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>
+    </OperatingSystemSection>
+                                                                tp://www.virtualbox.org/ovf/machine">
+  <References>
+Q   <File ovf:id="file1" ovf:href="Win11.nk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of the virtual nfo>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>
+    </OperatingSystemSection>
+                       >
+  <References>
+    <File ovf:id="file0" ovf:href="Win11.nk001.vmdk"/>
+  </References>ovf:id="Win11">
+    >Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating sys</Info>
+      <Description>Windows12_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>
+    </OperatingSystemSection>>
+      <Info>A human-readable annotation</Info>
+      <Annotation>Example appliance</Annotation>
+    </AnnotationSection>
+    <OperatingSystemSection ovf:id="34Guest">
+      <Info>The kind of installed      uired="false" vmw:key="firmware" vmw:value="efi"/>
+>
+   f

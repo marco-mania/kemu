@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="httCIM_ResourceAllocationSettingData" xmlns:vssd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_VirtualSystemSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:vbox="http://www.vxmlns:ovf=org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nvram" ovf:size="540672"/>
+    <File ovf:ime="NAT">
+      <DescrbootOptions.efiSecureBootEnabledhction>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11_64</vbox:OSType>
+    </OperatingSystemSection>
+    <VirtualHardwaseSection>
+      <vssd:ElementName>Virtual Hardware Family</vssd:ElementName>
+        <vssd:InstanceINetworkSection>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Windows11_64</Description>
+      <vbox:OSType ovf:required="false">Wind:VirtualSystemaaaaaaaaaaaaaaaaa </Adapter>
+        </Network>
+      </Hardware>
+    </vbox:Machine>
+  </VirtaaaaaaaualSystaaaaaaaaaaaaaaaaaaaaaaaBBBem>
+</EnvelBB
+ope>

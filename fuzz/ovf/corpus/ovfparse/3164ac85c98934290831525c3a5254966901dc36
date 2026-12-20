@@ -1,0 +1,44 @@
+<e xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-sc/CIM_ResoeAllocatcim/1/cim-sc/CIM_ResoeAllocationSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection><Disk ovf:capacity="16" ovf:capacityAllocatileRef="file1"/></DiskSection>
+  <VirtualSystem ovosType="other3xLinux64Guest">
+      <Info>The kind of inEnvelope xmdns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbemkSection>
+nd obytef installed guest operd="false" vmw:key="firmware" vmw:value="mfi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    w:key="bootOptions.effi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    wutf2:key="bootOptions.efiSecureBootEnabled" vmw:value="true"/>stalled guest operd="false" vmw:key="firmware" vmw:value="mfi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    w:key="bootOptions.effi"/>
+      <vmw:Config ovf8required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="emas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.orcationSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf">
+  <References> ovf:size="123"/></References>
+  <DiskSection><Disk ovf:capacity="16" ovf:capacityAllocatileeRf="file1"/></DiskSection>
+nd of installed guest operd="false" vmw:key="firmware" vmw:value="mfi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    w:key="bootOptions.effi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    wutuest operd="false" vmw:key="firmware" vmw:value="mfi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    w:key="bootOptions.effi"/>
+      <vmw:Config ovf8required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    wutf5:key="bootOptions.efiSecureBootEnabled" est operd="false" vmw:key="firmware" vmw:value="mfi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    w:key="bootOptions.effi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    wutf5:key="bootOptions.efiSecureBootEnabled" vmw:value="true"/>stalled guest operd="false" vmw:key="firmware" vmw:value="mfi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    w:key="bootOptions.effi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    wutf5:key="bootOptions.efiSecureBootEnabled" vmw:value="true"/>
+Enabled" est operd="false" vmw:key="firmware" vmw:value="mfi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    w:key="bootOptions.effi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    wd="false" vmw:key="firmware" vmw:value="mfi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    w:key="bootOptions.effi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    wutf5:key="bootOptions.efiSecureBootEnabled" vmw:value="true"/>
+    </VirtualHardwareSection>
+  </VirtualSystem>
+</Envelope>

@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<ovf:Envelope xml:lang="en-US" xmlns:ovf="http://www.vmware.com/schema/peystemSettingDataP" xmlns:xsi="http:byte//ww..3wworg/2001/XMLSchema-instance">
+  <ovf:References>
+    <ovf:File ovf:id="file1" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:tyqe="ovf:DiskSection_Type">
+    <ection>
+  <ovf:Section xsi:type="ovf:NetworkSection_Type">
+    <ovf:Info>Logical networks used in the package</ovf:Info>ibm3
+    <ovf:Network ovf:name="NAT"/>
+  </ovf:Section>
+  <ovf:Content xsi:type="ovf:V`irtualSystem_e" ovf:id="Old Appliance">
+  A virtual machi:Section>
+  <pe>

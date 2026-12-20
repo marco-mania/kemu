@@ -23,12 +23,13 @@ build=${BUILD:-$root/build-fuzz}
 cxx=${CXX:-clang++}
 
 # A project is a CMake project next to the code its targets fuzz.
-projects="wireformat network"
+projects="wireformat network ovf"
 
 project_dir() {
     case $1 in
     wireformat) echo "$root/agent/fuzz" ;;
     network) echo "$root/fuzz/network" ;;
+    ovf) echo "$root/fuzz/ovf" ;;
     esac
 }
 
@@ -37,6 +38,7 @@ project_targets() {
     case $1 in
     wireformat) echo "decodebody framereader roundtrip" ;;
     network) echo "netstack" ;;
+    ovf) echo "ovfparse" ;;
     esac
 }
 
@@ -45,6 +47,7 @@ project_sources() {
     case $1 in
     wireformat) echo "$root/agent/common/wireformat.cpp" ;;
     network) echo "$root/src/utils/dhcpserver.cpp $root/src/utils/dnsserver.cpp $root/src/utils/gatewayresponder.cpp" ;;
+    ovf) echo "$root/src/utils/ovfparser.cpp" ;;
     esac
 }
 
@@ -54,6 +57,7 @@ describe() {
     framereader) echo "FrameReader, agent/common/wireformat.cpp" ;;
     roundtrip) echo "encodeFrame() and FrameReader, agent/common/wireformat.cpp" ;;
     netstack) echo "gateway responder, DHCP and DNS server, src/utils/" ;;
+    ovfparse) echo "OvfParser, src/utils/ovfparser.cpp" ;;
     esac
 }
 
@@ -68,6 +72,7 @@ dict() {
     case $1 in
     decodebody | framereader) echo "-dict=$build/wireformat/seeds/agent.dict" ;;
     netstack) echo "-dict=$build/network/seeds/net.dict" ;;
+    ovfparse) echo "-dict=$build/ovf/seeds/ovf.dict" ;;
     esac # roundtrip: its input is not CBOR
 }
 

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.orgv//eofnvelope/1" xmlns:ovf="hlo1">
+  <References>
+    <File ovf:`id="f1" ovf:href="vm.nvram"/>
+    <File ovf:id="f1" ovf:href="vm-disk1.vmdk"/>
+  </References>
+  <DiskSection>
+  Ref="f2" ovf:for
+  </DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <Info>vm</Info>
+  </VirtualSystem>
+</Envelope>

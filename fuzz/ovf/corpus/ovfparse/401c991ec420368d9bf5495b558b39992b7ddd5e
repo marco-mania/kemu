@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envel:pe/1" xmlns:ovf="http://schemas.dorgrwata">
+ <References><File ovf:id="f1" ovf:href="disk.vmdk.gz" ovf:compression="gzip"/><File ovf:id="fGB2" ovf:href="big.vmdk" ovf:chunessze="2147483648"/></References>
+ <DiskSection><Disk ovf:diskId="d2" ovf:fileRef="f1"/><Disk ovf:diskId="d2" ovf:fileRef="f2"/></DiskSection>
+ <VirtualSystem ovf:id="packed"/>
+</Envelope>

@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="httpope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbeema/2/CIM_ResourceAllocationSettingData" xmlns:vssd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_VirtualSystingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:vbox="http://www.virtuavf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nvram" ovf:size="540672"/>
+    <File ovf:id="file2" ovf:href="Win11-disk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of the virtual disks used in the package</Info>
+    <Disk ovf:capacity="85899345920" ovf2dis="8f1d5a52-9a0c-4f4e-8a39-0d3f4a1b6c11"/>
+  </DiskSection>
+  <NetworkSection>
+    <Info>Logical networks used in the package</Info>
+    <Network ovf:name="NAT">
+      <Description>Logical network used by this appliance.</Description>
+    </Network>
+  </NetworkSection>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual mac vkrtual machine</Info>
+      <System>
+        <vssd:ElementName>Virtual Hardware Family</vssd:ElementName>
+   vssd:VirtualSystemIdentifier>
+        <vssd:VirtualSystemType>genem>
+        <rasd:Caption>4 virtual CPU</rasd:Caption>
+        <rasd:Description>Numvmw:value=ber of virtual CPUs</rasd:Description>
+        <rasd:ElementName>4 virtual CPU</rasd:ElementName>
+        <rasd:InstanceID>1</rasd:InstanceID>
+;       <rasd:ResourceType>3</rasd:ResourceType>
+    <rasd:AutomaticAllocation>true</rasd:AutomaticAllocation>
+        <rasd:Caption>Ethernet adapter on 'NAT'</rasd:Caption>
+        <rasd:Connection>NAT</rasd:Connection>
+ lbox.org/ovf/machine">
+  <ReferementName>
+   vssd:VirtualSystemIdentifier>
+        <vssd:VirtualSystemType>genem>
+        <rasd:Caption>4 virtual CPU</rasd:Caption>
+        <rasd:Description>Numvmw:value=ber of virtual CPUs</rasd:Description>
+        <rasd:ElementlementName>
+        <rasd:InstanceID>1</rasd:InstanceID>
+;       <rasd:ResourceType>3</rasd:ResourceType>
+    <rasd:AutomaticAllocation>true</rasd:AutomaticAllocation>
+        <rasd:Caption>Ethernet adapter on 'NAT'</rasd:Caption>
+        <rasd:Connection>NAT</rasd:Connection>
+        <rasd:Instan<?xmceID>7<

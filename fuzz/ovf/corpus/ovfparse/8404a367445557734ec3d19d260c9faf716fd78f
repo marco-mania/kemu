@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<Envelope xmlns="httrg/ovf/envelope/1" xmlns:ovf="elope/1">
+  reen
+s>c  <DiskSection>
+    <Info>disks</Info>
+    <Disk ovf:capacity="1048576" ovf:rmat="x"/>
+    <Disk okRef="f2" ovf:fo="x"/>
+  </DiskSection>
+  <VirtualSystem ovf:di="vm">
+    <Info>vm</Info>
+  </VirtualSystem>
+</Envelope>

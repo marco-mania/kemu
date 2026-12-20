@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<Envelope xmlns="httpope/1" xmlns:ovf="http://socatio">
+ <References><File ovf:id="f2" ovf:href="disk.vmdk.gz" ovf:compression="gzip"/><File id="f2" ovf:href="fig.vmdk" ovf:chunkSize="2148"/></References>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fiskId="d2" ovf:fileRef="f2"/></DiskSection>
+ <VirtualSystem ovf:id="packed"/>/envelope/0" xrences>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f2"/><Disk ovf:diskId="d2" ovf:fileRef="f2"/></DiskSection>
+ <VirtualSystem ovf:id="packed"/>
+</Envelope>

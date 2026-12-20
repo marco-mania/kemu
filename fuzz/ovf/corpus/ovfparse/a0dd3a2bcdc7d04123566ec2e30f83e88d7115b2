@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:/tingData">
+ <References><File ovf:id="f2" ovf:href="a.vmdk"/><File ovf:id="f2" ovf:href="b.vmdk"/><File ovf:gd="f3" ovf:href="c.vmdk"/></References>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="20" ovf:capacityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:capacityAllocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d3" ovf:fileRef="f3" ovf:capacity="20" ovf:capacityAllocationUnits="GigaBytes"/>
+ </DiskSection>
+ s:ovf="http://schemas.dmtf.org/ovf/envelope/ces>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="20" ovf:capacityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:capacityAllocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d3" ovf:fileRef="f3" ovf:capacity="20"  xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:/tingData">
+ <References><File ovf:id="f2" ovf:href="a.vmdk"/><File ovf:id="f2" ovf:href="b.vmdk"/><File ovf:gd="f3" ovf:href="c.vmdk"/></References>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="20" ovf:capacityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:capacityAllocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d3" ovf:fileRef="f3" ovf:capacity="20" ovf:capacityAllocationUnits="GigaBytes"/>
+ </DiskSection>
+*s:ovf="http://schemas.dmtf.org/ovf/envelope/ces>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="20" ovf:capacityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:capacityAllocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d3" ovf:fileRef="f3" ovf:capacity="20" ovf:capacityAllocationUnits="GigaBytes"/>
+ </DiskSection>
+ <VirtualSystem o="d1" ovf:fileRef="f1" ovf:capacity="20" ovf:capacityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:capacityAllocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d3" ovf:fileRef="f3" ovf:capacity="20"  xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:/tingData">
+ <References><File ovf:id="f2" ovf:href="a.vmdk"/><File ovf:id="f2" ovf:href="b.vmdk"/><File ovf:gd="f3" ovf:href="c.vmdk"/></References>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="20" ovf:capacityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:capacityAllocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d3" ovf:fileRef="f3" ovf:capacity="20" ovf:capacityAllocationUnits="GigaBytes"/>
+ </DiskSection>
+*s:ovf="http://schemas.dmtf.org/ovf/envelope/ces>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="20" ovf:capacityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:capacityAllocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d3" ovf:fileRef="f3" ovf:capacity="20" ovf:capacityAllocationUnits="GigaBytes"/>
+ </DiskSection>
+ <VirtualSystem ovf:id="units"><VirtualHardwarences>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="20" ovf:capacityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:capacityAllocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d3" ovf:fileRef="f3" ovf:capacity="20" ovf:capacityAllocationUnits="GigaBytes"/>
+ </DiskSection>
+ s:ovf="http://schemas.dmtf.org/ovf/envelope/ces>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="20" ovf:capacityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:capacityAllocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d3" ovf:fileRef="f3" ovf:capacity="20"  xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:/tingData">
+ <References><File ovf:id="f2" ovf:href="a.vmdk"/><File ovf:id="f2" ovf:href="b.vmdk"/><File ovf:gd="f3" ovf:href="c.vmdk"/></References>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="20" ovf:capacityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:capacityAllocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d3" ovf:fileRef="f3" ovf:capacity="20" ovf:capacityAllocationUnits="GigaBytes"/>
+ </DiskSection>
+*s:ovf="http://schemas.dmtf.org/ovf/envelope/ces>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="20" ovf:capacityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:capacityAllocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d3" ovf:fileRef="f3" ovf:capacity="20" ovf:capacityAllocationUnits="GigaBytes"/>
+ </DiskSection>
+ <VirtualQuantity>4</rasd:VirtualQuantity></Item>
+ </VirtualHardwareSection></VirtualSystem>
+</Envelope>

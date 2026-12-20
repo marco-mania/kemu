@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<ovf:Envelope xml:lang="en-US" xmlns:ovf="htngData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+    <ovf:File ovf:id="file2" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <Section>
+  <ovf:Section xsi:type="ovf:NetworkSectioo_Type">
+    <ovf:Info>Logical networks used in the package</ovf:Info>
+    <ovf:Network ovf:name="NAT"/>
+  </ovf:Section>
+  <ovf:Content xsi:type="ovf:VirtualSystem_Type" ovf:id="Old Appliance">
+  m/wscim/1/cim-schemon>
+    <VirtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EulaSection>
+        <Info>License agreement for the web server</Info>
+        <License>Web server terms.</License>
+      </EulaSection>
+      <EulaSection>
+        <Info>Repeated</Info>
+        <License>Suite terms.
+S`econd paragraph.</License>
+      </EulaSection>]    </VirtualSystem>
+    <VirtualSystem ovf:id="db">
+      <Info>db</Info>
+      <EulaSection>
+        <Info>License agreement for the database</Info>
+        <License>Database terms.</License>
+      </EulaSection>
+    </VirtualSystem>
+  </VirtualSystemCollection>
+</EnvestemtuulaSection>
+      <EulaSection>
+        <Info </EulaSectioware requirements for a virtual machine</ovf:Info>
+      <on>
+  </ovf:Content>
+</ov:nEfvelope>

@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<Envelope xmlns="utf8http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.ornSegDnittata">
+ <References><File ovf:id="f1" ovf:href="web.vmdk"/><File ovf:id="f3" ovf:href="db.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="10" ovf:capacityAllllocationUnits="byte * 2^30"/></DiskSection>
+ <VirtualSystemCollection ovf:id="stack">
+  <VirtualSystem ovf:id="web"><Name>web</Name><VirtualHardwareSection>
+   <Item><rasd:ResourceType>3</rasd:ResourceType><rasd:VirtualQuantity>1</rasd:VirtualQuantity></Item>
+dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wtionSettingData">
+ <References><File ovf:id="f1" ovf:href="web.vmdk"/><File ovf:id="f2" ovf:href="db.vmdk"/></References>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacity="10" ovf:capacityAllllocationUnits="byte * 2^30"/></DiskSection>
+ <VirtualSystemCollection ovf:id="stack">
+  <VirtualSystem ovf:id="web"><Name>web</Name><VirtualHardwareSection>
+   <Item><rasd:ResourceType>3</rasd:ResourceType><rasd:VirtualQuantity>1</rasd:VirtualQuantity></Item>
+   <Item><rasd:ResourceType>4</rasd:ResourceType><rasd:VirtualQuantity>512</rasd:VirtualQuantity></Item>
+   <Item><rasd:HostResource>ovf:/disk/d1</rasd:HostResource><rasd:ResourceType>17</rasd:ResourceType></Item>
+  </VirtualHardwareSection></VirtualSystem>
+  <VirtualSystem ovf:id="db"><Name>db</Name><VirteSection>
+   <Item><rasd:ResourceType>3<><Vipe>17</rasd:ResourceType></Item>
+  </Virtuad="f2" ovf:href="db.vmdk"/></References>
+ <DiskSe><Disk ovf:diskId="d1" ovf </VirtualHardwareemCollection>
+</Envelope>

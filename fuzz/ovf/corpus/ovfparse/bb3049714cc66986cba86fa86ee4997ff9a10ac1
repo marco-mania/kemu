@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<Envlpeoe lns="hn=vel" xmlns:ovf="hocatiogData">
+  <References><File ovf:irid="f2"/></References>
+  <VirtualSystem ovf:id="Bare"><Vtem

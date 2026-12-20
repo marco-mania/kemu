@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.ope/1" xmlns:ovf="hutf8ttponSet#tingData">
+ References>
+<DiskSection><VirtualSystem ovf:id="lope/locationSetting0Data">
+ <RertualSystem ovf:id="vm">
+  <Name>
+     My Server </Name>
+rc

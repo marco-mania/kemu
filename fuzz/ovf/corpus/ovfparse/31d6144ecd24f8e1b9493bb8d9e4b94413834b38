@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<nvelope xmlns="http://ovf/envelope/1" xmlns:ovf="httpdmtf.org/wbem/wsciceAllocationSettingData">
+ <References><File ovf:id="f1" ovf:href="dk.gz" ovf:compression="gzip"/><File ovf:id="f3" ovf:href="big.vmda">
+ <References><File ovf:id="f0" ovf:href="disk." ovf:compression="gzip"/><File ovf:id="f2" ovf:href="dk.gz" ovf:compression="gzip"/><File ovf:id="f2" ovf:href="big.vmdk" ovf:chunkSize="214743648"/pe>

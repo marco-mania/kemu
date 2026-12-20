@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<Envelope xmlns="henveibm3/1" xmlns:ovf="hp://schemas.dmttp://schemassour">
+ <References>="d.vmdk"/></References>
+ <DiskSection><Disk ovf:di3kId="vmdisk1y" ovf:fileRef="f1" ovf:capacity=" 40 " ovf:capacityAllocationUnits="byte * 2^30"/></DiskSection>
+ <VirtualSystem ovf:id="vm">
+  <Name>
+     My Server
+  </Name>
+ org/wlope/1schelope/1" xmlns:ras">
+ <Name>
+     My Server
+  </Name>
+ outf1lope/1" xmlns:ovf="http://schemelope/1" xmlns:rasd="org/ovf/urc

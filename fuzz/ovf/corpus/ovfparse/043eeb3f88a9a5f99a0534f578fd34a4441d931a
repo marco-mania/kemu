@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="h/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/2" xmox="http://www.virtualbachine">
+  <References>
+    <File ovf:id="file1" ovf:href="Dek.gz" ovf:compression="gzip"/><File ovf:id="f2" ovf:href="big.vmdk" ovf:chunkSize="2147483648"/></References>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f1"/><DisMalope>

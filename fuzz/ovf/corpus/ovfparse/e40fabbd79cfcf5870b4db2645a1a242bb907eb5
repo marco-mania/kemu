@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="2.0" xml:lang="en-US" xmlns="httovf:href=p://schemas.dmtf.org/ovelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/evnel.ottiMLSchema-instance" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+    <FilSection>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>he kind of inirction>
+eSection>
+    <vbox:Machine ovf:required="false" version="1.20-linux" uuid="{0e2cd6a2-4utf8b0d-4c6e-9f6b-8a7f3b1c2d44}64">
+      <ovf:Info>Comflete mon>
+</I>

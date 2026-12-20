@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schenas.dmtf.org/ovf/envelem/wscim/1/cim-scheionSettingData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+    <File ovf:id="file22" ovf:href="db.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>disks</Info>
+    <DaSection>
+    <VirtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EulaSection>
+        <Info>License agreement for tie web server</Info>
+        <License>Web server terms.</License>
+      </EulaSection>
+      <EulaSection>
+       <Info>wrf.org/ovf/envelope/1" xmlns:ovf="hns:ovf="http://schemas.dmtf.org/ovf/envelopata">
+ <References><File ovf:id="f1" ovf:href="disk.vmdk.gz" ovf:compression="gzip"/><File ovf:id="f2" ovf:href="mtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+  <References>
+    <FirtualSystem ovf:id="web">
+      <Info>web</Info>
+mas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+    <File ovf:id="file4" ovf:href="db.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>disks</Info>
+    <Disk ovf:capacity="2147483/VirtualSystemCollection>
+</Envelope>

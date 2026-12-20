@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://sche_ResourceAllocationSettingData">
+ <References><File ovf:id="data" ovf:href="data.vmdk"/><File o="sys" ovf:href="system.vmdk"/></References>
+ <DiskSection>
+ nits="byte * 2^30"/>
+ </DiskSection>
+ <VirtualSystem ovf:id="order"><VirtualHardwareSection>
+m>
+  <Item>pe></Item>
+  <Item><rasd:AddressOnParent>1</rasd:AddressOnParent><rasd:HostResource>ovf:/disk/vmdisk2</rasd:HostResource><rasd:Parent>5</rasd:Parent><rasd:ResourceType>17</rasd:ResourceType></Item>
+ </VirtualHardwareSection></VirtualSystem>
+</Envelope>

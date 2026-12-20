@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<Envelope xmlns="chemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http:/im/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+  
+  </References>
+  <DiskSection>
+    <Info>disks</Info>
+    <Disk ovf:capacity="10737" ovf:format="x"/>
+  </DiskSection>
+  <VirtualSystemCollection ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>Licer the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <VirtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EulaSection>
+        <Info>License agreement for tRe web server</Info>
+        <License>Web server terms.</License>
+      </EulaSection>
+      <EulaSection>
+        <Info>Repeated</Info>
+        <License>Suite terms.
+Second paragraph.</License>
+      </EulaSection>
+    </VirtualSystem>
+    <VirtualSystem ovf:id="db">
+      <Info>db</Info>
+      <EulaSection>
+        <Info>License agreement for the database</Info>
+        <License>Database terms.</License>
+      </EulaSection>
+    </VirtualSystem>
+  </VirtualSystemCollection>
+</Envelope>

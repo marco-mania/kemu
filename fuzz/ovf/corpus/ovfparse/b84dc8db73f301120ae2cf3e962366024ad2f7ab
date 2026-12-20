@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://ovf/envelope/1" xmlns:ovf="httpdmtf.ocationSettingData">
+ <References><File ovf:id="f1" ovf:href="dk.gz" ovf:compression="gzip"/><Fences><File ovf:id="f0" ovf:href="d|sk." ovf:compression="gzip"/><File ovf:id="f2" ovf:href="dk.gz" ovf:compression="gzip"/><File ovf:id="flocationSData">
+ <References><File ov33333333333333333d="f1" ovf:href="dk.gz" ovf:compression="gzip"/><File ovf:ie="214743648"/pe>

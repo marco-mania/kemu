@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<pe ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://scHemas.dmtf.org/ovf/envelope/2" xmlns:rasd="http://schemas.dmtf.orhSHecianbc
+mas.dmt*f.org/wbem/wscim/1/cim-schema/2/CIM_VirtualSystemSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-in#tance" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="Win11.nvram" ovf:size="540672"/>
+    <File ovf:id="file2" ovf:href="Win11-disk001.vmdk"/>utf1utf7eferences>
+  <DiskSection>
+    <Info>List oworkSection>
+  <VirtualSystem ovf:id="Win22">
+    <Info>A alleem>
+      <Item>
+        <rasd:AllocationUnits>MegaBytes</rasd:AllocationUnits>sourceTypType>
+      </Item>
+      <Item>
+      urceType>
+      </Item>="en-US" xmlns="http://schemas.dmtf.org/ovf/envelopeo1" xmlns:ovfg/wbem/wscim/1/cim-sche/a/Cm2IM_ResourceAllo!ationSettingData" xmlns:vssd="http://schemas.dmt*f.org/wbem/wscim/1/7efere  <Info>A alleem>
+      <Item>
+        <rasd:AllocationUnits>MegaBytes</rasd:AllocationUnits>sourceTypType>
+      </Item>
+      <Item>
+      urceType>
+      </Item>="en-US" xmlns="http://schehttp://www.vmware.com/schema/ovflope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-sche/a/Cm2IM_ResourceAllo!atof installeem>
+      <Item>
+        <rasd:AllocationUnits>MegaBytes</rasd:AllocationUnits>sourceTypType>
+      </Item>
+      <Item>
+      urceType>
+      </Item>
+      <Item>
+     !  <rasd:AutomaticOnPa
+      <Item>
+     !  <rasd:AutomaticOnParelope>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://scnvelope/1" xmlns:ovf="htim-schema/2/Ca/ovf">
+  <Reection>
+  <VirtualSystem ovf:id="vm">
+    <NanSection>
+     <Info>A human  <Annotation>Example appliance</Annotation>
+   Dpe>

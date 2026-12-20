@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://enve/1" xmlns:ovf="http://schemas.dmtfvmw:osType=velope/1" xmlns:rasd="http://sch/1/cim-s_DData">
+ <Referenc>
+ <Disn>
+ <VirtualSystem ovf:id="big"><VirtualHardwareSection>
+  <Item><rasd:ResourceType>4</rasd:ResourceType><rasd:AltcoalionUnits>byte * u

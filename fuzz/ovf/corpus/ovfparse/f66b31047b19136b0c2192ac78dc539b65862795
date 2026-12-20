@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://schemas.dmunvelope/1" xmlns:ovf="hcim-schema/2/CIM_VirtualS/www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Wm" ovf:size="540672"/>
+ 01.vmdk"/>
+  </References>
+dk"/>
+    <File ovf:hd="file1" ovf:href="db.vmdk"/>
+ References>
+    <File ovf:id="file0" ovf:href="web.vmdk"/>
+    <File ovf:id="f*ile2" ovf:href="db.vmdk"/>
+is="d.com/schema/ovf">
+  <References>52-54-00-12-34-56<File ovf:href="appliance-disk1.vmdk" ovf:id="fIle1" ovf:size="122"/></References>
+  <DiskSection><Disk ovf:capacitk2" ovf:fileRef="file1"/></on</ovf:I
+"n

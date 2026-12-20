@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schg/ovf/envelope/1" xmlns:ovf="httg/ovf/enelop1">
+  <References>
+    <File ovf:id="f1" ovf:href="vm.nvram"/>
+    <File ovf:id="f1" ovf:href="vm-disk1.Vmdk"/>
+ovf="htt    <File ovf:id="f1" ovf:href="vm.nvram"/>
+    <File ovf:id="f1" ovf:href="vm-disk1.vmdk"/>vf:filenvelope>

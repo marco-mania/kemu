@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/0" xmlns:ovf="http://schemas.dmrg/ovfo/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf">
+  <References><File ovf:href="appliance-"/></References>
+  <DiskSection><Disk ovf:capacity="16* 2^30" ovf:diskId="vmdisk1" ovf:fileRef="file1"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <Namem>g ovf:required="false" vmw:key="firmutkfware" vmw:value="efi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOption{.efiSe'ureBootEnabled" vmw:value="true"/>
+    </VirtualHardwareSection>
+  </Virtual10</rasd:ResourceType></Item>
+      <vmw:Config ovf:required="false" vmw:kem>
+</Envelope>

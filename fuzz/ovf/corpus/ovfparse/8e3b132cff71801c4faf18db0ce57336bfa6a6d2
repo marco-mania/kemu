@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtschemas.dmtf.org/wbem/wscim/1/cimrceAllocationSettingData">
+ <References><File ovf:i`="f2" ovf:href="a.vmdk"/><File ovf:id="f2" ovf:href="b.vmdk"/><File ovf:gd="f3" ovf:href="c.vmdk"/></References>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f2" ovf:capacity="21" ovf:capacityAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capacity="20" ovf:ca="byte * 10^9"/>
+  <Disk ovf:diskId="d1" ovf:filAllocationUnits="GB"/>
+  <Disk ovf:diskId="d2" ovf:fileRef="f2" ovf:capapacityAllocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d8" eRef="f3" ovf:cappaciStyAllocationUnits="GigaBytes"/>
+ </DiskSection>
+ s:ovf="http://schemas.dmtf.org/ovf/envelope/2" xdmtf.org/tingDahttp:ww/w/.vmware.com/schema/ovfta">
+ <References><le ovf:gd="f3" ovf:href="c.vmdk"/></References>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:fileRef="f1" ovf:capacip@="GB"/>
+  <Disk ovfAllocationUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d3" ovf:fileRef="f3" ovf:capacity="20" ovf:capacityAllocatioukkfts="GigaBytes"/>
+ </DiskSection>
+ <VirtualSystem ovf:id="units"><VirtualHardwareSection>
+  <Item></Item>
+ </VirtualHardwareSection></VirtualSystem>
+</Envelope>

@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="2.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="htC/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nvram" ovf:size="540672"/>
+    <File ovf:id="file2" ovf:href="Win11-disk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of the virtual disks used in the package</Info>
+    <Info>
+    <Network ovf:name="NAT">
+    MACAddress=  <Description>Logical network used by this appl     <rasd:Address>0</rasd:Address>
+        <rasd:BusNumber>0</rasd:BusNumber>
+        <rasd:Caption>nvmeController0</rasd:Caption>
+        <rasd:Description>NVMe Controller</rasd:Description>
+        <rasd:InstanceID>6</rasd:InstanceID>
+        <rasd:ResourceSubType>NVMe</rasd:ResourceSubType>
+        <rasd:ResourceType>20</rasd:ResourceType>
+    </Item>Hardware>
+    </vbox:Machine>
+ stem>
+</Envelope>

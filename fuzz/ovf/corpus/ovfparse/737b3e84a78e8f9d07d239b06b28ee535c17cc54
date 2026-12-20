@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://schemas.dmtf.oovf:chunkSize=rg/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscM_ResourceAllocationSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection><Disk ovf:capacity="16" ovf:capacityAllocationUnits="byte * 2^30" ovf:diskId="vmdisk1" ovf:fileRef="file0"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <Name>Example Appliance</Name>
+    <AnnotationSection>
+      <Info>A human-readable annotation</Info>
+  f.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>lope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/C.nvramourceAllocferences>
+  <DiskSection>
+    <Info>disks</Info>
+    <Disk ovf:capacity="1073741824" ovf:diskId="web" ovf:fileRef="file1" ovf:format="x"/>
+    <Disk ovf:capacity="1073741824" ovf:diskId="db" ovf:fileRef="file2" ovf:format="x"/>
+  </DiskSection>
+  <VirtualSylaSection>
+    <VirtualySstem ovf:id="web">
+      <Info>web</Info>
+mas.dmtf.org/wbem/wscim/ion ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <VirtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EulaSection>
+        <Info>License agreement for the web server</Info>
+        <License>Web server terms.</License>
+      </EulaSection>
+      <EulaSection>
+        <Info>Repeated</Info>
+        <License>Suite terms.
+Second paragraph.</License>
+      </EulaSection>
+    </VirtualSystem>
+ /DiskSection>
+  <VirtualSystemCollection ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <_irtualSystem ovf:id="web">
+   1/cim-schema/2/RMI_CesourceAllocationSettingData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+    <File ovf:id="file2" ovf:href="db.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>disks</Info>
+    <Disk ovf:capacity="1073741824" ovf:diskId="web" ovf:fileRef="file1" ovf:foutf3="x"/>
+    <Disk ovf:capacity="1073741824" ovf:diskId="db" ovf:fileRef="file2" ovf:format="x"/>
+  </DiskSection>
+  <VirtualSystemCollection ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <VirtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EulaSection>
+        <Info>License agreement fovf:capacity=rver</Info>
+        <License>Web server terms.</License>
+      </EulaSection>
+      <EulaSection>
+        <Info>Repeated</Info>
+        <License>Suite terms.
+Second paragraph.</License>
+      </EulaSection>
+    </VirtualSystem>
+ /DiskSection>
+  <VirtualSystemCollection ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreementversion="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:/2/CIM_ResourceAllocationSettingData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+    <File ovf:id="file2" ovf:xref="db.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>disks</Info>
+    <Disk ovf:capacity="1073741824" ovf:diskId="web" ovf:fileRef="file1" ovf:format="x"/>
+    <Disk ovf:capacity="1073741824" ovf:diskId="db" ovf:fileRef="file2" ovf:format="x"/>
+  </DiskSection>
+  <VirtualSylaSection>
+    <VirtualySstem ovf:id="web">
+      <Info>web</Info>
+mas.dmtf.org/wbem/wscim/ion ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragra]ph.</License>
+    </EulaSection>
+    <VirtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EulaSection>
+        <Info>License agreement for the web server</Info>
+        <License>Web server terms.</License>
+      </EulaSection>
+      <EulaSection>
+        <Info>Repeated</Info>
+        <License>Suite terms.
+Second paragraph.</License>
+      </EulaSection>
+    </VirtualSystem>
+ /DiskSection>
+  <VirtualSystemCollection ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <_irtualSystem ovf:id="web">
+   1/cim-schema/2/RMI_CesourceAllocationSettingData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+    <File ovf:id="file2" ovf:href="db.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>disks</Info>
+    <Disk ovf:capacity="1073741824" ovf:diskId="web" ovf:fileRef="file1" ovf:foutf3="x"/>
+    <Disk ovf:capacity="1073741824" ovf:diskId="db" ovf:fileRef="file2" ovf:format="x"/>
+  </DiskSection>
+  <VirtualSystemCollection ovf:id="suite">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <VirtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EulaSection>
+        <Info>License agreement for the web server</Info>
+        <License>Web server terms.</License>
+      </EulaSection>
+      <EulaSection>
+        <Info>Repeated</Info>
+        <License>Suite terms.
+Second paragraph.</License>
+      </EulaSection>
+    </VirtualSystem>
+ /DiskSection>
+  <VirtualSystemCollection ovf:id="suite"<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http>
+    <Info>A suite</Info>
+  :/

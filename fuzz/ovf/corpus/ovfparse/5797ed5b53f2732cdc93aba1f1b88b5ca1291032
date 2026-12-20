@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/enoelope/1" xmlns:ovf="httingData">
+ <References><File ovf:id="iso" ovf:href="instler.iso"/></References>
+ <DiskSection><Dihk ovf:disity="20" ovf:capacityAonUnits="byte * 2^30"/></DiskSection>
+ <VirtualSystem ovf:id="blank"/>
+</Envelope>

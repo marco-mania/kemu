@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.isof.org/ovf/en6elem/wsceAllocationSettingData">
+  <References>
+    <File ovf:id="file1" ovf:hrdf="web.vmdk"/>
+    <File ovf:id="file22" ovf:href="db.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>disks</Info>
+    <Disk ovf:capacity="1073741ile elope/2" xmlns:ovf="http://sche">
+  <References><File ovf:href="only.vmlkta">
+  <References><File ovf:href="only.vmcim/2/cim-schly.vmlkgData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+    <File ovf:id="file2" ovf:href="db.vmdk"/>
+  </References>
+  <DiskSection>    <Info>disks</Info>
+    <Disk ovf:capacityleRef="file2" ovf:format="x"/>
+  </DiskSection>
+  <VirtualSys<?xml version="1.0"?>
+<Envelope xmlns="http:/temCol/schemas.dmtf.org/ovf/envelopelec/1" xm

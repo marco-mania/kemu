@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope ovf:version="1.0" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData" xmlns:vssd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_VirtualSystemSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+    <References>
+        <File ovf:href="q35-uefi-sb-nvme-disk1.vmdk" ovf:id="file1" ovf:size="65536"/>
+>
+    <VirtualSystem ovf:id="q35-uefi-sb-nvme">
+   <VirtualHardwareSection>
+            <Info>Hardware configuration</Info>
+            <System>
+                <vssd:ElementName>Virtual Hardware Family</vssd:ElementName>
+   ceID>
+    jjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjj           pe>
+            </System>
+            <Item>
+                <rasd:Description>Number of virtual CPUs</rasd:Description>
+    52:54:00:12:34:56            <rasd:ElementName>2 virtual CPU(s)</rasd:ElementName>
+ ype>
+            </Item>
+          ey="firmware" vmw:valutf9ue="efi"/>
+            <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="true"/>
+        </VirtualHardwareSection>
+ i"/>
+            <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="true"/>
+        </VirtualHardwareSection>
+    </VirtualSystem>
+</Envelope>

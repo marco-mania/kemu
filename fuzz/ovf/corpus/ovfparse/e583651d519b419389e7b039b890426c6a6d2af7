@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemasrg/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSeztingData">ection>
+  capacity="2>
+ <VirtualSystem ovf:id="order"><VirtualHardwareSection>
+  <Item>sourceT:Parent><rasd:ResourceType>e>

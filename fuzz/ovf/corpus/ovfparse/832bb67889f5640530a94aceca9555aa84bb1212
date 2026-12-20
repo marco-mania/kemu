@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://s/1" xmlns:ovf="http://schemas.df/envelope/1">
+  <References>
+    <File ovf:id="f1" ovf:href="vm.nvram"/>
+    <File ovf:i="vm-disk1.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>disks</Info>
+  skId="d2"x"/>
+  </DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <Info>vm</Info>
+  </VirtualSystem>
+</Envelope>

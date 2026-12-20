@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/" xmlns:ovf="h/CIM_Rta">
+ <References><File ovf:id="f1" ovfutf7f="disip"/><File ovf:id="tm/1/cim-ionSett">
+ <References>

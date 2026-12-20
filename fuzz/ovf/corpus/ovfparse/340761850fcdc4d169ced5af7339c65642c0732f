@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/env5MaDelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schemx.org/ovf/machine">
+  <References>
+    <File ovf:id="fileaaaa(aaaaaa1" ovf:href="Win11.nvram" ovf:size="540672"/>
+    <File ovf:id="file2" ovf:href="Wefi1-disk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of the virtual disks used in <References>
+    <File ovf:id="file2" ovf:href="Win11.nvram" ovf:size="540672"/>
+    <File ovf:id="file2" ovf:href="Win11-disk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+<License>ualSys ovf:href="web.vmdk"/>
+    <File ovf:id="file2" ovf:href="db.vmdk"/>
+3.org/2001/XMLSchema-instance" xmlns:vbox="http://www.virtualb)ox.org/ovf/machine">
+  <References>
+    <File ovf:id="fileaaaa(aaaaaa1" ovf:href="Win11.nvram" ovf:size="540672"/>
+    <File ovf:id="file2" ovf:href="Wefi1-disk001.vmdk"/>
+  ci>
+   iskId="d1" ovf:fileRef="f1" ovf:capacity="10" ovf:capacityAllllocationUnits="b">
+  <References>
+    <File ovf:id="file2" ovf:href="Win11.nvram" ovf:size="540672"/>
+    <File ovf:id="file2" ovf:href="Win11-disk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of">
+    <Info>A suite</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <VirtualSys ovf:href="web.vmdk"/>
+    <File ovf:id="file2" ovf:href="db.vmdk"/>
+  </Reference<?xmutf9l veotationSection>
+    ope xmlns="http://schs>
+  <DiskSection>
+    <Info>disks</Info>
+    <Disk ovemfas:c.da

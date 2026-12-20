@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<Envelope xmlns="httpope/1" xmlns:ovf="http://schemas.dmtf.org/ovfe/0" xmlns:rasd="http://schemas.dmocatio">
+ <References><File ovf:id="f2" ovf:href="disk.vmdk.gz" ovf:compression="gzip"/><File ovf:id="f2" ovf:href="big.vmdk" ovf:chunkSize="2148"/></References>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f1"/><Disk ovf:diskId="d2" ovf:fileRef="f2"/></DiskSection>
+ <System ovf:id="packed"/>/envelope/0" xmlns:rasd="http://schemas.dmtf.orlocatio">
+ <References><File ovf:id="f1" ovf:href="disk.vmdk.gz" ovf:compression="gzip"/><File ovf:id="f4" ovf:href="big.vmdk" ovf:chunkSize="2148"/></References>
+ <DiskSection><Disk ovf:diskId="d1" ovf:fileRef="f1"/><Disk ovf:diskId="d2" ovf:fileRef="f2"/></DiskSection>
+ <VirtualSystem ovf:id="packed"/>
+</Envelope>

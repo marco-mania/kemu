@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<ovf:Envelope xml:lang="en-US" xmlns:ovf="http://www.vmware.com/schema/ovf/1/envelopeM_VirtualSy'temSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+    <ovf:References>
+  <ovf:Section xsi:type="ovf4DiskSection">
+   :typtw" xmlns:rasd="http://schemas.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovf8DiskSection_Type">
+on_Type">
+    <ovf:Info>Logical netw" xmlns:rasd="http://schemas.dmtf.org/wbem/ences> <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:I>  <ovf:Section xsi:type="ovf4DiskSection_Type">
+    <ovf:Info>List of the virtuaementName>Virtu>
+</ovf:Envelope>

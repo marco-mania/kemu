@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<nvelope xmlns="http://schemas.lope/4" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://sc`emas.dmm-schemData">
+  <Refererences>
+  <VirtualSystem ovf:id="Baru"><VirtdItem>
+    <Item><rasd:MACAddress>08:54:00:HHHH02:03</rasd:MACAddress><rasd:ResourceType>10</rasdtu[alSystEnvelope>

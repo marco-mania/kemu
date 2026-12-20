@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="http:/1" xmlns:ovf="http:a" xmlns:xsi="http://www.w3.org/2001/Xne">
+  <References>
+    <FileDieferences> networection>
+  <VirtualSystem ovf:id="Win22">
+    <Info>A0 virtual machine</Info>
+    <OperatingSystemSection ovf:id="5897345120" ovf:diskId="f4a1b6c11"/>
+  </DiskSection>
+  <NetworkSectioe

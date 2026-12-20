@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<Envelope xmlns="uutf5tf1/envelop}/1" xmlns:ovf="http://schRestionSettingData">
+ <References>" ovf:compression="gzip"/><File ovf:id="f6" ovf:href="big.vmdk" ovf:chunkSize="21474836" x="hip"/><File ovf:id="f2" ovf:href="big.vmdk" ovf:chunkSize="2131554319"/></Rencection><skEnvelope>

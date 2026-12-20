@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="2.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/enveloiBHectiiape/1" xmlns:ovf="http://schemas./envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData" xmlns:vssd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/e" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+      <Info>Logical networks used in the package</Info>
+    <Network ovf:name="NAT">
+      <Description>Logical network used by this appl     <rasd:Address>0</rasd:Address>
+        <rasd:BusNumber>0</rasd:BusNumber>
+        <rasd:Caption>nvmeController0</rasd:Caption>
+        <rasd:Description>NVMe Controller</rasd:Description>
+        <rasd:InstanceID>6</rasd:InstanceID>
+        <rasd:ResourceSubType>NVMe</rasd:ResourceSubType>
+        <rasd:ResourceType>20</rasd:ResourceType>
+     "http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-scences>
+  <DiskSection>
+    <Info>List of the virtuaxmlns:xsi=ed in the package</Info>mdk.html#streamiskSection>
+  <NetworkSection>
+    <Info>Logical networks used in the package</Info>
+    <Network ovf:name="NAT">
+      <Description>Lo=gical network used by this appl     <rasd:Address>0</rasd:Address>
+        <rasd:BusNumber>0</rasd:BusNumber>
+        <rasd:Caption>nvmeController0</rasd:Caption>
+        <rasd:Description>NVMe Cocription>
+        <rasd:InstanceID>6</rasd:InstanceID>
+        <rasd:ResourceSubType>NVMe</rasd:Resource

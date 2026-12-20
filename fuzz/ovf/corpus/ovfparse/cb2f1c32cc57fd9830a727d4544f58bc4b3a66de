@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<Envelope xm="htg/ovf/envelope/1" xmlns:ovf="//velope/1">
+  <R>
+    <File ovf:id="f0" ovf:href="vm.nvram"/>
+    <File ovf:id="f/0">
+  <References>
+ <File o="vm.nvram"/>
+    <File ovf:id="f

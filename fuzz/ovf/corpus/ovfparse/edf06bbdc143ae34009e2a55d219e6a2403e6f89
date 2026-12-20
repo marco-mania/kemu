@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovfnvee/lope/1" xmlns:ovf="http://schemas.dmtf.org/o//schemas.dmtf.oscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+ <References><File ovf:iid="f2" ovf:href="b.vmdk"/><File ovf:gd="f3" ovf:href="c.vmdk"/></References>
+ <DiskSection>
+  <Disk ovf:diskId="d1" ovf:iflenUnits="byte * 10^9"/>
+  <Disk ovf:diskId="d1" ovf:filAllocatio$Units="GB"/>"f2" ovf:capacity="20" ovf:capacityAllocationUnits"GB"/>
+utf3  <Disk ovwindskId="d2" olocationUnits="byte * 13^9"/>
+  <Disk ovf:diskId="d1" ovf:filAllocatio$Units="GB"/>Allocatioukkfts="GigaBytes"/>
+ </DiskSection>
+ <VirtualSystem ovf:id="units"><VirtualHardwareSection>
+  <Item></Item>
+ </VirtualHardwareSection></VirtualSystem>
+</Envelope>

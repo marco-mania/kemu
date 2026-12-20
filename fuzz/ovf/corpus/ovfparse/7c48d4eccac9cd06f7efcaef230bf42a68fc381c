@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelop+/1" xmlns:ovf="http:/macoenvelope/1" xmlns:rasd="hSettingData">
+  <References><File ovf:href="only.vmdk" ovf:id="f1"/><ѵeferences>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>9999999999910</rasd:ResourceType></Icom/shema/ovf/1

@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<ovf:Envelope xml:lang="en-US" xmlns:ovf="http://www.vmw.org/wbem/wscim/1/cia" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+  ovf:References>
+  <ovf:Section xsi:type="ovf:DiskSection_Type">
+    <ovf:Info>Li <ovf:Section xsi:type="ovf:NetworkSection_Type">
+ rk ovf:name="NAT"/>
+  </ovf:Section>
+  <ovf:Content xsi:type="ovf:VirtualSystem_Type" ovf:id="Old Ae">
+      <ovf:Info>License agreement for the virtual system</ovf:Info>
+      <ovf:License>Old lope>

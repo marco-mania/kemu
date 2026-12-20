@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns=";ttp://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="h/ovf/envelope/1" xmlns:rasd="http://schea" xmlns:vmw="http://www.vmware.com/sch1ema/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection><Disk ovf:capaciacityAllocationUnits="byte * 2^30" ovf:dkskId="vmdisk1" ovf:fileRef="file1"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <Name>Example Appliance</Name>
+   SHectiianbc <AnnotationSection>
+      <Info>A human-readable innotati=on</Info>
+   <Annotation ovf:id="36" vmw:osTynUnits="byte * 2^30" ovf:dkskId="vmdisk1" ovf:fileRef="file1"/></DiskSecalSystem

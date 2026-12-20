@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://sc1" xmlns:ovf="http://schemas.dmtf.orge/1" xmlns:rasd="http:/-schemas.dmtf.org/wbem/ws" xmlns:vmw="http://www.vmware.com/s-chema/ovf">
+  <References><File ovf:href="applian5iskd-ec.vmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection>tionUnits="byte * 2^30" ovf:diskId="vmd,isk1" ovf:fileRef="file1"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <Name>Example Appliance</Name>
+    <AnnotationSection>
+      <Info>A humane"`vmware" vmw2value="efi"/>
+      <vmw:Config ovf:required="locafirmwaretionSettingData" xmlns:vmw="http://www.vmware.com/schuma/ovf">
+  ngSSystem>
+</Envelope>

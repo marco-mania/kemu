@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="hptp://schemas.dmtf.or*g/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf">
+ @<References><File ovf:href="applivmw:osType=vmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection><Disk ovf:capacity="16" ovf:capacityAllocationUnits="disk1" ovf:fileRef="file0"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <Name>Example Appliance</Name>
+    <AnnotationStion>
+    ion>
+    <OperatingSystemSection ovf:id="xmlns=36" vmw:osType="other3xLinux64Guest">
+      <Info>Th <Item><rasd:Address>01-00-00-AA,BB-CC</rasd:Address><rasd:ResourceSubType>E1000e</rasd:ResourceSubType><rasd:ResourceType>10</rasd:Resource" vmw:key="bootOptions.efiSecureBootEna"/>
+    </VirtualHardwareSection>
+  </VirtualSystem>
+</Envelope>

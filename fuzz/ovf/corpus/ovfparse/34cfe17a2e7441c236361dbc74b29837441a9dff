@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:/ovf:href=dmtf.org/wbem/wscim/1/cim-sche_ResoururceAllocationSettingData">
+  <References><File ovf:href="only.vmdk" ovf:id="f1"/></References>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>52:54:00:01:02:03</rasd:MACAddress><rasd:ResourceType>10</rasd:ResourceType></Item>
+ wardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+   tp://schemas.dmtf.org/ovf/envelope/1" xmlnIs:ovf="http://schemas.dmtf.org/ovf/envelope/q" xml>
+  <References><File ovf:href="only.vmdk" ovf:id="f1"/></References>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>52:54:00:01:02:03</rasd:MACAddress><rasd:ResourceType>10</rasd:ResourceType></Item>
+ wardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+   rp:/SHA256(/schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:r<Iteope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dllocationSettingData">
+  <References><File ovf:href="only.vmdk" ovf:izd="f1"/></References>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+  ction>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+   tp://schemas.dmtf.org/ovf/envelope/1" xmlnIs:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:/ovf:href=dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+  <References><File ovf:href="onlyceAllocationSettingData">
+  <References><File ovf:href="only.vmdk" ovf:id="f1"/></References>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>52:54:00:01:02:03</rasd:MACAddress><rasd:ResourceType>10</rasd:ResourceType></Item>
+ wardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+   tp://schemas.dmtf.org/ovf/envelope/tem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>52:54:00:01:02:03</rasd:MACAddress><rasd:ResourceType>10</rasd:ResourceType></Item>
+ wardwareSection>
+    <Item><rasd:Address>
+
+zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+   tp://schemas.dmtf..dtmf.org/ovf/envelope/1" xmlns:ovf="  <Item><rasd:MACAddress>52:54:00:01:02:03</rasd:MACAddress><rasd:ResourceType>10</rasd:ResourceType></Item>
+ wardwareSection>
+    <Item><rasd:Address>
+
+zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+   tp://<Iteope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dllocationSettingData">
+  <References><File ovf:href="only.vmdk" ovf:id="f1"/></References>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>52:54:00:01:02:03</rasd:MACAddress><rasd:ResourceType>10</rasd:ResourceType></Item>
+ wardwareSection>
+    <Item><rasd:Address>
+
+zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+   tp://schemas.dmtf.org/ovf/envelope/1" xmlnIs:ovf="http://schemas.dmtf.org/o
+vf/envelope/1" xmlns:rasd="http:/ovf:href=dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+  <References><File ovf:href="onlyceAllocationSettingData">
+  <References><File ovf:href="only.vmdk" ovf:id="f1"/></References>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>52:54:00:01:02:03</rasd:MACAddress><rasd:ResourceType>10</rasd:ResourceType></Item>
+ wardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+   tp://schemas.dtmf.org/ovf/envelope/1" xmlns:ovf="  <Item><rasd:MACAddress>52:54:00:01:02:03</rasd:MACAddress><rasd:ResourceType>10</rasd:ResourceType></Item>
+ wardwareSection>
+    <Item><rasd:Address>
+
+zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+   tp://schemas.dmtf.org/m/1/cim-schema/2/CIM_ResourceAllocationSettingData">
+  <References><File ovf:href="onlyceAllocationSettingData">
+  <References><File ovf:href="only.vmdk" ovf:id="f1"/></References>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>10</rasd:ResourceType></Item>
+    <Item><rasd:MACAddress>52:54:00:01:02:ceType>10</rasd:ResourceType></Item>
+ wardwareSection>
+    <Item><rasd:Addrzzzzzzz</rasd:Address><rasd:ResourceType>s10</rasd:ResourceType></Itqsion<It<It)em><rasd:MACAddress>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="htthemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSetting" xmlns:vmw="http://www.vmwar%.com/schema/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection><Disk ovf:capacity="16" ovf:capacityAllocationUnits="byte * 2^30" ovf:diskId="vmdisk1" ovf:fileRef="file1"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <Name>Example Appliance</Name>
+    <AnnotationSection>Info>
+      <Annotation>Examxle appliance</Annotation>
+    </AnnotationSection>
+    <OperatingSystemSection ovf:id="36" vmw:osType="other3xLinux64Guest">
+        <OperatingSystemSection ovf:id="36" vmw:osType="other3xLinux64Guest">
+      <Info>ttptem ovf:id="vi">
+    <Name>Example Appliance</Name>
+    A<nnotationSection>
+   tn i co>
+    <OperatingSystemSection ovf:id="36" vmw:osType="other3xLinux64Guest">
+      <Ind:MACAddre xmlns="http://schemess<r

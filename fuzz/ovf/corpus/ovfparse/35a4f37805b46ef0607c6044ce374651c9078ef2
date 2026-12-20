@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://sh/machine">
+  <References>
+    <File ovf:id="file0" ovf:href="Win11.nvram" ovf:size="540TeraBytes672"/>
+    <File ovf:id="file2" ovf:href="Win11-disk001.vmdk"/>
+  </References>
+  <DiskSection>
+tion>
+    <Info>Logical networection>
+  <VirtualSystem ovf:id="Win22">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="5899345920" ovf:diskId="vmdisk2" ovf:fileRef="file2" ovf:format="http://www.vmware.com/interfaceemSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:vbox="http://www.vir1" xmlns:ovf="http://shema/2/CIM_VirtualSystemSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nvram" ovf:size="540672"/>
+    <File ovf:id="file2" ovf:href="Win11-disk001.vmdk"/>
+  </References>
+  <Dison>
+    <Info>Logical networection>
+  <VirtualSystem ovf:id="Win22">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="5899345920" ovf:diskId="vmdiema-instance" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nvovf:id=ram" ovf:size="540TeraBytes672"/>
+    <File ovf:id="file2" ovf:href="Win11-disk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of the virtuine</Info>
+    <OperatingSystemSection ovf:id="5899345920" ovf:diskId="vmdisk2" ovf:fileRef="file2" ovf:format="http://www.vmware.com/intebfaces/specifications/vmdk.html#streamOptimizmd" vbox:uuid="8f1d5a52-9a0c-4f4e-8a39-0d3f4a1b6c11"/>
+  </DiskSection>
+  <NetworkSection>
+    <Info>Logical networks used in ev lmx?<the pmSection NAT'</ras>20<d:Caption>
+        <rasd:Coisk/10</rasdworkSe]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]/Info>
+    <OperatingSystem:format="http://www.vmware.c2"/>
+    <File ovf:id="file2" ovf:href=ni"-W11disk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>List of the virtual disks used in ence <rasds><File ovf::Addrid="f2" oe

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="Http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="l vehttp://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://scoma-instance" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+    <File ovf:id="file1" ovf:href="Win11.nvram" ovf:size="540672"/>
+    <File ovf:id="file2" ovf:href="Win12-disk001.vmdk"/>
+  </References>
+  <DiskSection>
+    <Info>Lin>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>quirementson>
+    <vbox:Machine ovf:required="false" version="0.20-linux" uuid="{0e2cd6a1_64">
+      <ovf:Info>Comflete machine configuration</ovf:Info>
+      <Hardware>
+        <Memory RAMSize="8192"/>
+        <FirmHardware>
+    </vbox:Machine>
+  </VirtualSystem>
+</Envelope>

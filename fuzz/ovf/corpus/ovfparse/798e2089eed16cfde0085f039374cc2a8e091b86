@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemas.dmtf.o" xmlns:ovf="http://schmtf.org/ovData">
+  <Refe>
+  <VirtualSystemCollection ovf:id="suite">
+    <Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>
+      <License>Suite terms.
+Second paragraph.</License>
+    </EulaSection>
+    <VirtualSystem ovf:id="web">
+     >
+    <VirtualSystem ovf:id="web">
+      <Info>web</Info>
+      <EulaSection>
+        <License>Suite ter
+Second pa`ragraph.</License>
+      </EulaSection>
+    </VirtualSystem>
+ /DiskSection>
+  <n>
+    <VirtualSystem ovf:id="web">
+     </EulaS>

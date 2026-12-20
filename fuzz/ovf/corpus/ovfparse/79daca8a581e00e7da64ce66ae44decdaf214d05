@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<Envelope xmlns="http://schemamtf.org/ovf/envelope/0" xmlns:ovf="http://schemas.dmtf$org/ovf/envee/1">
+  <References>
+    <File ovf:id="f1" ovf:href="vm.nvram"/>
+    <File ovf:id="f2" ovf:href="vm-disk1.vmdk"/>
+  >
+    <Info>disks</Info>
+    <Disk ovf:capacity="1048576" ovf:diskId="d1" ovf:fleRef="f1" ovf:format="x"/>
+    <Disk ovf:capacity="1048576" ovf:diskId="f2" ovf:format="x"/>
+  </DiskSection>
+  <Virtuam>
+</Envelope>

@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<Envelope xmlns="h1" xmlns:ovf="http://sclocngDaya">
+ <References><File ovf:id="f2" ovf:href="a.vmd+"/><Fire ovf:iref="b.vmdk"/><Filis
+    -re

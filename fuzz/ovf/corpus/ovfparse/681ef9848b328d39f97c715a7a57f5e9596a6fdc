@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<Envelope xmlns="httpg/velope/1" xmlns:ovf="http://schemaorg/oonSettingData">
+es>
+ <DiskSection><D/></DiskSection>
+ <VirtualSystem ovf:id="packed"/>
+</Envelope>

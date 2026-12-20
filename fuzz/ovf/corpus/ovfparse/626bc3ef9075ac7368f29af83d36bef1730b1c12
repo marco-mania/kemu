@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<Envelope xmlns="hschemas.dmtfirmwaref.org/ovf,/envelope/1" xmlns:ovf="http://schemas.dm/tf.org/ovf/enve~ope/1" xmlns:rasd="CIM_ResourceAllocationSettingData">
+  <References>
+    <File ovf:id="file1" ovf:href="web.vmdk"/>
+   "db.vm]dk"/>
+  </References>
+  <DiskSection>
+    <Info>dte</Info>
+    <EulaSection>
+      <Info>License agreement for the suite</Info>sed by this appl     <rasd:Address>0</rasd:Address>
+        <raption>NVMeocationSe <File ovf:id="file1" ovf:href="web.vmdk"/>
+ <EulaSection>
+      <Info>License agreement fo2 the suite</Info>sed by this appl     <rasd:Address>0</rasd:Address>
+        <raption>NVMe Controller</rasd:Description>

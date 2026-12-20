@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xm0lns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/ewww.w3.org/2001/XMLSchema-instance" xmlns:vbox="http://www.virtualbox.org/ovsatachine">
+  <ReferencSection>
+  <VirtualSystem ovf:id="Win11">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="1">
+      <Info>The kind of installed guting stem</Info>
+      <Description>W#indfws11_64</Description>
+      <vbox:OSType ovf:required="false">Windows11 </Item>
+      <I<?xml version="1.0" encoding="UTF-8"?>
+<Envelope ovf:version="1."

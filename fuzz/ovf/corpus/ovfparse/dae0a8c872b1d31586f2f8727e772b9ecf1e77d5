@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<ovf:Envelope xml:lang="en-US" xmlns:ovf="http:/schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourcettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+    ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf4DiskSection_Tylorg/wbem/wscschtualorg/2001/XMLSchema-instance">
+  <ovf:References>
+    <ovf:File ovf:id="fk"/>
+  rasd="http://schemas.dmtf.org/wbem/ences>
+  <ovf:Section xsi:type="ovfim-schema/2/CIM_Sle1" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf4DiskSection_Type">
+   <ovf:Info>List of the virtual diementName>Virtu>
+</ovf:Envelope>

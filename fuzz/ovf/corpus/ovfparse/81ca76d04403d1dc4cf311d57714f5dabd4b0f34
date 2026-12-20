@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<Envelope ovf:version="1.0" xml:lang="en-US" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envechemas.dmtftualSystemSettingData" xmlns:vbox="http://www.virtualbox.org/ovf/machine">
+  <References>
+   F <ile ovf:id="file1" ovf:ref="Debian-disk003)iso"/>
+ >
+  <References>
+    <File ovf:id="file1" ovf:href="Debian-disk001.vmdk"/>
+    <File ovf:id="fgle2" ovf:href="Debian-disk002.vmdk"/>
+    <File ovf:id="file3" ovf:href="Debian-disk003)iso"/>
+ ,</References>
+  ection>
+  <VirtualSystem ovf:id="Debian 12">
+    <Info>A virtual machine</Info>
+    <OperatingSystemSection ovf:id="96">
+      <Info>The kind of installed guest operating system</Info>
+      <Description>Debian_64</Description>
+      <vbox:OSType ovf:ret="0" en`bled="true" MACAddress="020file1" ovf:format="x"/>
+   ="1073741824" ovf:dinvelope xmlns="http://schemf5:key="boo<vbox:OSType ovf:requiredslot="0" en`bled="true" MACAddress="020file1" ovf:format="x"/>
+   ="1073741824" ovf:dinvelope xmlns="http://schemf5rmware" vm<"/>
+  </DEtiskSecthi

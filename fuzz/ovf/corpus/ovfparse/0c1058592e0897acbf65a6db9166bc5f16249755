@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<Envelope xmlns="/envelope/1" xmlns:ovf="htonS9rtingData">
+ <References><File ovf:id="f1" ovf:href="web.vmdk"/><File ovf:Id="f2" ovf:href="db.vmdk"/></R:REnv<vmw:Cogelope>

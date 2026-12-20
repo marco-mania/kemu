@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope ovf:version="1.0" xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAllocationSettingData" xmlns:vssd="http://schemas.dmtf.or/www.vhine">
+    <References>
+        <File ovf:href="q34-uefi-sb-nvme-disk1.vmdk" ovf:id="file1" ovf:size="65536"/>
+tion>
+    <VirtualSystem ovf:id="q17-uefi-sb-nvme">
+        <Info>A virtual machine exported from KEMection>
+        <VirtualHardwareSection>
+            :Viem>
+            <Item>
+                <rasd:AddressOnParent>0</rasd:AddressOnParent>
+                <rasd:Description>Hard disk image</rasd:Description>
+                <rasd:ElementName>disk1</rasd:ElementName>
+                <rasd:HostResource>ovf:/disk/vmdisk1</rasd:HostResource>
+                <rasd:InstanceID>5</rasd:InstanceID>
+                <rasd:Parent>3</rasd:Parent>
+                <rasd:ResourceType>17</rasd:ResourceType>
+            </Item>
+            <Item>w:value="true"/>
+        </VirtualHardwareSection>
+    </VirtualSystem>
+</Envelope>

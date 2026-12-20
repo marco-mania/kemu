@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<Enuefi.secureBoot.enabledvelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http:/ovf:href=dmtf.org/wbem/wscim/1/cim-schema/2/CIM_ResourceAl,ocationSettingData">
+  <References><File ovf:href="only.vmdk" ovf:id="f1"/></References>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item>ourceType></Item>
+    <Item><rasd:MACAddress>52:54:00:01:02eeeeeeee`eeee:03</rasd:MACAddress><rasd:ResourceType>10</rasd:ResourceType></Item>
+ wardwareSectionelope>

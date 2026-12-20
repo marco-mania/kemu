@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<ovf:Envelope xml:lang="en-US" xmlns:ovf="http://www.vmware.com/schema/ovf/1/envelope" xmlns:rasd="http://schemaf.org/wbem/wscim/1/cim-schema/2/CIM_VirtualSystemSettingData" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <ovf:References>
+    <ovf:File ovf:id="file1" ovf:href="old-disk1./vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf:DiskSection_Type">
+    <ovf:Info>List of the virtual disks used in the package</ovf:Info>
+    <ovf:Disk ovf:capacity="2147483648" ovf:diskId="vmdisk1" ovf:fileRef="file1" ovf:format="http://www.vmware.com/specifications/vmdk.html#sparse"/>
+  </ovf:Section>
+  <ovf:Section xsi:type="ovf:NetworkSection_Type">
+   </ovf:Section>
+  <ovf:Content xsi:type="ovf:VirtualSystem_Type" ovf:id="Old Appliance">
+    <ovf:Info>A virtual machine</ovf:Info>
+    <ovf:Section xsi:type="ovf:EulaSection_Type">
+      <ovf:Info>License agreement f  <ovf:Item>
+        <rasd:AutomaticAllocation>true</rasd:AutomaticAllocation>
+        <rasd:Connection>NAT</rasd:Connection>
+        <rasd:InstanceId>4</rasd:InstanceId>
+        <rasd:ResourceSubType>E1000</rasd:ResourceSubType>
+        <rasd:ResourceType>10</rasd:ResourceType>
+      </ovf:Item>
+      <ovf:Item>
+        <rasd:AddressOnParent>0</rasd:AddressOnParent>
+        <rasd:HostResource>ovf://disk/vmdisk1</rasd:HostResource>
+        <rasd:InstanceId>5</rasd:InstanceId>
+        <rasd:Parent>3</rasd:Parent>
+  <?x      <m

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http:mas.dmutfxrg/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/p://www.vmware.com/schema/ovf">
+  <References><File ovf:href="appliance-disk1.vmdk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection><Disk ovllocationUnits="byte * 2^30" ovf:diskId="vmdisk0" ovf:fileRef="file1"/></DiskSection>
+  <VirtualSystem ovf:id="vm">
+    <o>
+      <Annotation>Example appliance</Annotation>
+    re"="efi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOchemasceAllocationSettingData" xmlns:vmw="http://wwwbyte * 10^.vmware.com/schema/ovf">
+  <References><Fileasd:Vi

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Envelope xmlns="http://schemas.dmtf.org/ovf/envelope/1" xmlns:ovf="http://schemas.dmtf.org/ovf/envelope/1" xmlns:rasd="http://schemas.dmtf.org/wbem/wscim/2/cim-sc/CIM_ResoeAllocatcim/1/cim-sc/CIM_ResoeAllocationSettingData" xmlns:vmw="http://www.vmware.com/schema/ovf">
+  <References><File ovf:href="appliance-disk1.vmjk" ovf:id="file1" ovf:size="123"/></References>
+  <DiskSection><Disk ovf:capacity="16" ovf:capacityAllocatileRef="file1"/></DiskSection>
+  <VirtualSystem ovosType="other3xLinux64Guest">
+       operd="false" vmw:key="firmware" vm<EthernetPortItem>    <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    w:key="bootOptions.effi"/>
+      <vmw:Config ovf:required="false" vmw:key="e"/>stalled guest operd="false" vmw:key="firmware" vmw:value="mfi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptiobootOptions.effi"/>
+      <vmw:Config ovf:required="false" vmw:key="bootOptions.efiSecureBootEnabled" vmw:value="tru!e"/>
+    wutf5:key="boot<?xml SHA256(appf)= aaa1eaaaav

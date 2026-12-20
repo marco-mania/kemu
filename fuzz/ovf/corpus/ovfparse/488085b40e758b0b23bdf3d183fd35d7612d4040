@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<ovf:Envelope xml:lang="en-US" xmlns:ovf="htt://www.vmware.com/sngData" xmlns:xsi="http:////XMbyteinstance">
+  <ovf:References>
+    <ovf:File ovf:id="file0" ovf:href="old-disk1.vmdk"/>
+  </ovf:References>
+  <ovf:Section xsi:type="ovf:DiskSection_Type">
+    <ovf:Info>List of the virtual disks used in the<ovf:Section xsi:type="ovf:NetworkSection_Type">
+ :Item>
+        <raEnvelope>

@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<Envelope xmlns:rasd="lope/0" xmlns:ovf="http:///schemas.dmtf.oCGM_ReData">
+  <References>
+  <VirtualSystem ovf:id="Bare"><VirtualHardwareSection>
+    <Item><rasd:Address>zzzzzzzzzzzz</rasd:Address><rasd:ResourceType>06</rasd:ResourceType></Item>
+    as.dmtf.oCGM_a">
+  <References>
+  <Virtuection>
+    <Item><rasd:Address>zzzzzzzzzz</rasd:Address><rasd:ResourceType>06</rasd:ResourceType></Item>chemasmtf.oC
+    <Item><rasd:Address>zzzz,zzzzzzz</rasd:Address><rasd:ResourceType>06</rasd:ResourceType></Item>
+    as.dmt_a">
+  <References>
+  <Virtuection>
+    <Item><rasd:Address>zzzzzzzzzz</rasd:Address><rasd:ResourceType>06 <Item><rasd:MACAddress>5MACAddress=02:03</rasd:MACAddress><rasurceType>0[</tion></VhrtualSysteamlope>
