@@ -179,7 +179,7 @@ QVariant VirtualEnvironmentModel::data(const QModelIndex &index, int role) const
                 if (vm.isHeadless && !s.isEmpty())
                     s += i18nc("appended to VM uptime", " \u00B7 headless");
                 if (vm.discardsChanges && !s.isEmpty())
-                    s += i18nc("appended to VM uptime", " \u00B7 discards changes");
+                    s += i18nc("appended to VM uptime", " \u00B7 disposable");
                 // From the guest agent, if one runs.
                 if (!vm.guestAddress.isEmpty())
                     s += s.isEmpty() ? vm.guestAddress : u" \u00B7 "_s + vm.guestAddress;
