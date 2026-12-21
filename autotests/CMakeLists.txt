@@ -270,7 +270,7 @@ target_include_directories(vmstorepathstest PRIVATE ${CMAKE_SOURCE_DIR}/src)
 ecm_add_test(vmquerytest.cpp
              ${CMAKE_SOURCE_DIR}/src/krunner/vmquery.cpp
              TEST_NAME vmquerytest
-             LINK_LIBRARIES Qt6::Core Qt6::Test)
+             LINK_LIBRARIES Qt6::Core Qt6::Test KF6::I18n)
 target_include_directories(vmquerytest PRIVATE ${CMAKE_SOURCE_DIR}/src/krunner)
 
 ecm_add_test(framecapturetest.cpp

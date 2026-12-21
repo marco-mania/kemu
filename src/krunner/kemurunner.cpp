@@ -13,11 +13,10 @@
 #include <KRunner/QueryMatch>
 #include <KRunner/RunnerContext>
 
-#include <QFile>
-
-#include "const.h"
 #include "utils/vmstorepaths.h"
 #include "vmquery.h"
+
+#include <unistd.h>
 
 using namespace Qt::StringLiterals;
 
@@ -28,12 +27,6 @@ QString storePath()
 {
     const KConfig config(u"kemurc"_s, KConfig::NoGlobals);
     return VmStorePaths::storePath(config.group(u"General"_s).readEntry("VmBasePath", QString()), QDir::homePath());
-}
-
-QSet<QString> listeningSockets()
-{
-    QFile file(u"/proc/net/unix"_s);
-    return file.open(QIODevice::ReadOnly) ? VmQuery::listeningSockets(file.readAll()) : QSet<QString>();
 }
 }
 
@@ -54,18 +47,17 @@ void KemuRunner::match(KRunner::RunnerContext &context)
     if (hits.isEmpty())
         return;
 
-    const QSet<QString> sockets = listeningSockets();
+    const QSet<QUuid> runningUuids = VmQuery::runningUuids(QDir(u"/proc"_s), ::getuid());
     QList<KRunner::QueryMatch> matches;
     for (const VmQuery::Hit &hit : hits) {
-        // Where VmRuntimeManager has QEMU listen for KEMU.
-        const QString monitor = QDir(store.absoluteFilePath(hit.name)).absoluteFilePath(KEMUConst::QemuMonitorSocketFileName);
-        const bool running = sockets.contains(monitor);
+        const QUuid uuid = VmQuery::vmUuid(store.filePath(hit.name) + u"/config.json"_s);
+        const bool running = !uuid.isNull() && runningUuids.contains(uuid);
 
         KRunner::QueryMatch match(this);
         match.setId(hit.name);
         match.setData(hit.name);
-        match.setText(hit.name);
-        match.setSubtext(running ? i18n("Virtual machine, running") : i18n("Virtual machine"));
+        match.setText(VmQuery::matchText(hit.name, running));
+        match.setSubtext(i18n("Virtual machine"));
         match.setIconName(u"org.kde.kemu"_s);
         switch (hit.fit) {
         case VmQuery::Fit::Exact:

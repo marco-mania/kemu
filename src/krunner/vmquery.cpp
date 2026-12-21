@@ -7,6 +7,11 @@
 #include "vmquery.h"
 
 #include <QFile>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
+
+#include <KLocalizedString>
 
 #include <algorithm>
 
@@ -16,8 +21,6 @@ namespace
 {
 constexpr qsizetype MinQueryLength = 3;
 constexpr auto Keyword = "vm"_L1;
-// __SO_ACCEPTCON in the Flags column of /proc/net/unix.
-constexpr uint Listening = 0x10000;
 }
 
 QStringList VmQuery::vmNames(const QDir &store)
@@ -31,44 +34,53 @@ QStringList VmQuery::vmNames(const QDir &store)
     return names;
 }
 
-QSet<QString> VmQuery::listeningSockets(QByteArrayView procNetUnix)
+QUuid VmQuery::vmUuid(const QString &configPath)
 {
-    // "Num: RefCount Protocol Flags Type St Inode Path": columns padded with
-    // blanks, then the optional path after a single one, blanks included.
-    QSet<QString> paths;
+    QFile file(configPath);
+    if (!file.open(QIODevice::ReadOnly))
+        return {};
+    return QUuid::fromString(QJsonDocument::fromJson(file.readAll()).object().value(u"uuid"_s).toString());
+}
+
+QUuid VmQuery::uuidArgument(QByteArrayView cmdline)
+{
+    bool next = false;
     qsizetype pos = 0;
-    while (pos < procNetUnix.size()) {
-        qsizetype end = procNetUnix.indexOf('\n', pos);
+    while (pos < cmdline.size()) {
+        qsizetype end = cmdline.indexOf('\0', pos);
         if (end < 0)
-            end = procNetUnix.size();
-        const QByteArrayView line = procNetUnix.sliced(pos, end - pos);
+            end = cmdline.size();
+        const QByteArrayView arg = cmdline.sliced(pos, end - pos);
         pos = end + 1;
-
-        QByteArrayView flags;
-        qsizetype i = 0;
-        int column = 0;
-        for (; column < 7; ++column) {
-            while (i < line.size() && line[i] == ' ')
-                ++i;
-            const qsizetype start = i;
-            while (i < line.size() && line[i] != ' ')
-                ++i;
-            if (i == start)
-                break;
-            if (column == 3)
-                flags = line.sliced(start, i - start);
-        }
-        if (column < 7 || i + 1 >= line.size())
-            continue;
-
-        bool ok = false;
-        const uint value = flags.toUInt(&ok, 16);
-        const QByteArrayView path = line.sliced(i + 1);
-        // Abstract sockets have no file; their names start with '@'.
-        if (ok && (value & Listening) && path.front() != '@')
-            paths.insert(QFile::decodeName(path.toByteArray()));
+        if (next)
+            return QUuid::fromString(QLatin1StringView(arg));
+        next = arg == "-uuid" || arg == "--uuid";
     }
-    return paths;
+    return {};
+}
+
+QSet<QUuid> VmQuery::runningUuids(const QDir &proc, uint uid)
+{
+    QSet<QUuid> uuids;
+    const QStringList entries = proc.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QString &entry : entries) {
+        bool isPid = false;
+        entry.toUInt(&isPid);
+        if (!isPid || QFileInfo(proc.filePath(entry)).ownerId() != uid)
+            continue;
+        QFile cmdline(proc.filePath(entry) + u"/cmdline"_s);
+        if (!cmdline.open(QIODevice::ReadOnly))
+            continue;
+        const QUuid uuid = uuidArgument(cmdline.readAll());
+        if (!uuid.isNull())
+            uuids.insert(uuid);
+    }
+    return uuids;
+}
+
+QString VmQuery::matchText(const QString &name, bool running)
+{
+    return running ? i18nc("@item KRunner match, %1 is the name of a running VM", "%1 (running)", name) : name;
 }
 
 QList<VmQuery::Hit> VmQuery::find(const QString &query, const QStringList &names)

@@ -11,6 +11,7 @@
 #include <QList>
 #include <QSet>
 #include <QString>
+#include <QUuid>
 
 // What the KRunner plugin finds: KEMU's VMs by name, and which of them run.
 namespace VmQuery
@@ -19,10 +20,21 @@ namespace VmQuery
 // lists them.
 QStringList vmNames(const QDir &store);
 
-// Paths of the listening Unix sockets in @p procNetUnix, the contents of
-// /proc/net/unix. A VM runs while its QEMU listens on its monitor socket;
-// the socket file a killed QEMU leaves behind is not listed there.
-QSet<QString> listeningSockets(QByteArrayView procNetUnix);
+// The UUID in the VM configuration at @p configPath, null if it has none.
+QUuid vmUuid(const QString &configPath);
+
+// The UUID that a command line, NUL-separated as /proc/<pid>/cmdline holds
+// it, passes with -uuid; null if none.
+QUuid uuidArgument(QByteArrayView cmdline);
+
+// The UUIDs that processes of user @p uid below @p proc (/proc) pass with
+// -uuid. KEMU passes every VM's UUID to its QEMU, so these are the running
+// VMs; a VM without a UUID never shows up as running.
+QSet<QUuid> runningUuids(const QDir &proc, uint uid);
+
+// The text KRunner shows for VM @p name. It marks a running VM, since
+// KRunner shows a match's subtext only while the match is selected.
+QString matchText(const QString &name, bool running);
 
 enum class Fit {
     Exact,

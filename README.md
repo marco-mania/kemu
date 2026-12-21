@@ -328,7 +328,7 @@ KEMU communicates with the agent over a `socketpair` without creating a socket f
 - **Notifications:** Cover VM shutdowns, unexpected stops, saved states, resuming after host sleep, deployment results, reclaimed disk space, linked clones becoming independent, and pending host shutdowns (*Settings → Configure Notifications…*). Long-running tasks (import, export, cloning, compaction) report progress through Plasma's job interface.
 - **Application menu:** *VM → Add to Application Menu* creates a launcher (which can also be pinned to the task manager) that updates when the VM is renamed and is removed when the VM is deleted.
 - **Command line:** `kemu --start <vm> [--headless]` starts a VM by name or UUID without showing the main window (keeping it in the tray or minimised) and exits when that VM stops, unless the main window was opened or another VM started in the meantime. If KEMU is already running, that instance handles the request. `kemu --new-vm <image>` opens the new VM dialog for a disc image; `kemu <file>` imports archives, OVA files, and template packages.
-- **KRunner:** Three letters of a VM's name, or `vm` for all VMs, list them in KRunner and the Plasma search, marked if running. *Enter* starts a VM or opens its window; *Start without window* runs it without one.
+- **KRunner:** Three letters of a VM's name, or `vm` for all VMs, list them in KRunner and the Plasma search, with *(running)* after the name of running ones. *Enter* starts a VM or opens its window; *Start without window* runs it without one.
 - **File associations:** Opening `.kemu.tar.zst` archives or OVA files imports them; `.kemu-template.tar.gz` packages open the Templates settings page.
 
 ### Shutting down the host with a guest

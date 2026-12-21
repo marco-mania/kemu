@@ -4,11 +4,14 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+#include <QByteArrayList>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
 
 #include "vmquery.h"
+
+#include <unistd.h>
 
 using namespace Qt::StringLiterals;
 
@@ -37,6 +40,12 @@ QStringList describe(const QList<VmQuery::Hit> &hits)
         result << hit.name + u':' + fit;
     }
     return result;
+}
+
+// NUL-separated, as /proc/<pid>/cmdline holds it.
+QByteArray cmdline(const QByteArrayList &args)
+{
+    return args.join('\0') + '\0';
 }
 
 bool touch(const QString &path)
@@ -111,37 +120,85 @@ private Q_SLOTS:
         QCOMPARE(VmQuery::vmNames(QDir(dir.filePath(u"missing"_s))), QStringList());
     }
 
-    void listeningSockets_data()
+    void vmUuid()
     {
-        QTest::addColumn<QByteArray>("procNetUnix");
-        QTest::addColumn<QStringList>("expected");
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const auto write = [&dir](const QString &name, const QByteArray &bytes) {
+            QFile file(dir.filePath(name));
+            return file.open(QIODevice::WriteOnly) && file.write(bytes) == bytes.size();
+        };
+        QVERIFY(write(u"uuid.json"_s, R"({"name": "Debian", "uuid": "0e4a1c2b-5f3d-4e6a-9b8c-7d6e5f4a3b2c"})"));
+        QVERIFY(write(u"none.json"_s, R"({"name": "Debian"})"));
+        QVERIFY(write(u"invalid.json"_s, R"({"uuid": "Debian"})"));
+        QVERIFY(write(u"broken.json"_s, "{"));
 
-        const QByteArray header = "Num       RefCount Protocol Flags    Type St Inode Path\n";
-        QTest::newRow("listening") << header + "0000000070fa575f: 00000002 00000000 00010000 0001 01   906 /tmp/qm.sock\n" << QStringList{u"/tmp/qm.sock"_s};
-        QTest::newRow("connected only") << header + "00000000946d41c3: 00000003 00000000 00000000 0001 03   914 /run/user/1000/client.sock\n" << QStringList();
-        QTest::newRow("blanks in the path") << header
-                + "0000000011111111: 00000002 00000000 00010000 0001 01  1001 /home/marco/VMs/Debian 12/qemu-monitor.sock\n"
-                                            << QStringList{u"/home/marco/VMs/Debian 12/qemu-monitor.sock"_s};
-        QTest::newRow("abstract") << header + "0000000022222222: 00000002 00000000 00010000 0001 01  1002 @/tmp/.X11-unix/X0\n" << QStringList();
-        QTest::newRow("unnamed") << header + "0000000033333333: 00000002 00000000 00010000 0002 01  1003\n" << QStringList();
-        QTest::newRow("last line without line feed") << header + "0000000055555555: 00000002 00000000 00010000 0001 01  1005 /run/user/1000/bus"
-                                                     << QStringList{u"/run/user/1000/bus"_s};
-        QTest::newRow("several") << header + "0000000070fa575f: 00000002 00000000 00010000 0001 01   906 /tmp/qm.sock\n"
-                                       "00000000946d41c3: 00000003 00000000 00000000 0001 03   914 /tmp/qm.sock\n"
-                                       "0000000055555555: 00000002 00000000 00010000 0001 01  1005 /run/user/1000/bus\n"
-                                 << QStringList{u"/run/user/1000/bus"_s, u"/tmp/qm.sock"_s};
-        QTest::newRow("header only") << header << QStringList();
-        QTest::newRow("empty") << QByteArray() << QStringList();
+        QCOMPARE(VmQuery::vmUuid(dir.filePath(u"uuid.json"_s)), QUuid::fromString(u"0e4a1c2b-5f3d-4e6a-9b8c-7d6e5f4a3b2c"_s));
+        QVERIFY(VmQuery::vmUuid(dir.filePath(u"none.json"_s)).isNull());
+        QVERIFY(VmQuery::vmUuid(dir.filePath(u"invalid.json"_s)).isNull());
+        QVERIFY(VmQuery::vmUuid(dir.filePath(u"broken.json"_s)).isNull());
+        QVERIFY(VmQuery::vmUuid(dir.filePath(u"missing.json"_s)).isNull());
     }
 
-    void listeningSockets()
+    void uuidArgument_data()
     {
-        QFETCH(QByteArray, procNetUnix);
-        QFETCH(QStringList, expected);
+        QTest::addColumn<QByteArray>("cmdline");
+        QTest::addColumn<QString>("expected");
 
-        QStringList paths = VmQuery::listeningSockets(procNetUnix).values();
-        paths.sort();
-        QCOMPARE(paths, expected);
+        const QString uuid = u"0e4a1c2b-5f3d-4e6a-9b8c-7d6e5f4a3b2c"_s;
+        const QByteArray arg = uuid.toLatin1();
+        QTest::newRow("QEMU") << cmdline({"qemu-system-x86_64", "-name", "guest=Debian", "-uuid", arg, "-m", "4096"}) << uuid;
+        QTest::newRow("double dash") << cmdline({"qemu-system-x86_64", "--uuid", arg}) << uuid;
+        QTest::newRow("last, without NUL") << cmdline({"qemu-system-x86_64", "-uuid", arg}).chopped(1) << uuid;
+        QTest::newRow("no -uuid") << cmdline({"qemu-system-x86_64", "-name", "guest=Debian"}) << QString();
+        QTest::newRow("-uuid without value") << cmdline({"qemu-system-x86_64", "-uuid"}) << QString();
+        QTest::newRow("not a UUID") << cmdline({"tool", "-uuid", "Debian"}) << QString();
+        QTest::newRow("in another argument") << cmdline({"tool", "x-uuid", arg}) << QString();
+        QTest::newRow("empty") << QByteArray() << QString();
+    }
+
+    void uuidArgument()
+    {
+        QFETCH(QByteArray, cmdline);
+        QFETCH(QString, expected);
+
+        QCOMPARE(VmQuery::uuidArgument(cmdline), expected.isEmpty() ? QUuid() : QUuid::fromString(expected));
+    }
+
+    // A fake /proc: process folders with a cmdline each.
+    void runningUuids()
+    {
+        QTemporaryDir proc;
+        QVERIFY(proc.isValid());
+        const QDir dir(proc.path());
+        const auto process = [&dir](const QString &pid, const QByteArray &cmdline) {
+            QFile file(dir.filePath(pid) + u"/cmdline"_s);
+            return dir.mkdir(pid) && file.open(QIODevice::WriteOnly) && file.write(cmdline) == cmdline.size();
+        };
+        const QUuid debian = QUuid::createUuid();
+        const QUuid fedora = QUuid::createUuid();
+        const QUuid self = QUuid::createUuid();
+        const auto qemu = [](const QUuid &uuid) {
+            return cmdline({"qemu-system-x86_64", "-uuid", uuid.toString(QUuid::WithoutBraces).toLatin1()});
+        };
+        QVERIFY(process(u"1234"_s, qemu(debian)));
+        QVERIFY(process(u"5678"_s, qemu(fedora)));
+        QVERIFY(process(u"42"_s, cmdline({"bash"})));
+        QVERIFY(process(u"self"_s, qemu(self)));
+        QVERIFY(dir.mkdir(u"999"_s));
+
+        QCOMPARE(VmQuery::runningUuids(dir, ::getuid()), (QSet<QUuid>{debian, fedora}));
+        QCOMPARE(VmQuery::runningUuids(dir, ::getuid() + 1), QSet<QUuid>());
+    }
+
+    // Checked whatever the language, as a translation may change the mark.
+    void matchText()
+    {
+        const QString name = u"Debian 12"_s;
+        QCOMPARE(VmQuery::matchText(name, false), name);
+        const QString running = VmQuery::matchText(name, true);
+        QVERIFY(running.startsWith(name));
+        QVERIFY(running.size() > name.size());
     }
 };
 
