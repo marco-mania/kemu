@@ -157,6 +157,27 @@ private Q_SLOTS:
         QCOMPARE(VmStorePaths::storePathFromConfig(value, kHome), expected);
     }
 
+    // The store in use: the configured one, else the default.
+    void storePath_data()
+    {
+        QTest::addColumn<QString>("value");
+        QTest::addColumn<QString>("expected");
+
+        QTest::newRow("configured") << u"/data//vms/"_s << u"/data/vms"_s;
+        QTest::newRow("relative") << u"vms"_s << u"/home/marco/vms"_s;
+        QTest::newRow("none") << QString() << VmStorePaths::defaultStorePath();
+        QTest::newRow("blank") << u"  "_s << VmStorePaths::defaultStorePath();
+    }
+
+    void storePath()
+    {
+        QFETCH(QString, value);
+        QFETCH(QString, expected);
+
+        QCOMPARE(VmStorePaths::storePath(value, kHome), expected);
+        QVERIFY(VmStorePaths::defaultStorePath().endsWith(u"/kemu/vms"_s));
+    }
+
     void storePathFromInput_data()
     {
         QTest::addColumn<QString>("input");

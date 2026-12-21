@@ -65,3 +65,4 @@ For a released bundle, specify `url:` and `sha256:` instead of `path:`. Bundles 
 
 - **Notification settings:** System Settings does not list KEMU's Flatpak events; configure them in KEMU under *Settings → Configure Notifications…*.
 - **Command line:** `flatpak run org.kde.kemu --start <vm>`.
+- **KRunner:** The Flatpak has no KRunner plugin, as KRunner on the host cannot load one from it. VMs added with *VM → Add to Application Menu* still show up in KRunner as applications.

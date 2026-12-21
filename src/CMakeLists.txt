@@ -347,3 +347,7 @@ target_link_libraries(
   KF6::WindowSystem)
 
 install(TARGETS ${PROJECT_NAME} ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+
+if(KEMU_KRUNNER_PLUGIN AND KF6Runner_FOUND)
+  add_subdirectory(krunner)
+endif()

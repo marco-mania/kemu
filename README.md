@@ -44,6 +44,7 @@ KEMU requires a native Wayland session on the host; X11 and XWayland cannot be u
 - System tray icon and desktop notifications
 - Launch VMs directly from the application menu like native applications
 - Command-line startup via `kemu --start <vm>`
+- KRunner and the Plasma search find VMs by name, show which ones run, and start them (optional plugin)
 - File associations for KEMU archives, OVA files, and template packages, plus a Dolphin action to create a VM from a disc image
 - QEMU guest agent integration
 - Pauses VMs on host sleep and prevents the session from ending while VMs are running
@@ -110,6 +111,7 @@ sudo apt install build-essential cmake extra-cmake-modules \
   libarchive-dev libslirp-dev libisofs-dev libudev-dev libegl1-mesa-dev \
   libwayland-dev wayland-protocols qemu-system
 sudo apt install ovmf swtpm swtpm-tools virtiofsd   # optional
+sudo apt install libkf6runner-dev   # optional: KRunner plugin
 ```
 
 #### Fedora 40+
@@ -125,6 +127,7 @@ sudo dnf install gcc-c++ cmake extra-cmake-modules \
   libarchive-devel libslirp-devel libisofs-devel systemd-devel mesa-libEGL-devel \
   wayland-devel wayland-protocols-devel qemu-system-x86 qemu-img
 sudo dnf install edk2-ovmf swtpm swtpm-tools virtiofsd   # optional
+sudo dnf install kf6-krunner-devel   # optional: KRunner plugin
 ```
 
 #### openSUSE (Leap 16+)
@@ -140,6 +143,7 @@ sudo zypper in gcc-c++ cmake extra-cmake-modules \
   libarchive-devel libslirp-devel libisofs-devel systemd-devel Mesa-libEGL-devel \
   wayland-devel wayland-protocols-devel qemu-x86 qemu-img qemu-ui-dbus qemu-audio-dbus
 sudo zypper in qemu-ovmf-x86_64 swtpm virtiofsd   # optional
+sudo zypper in kf6-krunner-devel   # optional: KRunner plugin
 ```
 
 #### Build, install, uninstall
@@ -152,7 +156,7 @@ The source tree contains KEMU and, in `agent/`, `kemu-agent`, its agent for Linu
 | kemu-agent bundle for KEMU's CD image     | `cmake -S agent/packaging/bundle -B build-bundle` | Podman or Docker            |
 | kemu-agent itself, usually in a guest     | `cmake -S agent -B build-agent`                   | Qt ≥ 6.5, Wayland, ECM      |
 
-A normal build is KEMU alone. To offer the agent to guests (*Insert kemu-agent CD Image…*), KEMU also needs a kemu-agent bundle, installed alongside it or chosen when inserting the image (see *kemu-agent bundle for guests* below).
+A normal build is KEMU alone, with its KRunner plugin if KRunner's development files are installed (`-DKEMU_KRUNNER_PLUGIN=OFF` leaves the plugin out). To offer the agent to guests (*Insert kemu-agent CD Image…*), KEMU also needs a kemu-agent bundle, installed alongside it or chosen when inserting the image (see *kemu-agent bundle for guests* below).
 
 **Run from the build directory (development):**
 
@@ -190,6 +194,8 @@ sudo cmake --build build --target uninstall    # to remove
 ```
 
 > **Note:** Use `cmake --install build` rather than `sudo cmake --build build --target install`. The latter compiles as root first, leaving files owned by root in the build directory.
+
+KRunner loads plugins only from Qt's plugin path. Below `~/.local` or `/usr/local`, it finds the KRunner plugin once the Plasma session's `QT_PLUGIN_PATH` includes that prefix's plugin directory, as `build/prefix.sh` sets it; packages installing to `/usr` need nothing.
 
 Because pointer capture relies on a private Qt API to access the viewer window's Wayland surface, KEMU must be rebuilt after upgrading to a new Qt minor version.
 
@@ -322,6 +328,7 @@ KEMU communicates with the agent over a `socketpair` without creating a socket f
 - **Notifications:** Cover VM shutdowns, unexpected stops, saved states, resuming after host sleep, deployment results, reclaimed disk space, linked clones becoming independent, and pending host shutdowns (*Settings → Configure Notifications…*). Long-running tasks (import, export, cloning, compaction) report progress through Plasma's job interface.
 - **Application menu:** *VM → Add to Application Menu* creates a launcher (which can also be pinned to the task manager) that updates when the VM is renamed and is removed when the VM is deleted.
 - **Command line:** `kemu --start <vm> [--headless]` starts a VM by name or UUID without showing the main window (keeping it in the tray or minimised) and exits when that VM stops, unless the main window was opened or another VM started in the meantime. If KEMU is already running, that instance handles the request. `kemu --new-vm <image>` opens the new VM dialog for a disc image; `kemu <file>` imports archives, OVA files, and template packages.
+- **KRunner:** Three letters of a VM's name, or `vm` for all VMs, list them in KRunner and the Plasma search, marked if running. *Enter* starts a VM or opens its window; *Start without window* runs it without one.
 - **File associations:** Opening `.kemu.tar.zst` archives or OVA files imports them; `.kemu-template.tar.gz` packages open the Templates settings page.
 
 ### Shutting down the host with a guest

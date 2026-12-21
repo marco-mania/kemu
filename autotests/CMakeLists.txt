@@ -266,6 +266,13 @@ ecm_add_test(vmstorepathstest.cpp
              LINK_LIBRARIES Qt6::Core Qt6::Test)
 target_include_directories(vmstorepathstest PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
+# What the KRunner plugin finds; needs no KRunner.
+ecm_add_test(vmquerytest.cpp
+             ${CMAKE_SOURCE_DIR}/src/krunner/vmquery.cpp
+             TEST_NAME vmquerytest
+             LINK_LIBRARIES Qt6::Core Qt6::Test)
+target_include_directories(vmquerytest PRIVATE ${CMAKE_SOURCE_DIR}/src/krunner)
+
 ecm_add_test(framecapturetest.cpp
              ${CMAKE_SOURCE_DIR}/src/dbusdisplay/framecapture.cpp
              TEST_NAME framecapturetest

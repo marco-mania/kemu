@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "marco@maniatek.de",
+                "Name": "Marco Nelles"
+            }
+        ],
+        "Description": "Finds and starts KEMU's virtual machines",
+        "EnabledByDefault": true,
+        "Icon": "org.kde.kemu",
+        "License": "GPL-3.0-or-later",
+        "Name": "KEMU Virtual Machines"
+    }
+}

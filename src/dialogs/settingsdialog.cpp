@@ -994,13 +994,12 @@ QString SettingsDialog::getVmBasePath()
 {
     const KSharedConfig::Ptr config = KSharedConfig::openConfig(u"kemurc"_s);
     const KConfigGroup general = config->group(u"General"_s);
-    const QString path = VmStorePaths::storePathFromConfig(general.readEntry("VmBasePath", QString()), QDir::homePath());
-    return path.isEmpty() ? defaultVmBasePath() : path;
+    return VmStorePaths::storePath(general.readEntry("VmBasePath", QString()), QDir::homePath());
 }
 
 QString SettingsDialog::defaultVmBasePath()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/kemu/vms"_s;
+    return VmStorePaths::defaultStorePath();
 }
 
 QString SettingsDialog::getOvmfPath()

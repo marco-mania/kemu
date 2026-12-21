@@ -327,6 +327,8 @@ modules:
       - -DCMAKE_BUILD_TYPE=Release
       - -DKEMU_SELF_CONTAINED=ON
       - -DBUILD_TESTING=OFF
+      # KRunner on the host cannot load plugins from inside the Flatpak.
+      - -DKEMU_KRUNNER_PLUGIN=OFF
       # The kemu-agent bundle for guests needs a container engine to build,
       # which flatpak-builder does not offer. To ship bundles built outside
       # (cmake -S agent/packaging/bundle, or a release), add each as a source

@@ -84,6 +84,14 @@ find_package(
 
 find_package(LibArchive REQUIRED)
 
+# The KRunner plugin in src/krunner. A Flatpak builds without it: KRunner on
+# the host cannot load plugins from inside one.
+option(KEMU_KRUNNER_PLUGIN "Build the KRunner plugin, which finds and starts VMs" ON)
+if(KEMU_KRUNNER_PLUGIN)
+  find_package(KF6Runner ${KF_MIN_VERSION} CONFIG)
+  set_package_properties(KF6Runner PROPERTIES TYPE OPTIONAL PURPOSE "Finds and starts virtual machines from KRunner and the Plasma search")
+endif()
+
 # Only our own sources. A recursive glob from the top level also picks up build
 # trees such as .flatpak-builder/, whose vendored third-party sources collide on
 # kde_clang_format's per-file target names.

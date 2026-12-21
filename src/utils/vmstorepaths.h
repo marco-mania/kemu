@@ -20,6 +20,12 @@ bool isManagedVmDir(const QDir &store, const QDir &dir);
 // nothing is configured.
 QString storePathFromConfig(const QString &value, const QString &home);
 
+// Where VMs go unless the configuration names a store.
+QString defaultStorePath();
+
+// The VM store in use: the one configured as @p value, else the default.
+QString storePath(const QString &value, const QString &home);
+
 // The VM store as typed in the settings: trimmed, a leading ~ for @p home,
 // cleaned. Empty if nothing was typed.
 QString storePathFromInput(const QString &input, const QString &home);

@@ -8,6 +8,9 @@
 
 #include <QFile>
 #include <QFileInfo>
+#include <QStandardPaths>
+
+using namespace Qt::StringLiterals;
 
 bool VmStorePaths::isManagedVmDir(const QDir &store, const QDir &dir)
 {
@@ -26,6 +29,17 @@ QString VmStorePaths::storePathFromConfig(const QString &value, const QString &h
     if (value.trimmed().isEmpty())
         return {};
     return QDir::cleanPath(QDir(home).filePath(value));
+}
+
+QString VmStorePaths::defaultStorePath()
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/kemu/vms"_s;
+}
+
+QString VmStorePaths::storePath(const QString &value, const QString &home)
+{
+    const QString path = storePathFromConfig(value, home);
+    return path.isEmpty() ? defaultStorePath() : path;
 }
 
 QString VmStorePaths::storePathFromInput(const QString &input, const QString &home)

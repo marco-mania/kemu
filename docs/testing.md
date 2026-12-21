@@ -33,6 +33,7 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 | `xmltexttest`               | Free text for OVF export: characters XML forbids are dropped, the rest survives Qt's writer and reader unchanged               |
 | `archivepathstest`          | VM names and entry paths from KEMU archives and OVA files: traversal, absolute paths, odd characters, and limits               |
 | `vmstorepathstest`          | The VM store path as read and typed, and what may be removed from it: VM folders only, never through a link                    |
+| `vmquerytest`               | What the KRunner plugin finds: VMs by name or the keyword `vm`, and running ones by the listening sockets in `/proc/net/unix`  |
 | `clonejobtest`              | Clones: a folder of their own, refused if anything is in the way, removed again on failure or cancel                           |
 | `templatestoretest`         | Template precedence, validation, cloud-init lookup, user templates, hidden IDs, and what an import keeps                       |
 | `templatepackagetest`       | Template package round-trips, JSON imports, archive paths, and invalid packages                                                |
