@@ -24,10 +24,11 @@
 
 #include "kemu_debug.h"
 
+#include <vector>
+
 extern "C" {
 char *__crypt_sha512(const char *key, const char *setting, char *output);
 #include <algorithm>
-#include <array>
 #include <fcntl.h>
 #include <signal.h>
 #include <sys/prctl.h>
@@ -385,24 +386,18 @@ QString vmNameToHostname(const QString &vmName)
 
 void setDiesWithParent(KProcess *process, const QList<int> &inheritFds)
 {
-    // Copied into a plain array: the modifier runs in the child between fork
-    // and exec, where touching a shared container is not safe.
-    constexpr qsizetype kMaxInheritedFds = 4;
-    std::array<int, kMaxInheritedFds> fds{};
-    fds.fill(-1);
-    const qsizetype count = std::min(inheritFds.size(), kMaxInheritedFds);
-    for (qsizetype i = 0; i < count; ++i)
-        fds[i] = inheritFds.at(i);
-    if (inheritFds.size() > kMaxInheritedFds)
-        qCWarning(KEMU) << "setDiesWithParent: ignoring" << (inheritFds.size() - kMaxInheritedFds) << "descriptors beyond the limit";
+    // Copied before the fork, all of them: the modifier runs in the child
+    // between fork and exec, where it may read memory, but not allocate or
+    // touch a shared container.
+    const std::vector<int> fds(inheritFds.cbegin(), inheritFds.cend());
 
     // Runs in the child between fork and exec, so it must stay
     // async-signal-safe.
-    process->setChildProcessModifier([fds, count] {
+    process->setChildProcessModifier([fds] {
         prctl(PR_SET_PDEATHSIG, SIGTERM);
-        for (qsizetype i = 0; i < count; ++i) {
-            if (fds[i] >= 0)
-                fcntl(fds[i], F_SETFD, 0);
+        for (const int fd : fds) {
+            if (fd >= 0)
+                fcntl(fd, F_SETFD, 0);
         }
     });
 }

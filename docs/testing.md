@@ -47,7 +47,7 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 | `guestagentmediumtest`      | The `kemu-agent` medium: bundle directories and tarballs, the newest bundle per architecture, the image, and its `install.sh`  |
 | `qemucommandbuildertest`    | QEMU command lines: shell quoting, graphics devices and their probes, and configuration round-trips                            |
 | `startupchaintest`          | VM start orchestration and process exit decisions, without launching QEMU                                                      |
-| `asynchelperprocesstest`    | Helper processes: readiness, early exits, missing executables, and socket timeouts                                             |
+| `asynchelperprocesstest`    | Helper processes: readiness, early exits, missing executables, socket timeouts, and the descriptors a child inherits           |
 | `vmexitoutcometest`         | Classification of QEMU exits and crashes, and the runtime state they leave behind                                              |
 | `dbusdisplaytest`           | D-Bus display protocol, framebuffer updates, DMA-BUF descriptors, cursor, audio buffers, and acknowledgements                  |
 | `audiolistenertest`         | Audio output and input listeners reporting a lost connection on the GUI thread, and not after their deletion                   |

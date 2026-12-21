@@ -6,12 +6,19 @@
 
 #include <QLocalServer>
 #include <QPointer>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QTimer>
 
+#include <KProcess>
+
 #include "utils/asynchelperprocess.h"
+#include "utils/utils.h"
+
+#include <fcntl.h>
+#include <unistd.h>
 
 using namespace Qt::StringLiterals;
 
@@ -179,6 +186,40 @@ private Q_SLOTS:
         QTRY_COMPARE_WITH_TIMEOUT(calls, 1, 3000);
         QTest::qWait(30);
         QCOMPARE(calls, 1);
+    }
+
+    // QEMU gets five of them from an encrypted VM with a network and both
+    // agents: every listed descriptor reaches the child, no other one does.
+    void childInheritsListedDescriptors()
+    {
+        QList<int> listed;
+        QList<int> opened;
+        const auto closeAll = qScopeGuard([&opened] {
+            for (const int fd : std::as_const(opened))
+                ::close(fd);
+        });
+        for (int i = 0; i < 7; ++i) {
+            int fds[2];
+            QVERIFY(::pipe2(fds, O_CLOEXEC) == 0);
+            opened << fds[0] << fds[1];
+            if (i < 6)
+                listed << fds[0];
+        }
+        QStringList args{u"-c"_s, u"for fd; do [ -e /proc/self/fd/$fd ] && printf '%s ' $fd; done"_s, u"sh"_s};
+        for (const int fd : std::as_const(opened))
+            args << QString::number(fd);
+        KProcess process;
+        process.setProgram(u"/bin/sh"_s, args);
+        process.setOutputChannelMode(KProcess::OnlyStdoutChannel);
+        Utils::setDiesWithParent(&process, listed);
+        process.start();
+        QVERIFY(process.waitForFinished(5000));
+
+        QStringList expected;
+        for (const int fd : std::as_const(listed))
+            expected << QString::number(fd);
+        const QStringList inherited = QString::fromLatin1(process.readAllStandardOutput()).split(u' ', Qt::SkipEmptyParts);
+        QCOMPARE(inherited, expected);
     }
 };
 
