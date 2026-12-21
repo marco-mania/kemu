@@ -56,6 +56,7 @@ public:
     QString version = u"9.2.0"_s;
     QString hostName = u"fedora"_s;
     QString osName = u"Fedora Linux 43"_s;
+    QJsonObject osInfo; // further guest-get-osinfo fields
     QJsonValue interfaces = QJsonArray{};
     QList<QJsonObject> held;
 
@@ -82,7 +83,9 @@ private:
             } else if (command == u"guest-get-host-name"_s) {
                 reply(QJsonObject{{u"host-name"_s, hostName}});
             } else if (command == u"guest-get-osinfo"_s) {
-                reply(QJsonObject{{u"pretty-name"_s, osName}});
+                QJsonObject os = osInfo;
+                os.insert(u"pretty-name"_s, osName);
+                reply(os);
             } else if (command == u"guest-network-get-interfaces"_s) {
                 reply(interfaces);
             } else {
@@ -279,6 +282,43 @@ private Q_SLOTS:
         // The family is the address's own, not what the guest calls it; a
         // scope id is dropped.
         QCOMPARE(GuestAgentClient::addressesFromInterfaces(interfaces), (QStringList{u"10.0.2.15"_s, u"2001:db8::8"_s, u"2001:db8::7"_s}));
+    }
+
+    void osName_data()
+    {
+        QTest::addColumn<QJsonObject>("os");
+        QTest::addColumn<QString>("name");
+        const auto windows = [](const QString &prettyName, const QString &versionId) {
+            return QJsonObject{{u"id"_s, u"mswindows"_s},
+                               {u"name"_s, u"Microsoft Windows"_s},
+                               {u"pretty-name"_s, prettyName},
+                               {u"version"_s, QString(u"Microsoft Windows "_s + versionId)},
+                               {u"version-id"_s, versionId}};
+        };
+        QTest::newRow("windows 11") << windows(u"Windows 10 Pro"_s, u"11"_s) << u"Windows 11 Pro"_s;
+        QTest::newRow("windows 11, edition alone") << windows(u"Windows 10"_s, u"11"_s) << u"Windows 11"_s;
+        QTest::newRow("windows 11, a fixed registry") << windows(u"Windows 11 Enterprise"_s, u"11"_s) << u"Windows 11 Enterprise"_s;
+        QTest::newRow("windows 10") << windows(u"Windows 10 Pro"_s, u"10"_s) << u"Windows 10 Pro"_s;
+        QTest::newRow("windows server") << windows(u"Windows Server 2022 Datacenter"_s, u"2022"_s) << u"Windows Server 2022 Datacenter"_s;
+        QTest::newRow("debian 11") << QJsonObject{{u"id"_s, u"debian"_s}, {u"pretty-name"_s, u"Debian GNU/Linux 11 (bullseye)"_s}, {u"version-id"_s, u"11"_s}}
+                                   << u"Debian GNU/Linux 11 (bullseye)"_s;
+        QTest::newRow("no pretty-name") << QJsonObject{{u"name"_s, u"Fedora Linux"_s}, {u"version"_s, u"43"_s}} << u"Fedora Linux 43"_s;
+    }
+
+    void osName()
+    {
+        QFETCH(QJsonObject, os);
+        QFETCH(QString, name);
+        QCOMPARE(GuestAgentClient::osNameFromInfo(os), name);
+    }
+
+    void windows11ReachesGuestInfo()
+    {
+        Pair pair = makePair();
+        pair.agent->osName = u"Windows 10 Pro"_s;
+        pair.agent->osInfo = QJsonObject{{u"id"_s, u"mswindows"_s}, {u"version-id"_s, u"11"_s}};
+        QVERIFY(connectAgent(pair));
+        QCOMPARE(pair.client->guestInfo().osName, u"Windows 11 Pro"_s);
     }
 
     void guestInfoIsPlainText()

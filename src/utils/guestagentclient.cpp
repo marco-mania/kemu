@@ -163,12 +163,8 @@ void GuestAgentClient::refreshGuestInfo()
             info->hostName = plainLine(result.toObject().value(u"host-name"_s).toString());
     });
     sendCommand(u"guest-get-osinfo"_s, {}, [info](bool ok, const QJsonValue &result, const QString &) {
-        if (!ok)
-            return;
-        const QJsonObject os = result.toObject();
-        info->osName = plainLine(os.value(u"pretty-name"_s).toString());
-        if (info->osName.isEmpty())
-            info->osName = plainLine(os.value(u"name"_s).toString() + u' ' + os.value(u"version"_s).toString());
+        if (ok)
+            info->osName = osNameFromInfo(result.toObject());
     });
     sendCommand(u"guest-network-get-interfaces"_s, {}, [self, info](bool ok, const QJsonValue &result, const QString &) {
         if (!self)
@@ -179,6 +175,19 @@ void GuestAgentClient::refreshGuestInfo()
         if (self->m_status == Status::Connected)
             self->setGuestInfo(*info);
     });
+}
+
+QString GuestAgentClient::osNameFromInfo(const QJsonObject &os)
+{
+    QString name = plainLine(os.value(u"pretty-name"_s).toString());
+    if (name.isEmpty())
+        return plainLine(os.value(u"name"_s).toString() + u' ' + os.value(u"version"_s).toString());
+
+    // The Windows agent takes pretty-name from the registry, where Windows 11
+    // still calls itself Windows 10; version-id comes from the build number.
+    if (os.value(u"id"_s).toString() == u"mswindows"_s && os.value(u"version-id"_s).toString() == u"11"_s)
+        name.replace(u"Windows 10"_s, u"Windows 11"_s);
+    return name;
 }
 
 QStringList GuestAgentClient::addressesFromInterfaces(const QJsonArray &interfaces)

@@ -112,6 +112,8 @@ public:
 
     // Exposed for testing.
     [[nodiscard]] static QStringList addressesFromInterfaces(const QJsonArray &interfaces);
+    // The OS name from a guest-get-osinfo reply.
+    [[nodiscard]] static QString osNameFromInfo(const QJsonObject &os);
 
 Q_SIGNALS:
     void statusChanged(GuestAgentClient::Status status);
