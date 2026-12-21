@@ -101,6 +101,8 @@ target_sources(
           utils/externaltools.h
           utils/qemucommandbuilder.cpp
           utils/qemucommandbuilder.h
+          utils/discardoverlays.cpp
+          utils/discardoverlays.h
           utils/snapshotmanager.cpp
           utils/snapshotmanager.h
           utils/diskencryption.cpp

@@ -97,10 +97,11 @@ public:
     // Whether a tray icon can bring a hidden main window back.
     [[nodiscard]] bool hasTrayIcon() const;
 
-    // kemu --start: vmRef is a name or a UUID. With quitWhenDone, KEMU ends
-    // once that VM is off again, unless the user has opened the main window
-    // or started another VM meanwhile.
-    void startFromCommandLine(const QString &vmRef, bool headless, bool quitWhenDone);
+    // kemu --start: vmRef is a name or a UUID. With discard, the run discards
+    // its changes. With quitWhenDone, KEMU ends once that VM is off again,
+    // unless the user has opened the main window or started another VM
+    // meanwhile.
+    void startFromCommandLine(const QString &vmRef, bool headless, bool discard, bool quitWhenDone);
 
     // From the file manager: imports KEMU archives, OVA files and template
     // packages.
@@ -127,6 +128,7 @@ private Q_SLOTS:
     void showCommand();
     void startVM(bool headless = false);
     void startVMHeadless();
+    void startVMDiscardingChanges();
     void shutdownVM();
     void resetVM();
     void powerOffVM();
@@ -231,6 +233,8 @@ private:
     // Empty when the VM may be started or changed. A frozen source of linked
     // clones and a clone that lost its source may not.
     [[nodiscard]] QString linkBlockReason(const VmEntry *entry) const;
+    // Empty when the VM may start in a run that discards its changes.
+    [[nodiscard]] QString discardBlockReason(const VmEntry *entry) const;
     // Empty when a linked clone of the VM can be made.
     [[nodiscard]] QString linkedCloneBlockReason(const VmEntry *entry) const;
 
@@ -238,7 +242,11 @@ private:
     // (and checked). nullopt if the user cancelled. Immediately {} for a VM
     // without encryption. @p offerStore shows "Store the password in KWallet".
     void requestDiskKey(const QString &vmName, const QString &prompt, std::function<void(std::optional<QByteArray> key)> done, bool offerStore = true);
-    void continueStartVM(bool headless, const QByteArray &diskKey);
+    void startVmRun(bool headless, bool discard);
+    void continueStartVM(bool headless, const QByteArray &diskKey, bool discard);
+    // Sets up the overlays of a run that discards its changes; false if the
+    // start is off.
+    bool prepareDiscardRun(const QString &vmName, const QString &vmDirPath);
     // Encryption actions of the VM settings; @p dialog is refreshed when they are done,
     // @p parent asks and shows the progress.
     void encryptSystemDisk(const QString &vmName, EditVmDialog *dialog, QWidget *parent);

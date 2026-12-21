@@ -47,4 +47,8 @@ std::optional<Run> prepare(const QString &vmDir, const QList<Image> &images, con
 // Removes .discard/ from @p vmDir, without following a link in its place.
 // True if none is left.
 bool remove(const QString &vmDir);
+
+// Whether @p virtiofsd can share a folder read-only: older versions lack
+// --readonly.
+bool virtiofsdReadOnly(const QString &virtiofsd);
 }

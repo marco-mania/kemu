@@ -33,7 +33,7 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 | `xmltexttest`               | Free text for OVF export: characters XML forbids are dropped, the rest survives Qt's writer and reader unchanged               |
 | `archivepathstest`          | VM names and entry paths from KEMU archives and OVA files: traversal, absolute paths, odd characters, and limits               |
 | `vmstorepathstest`          | The VM store path as read and typed, and what may be removed from it: VM folders only, never through a link                    |
-| `discardoverlaystest`       | Runs that discard changes: overlays and copies in `.discard/`, originals untouched, leftovers and a link in its place removed  |
+| `discardoverlaystest`       | Runs that discard changes: overlays and copies in `.discard/`, originals untouched, leftovers removed, read-only virtiofsd     |
 | `vmquerytest`               | What the KRunner plugin finds: VMs by name or the keyword `vm`, running ones by their QEMU's `-uuid`, and how it marks them    |
 | `clonejobtest`              | Clones: a folder of their own, refused if anything is in the way, removed again on failure or cancel                           |
 | `templatestoretest`         | Template precedence, validation, cloud-init lookup, user templates, hidden IDs, and what an import keeps                       |
@@ -46,7 +46,7 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 | `uefifirmwaretest`          | QEMU firmware descriptors, the OVMF file names of distributions, and Secure Boot keys                                          |
 | `isoimagebuildertest`       | The in-process ISO writer: entries, modes, symlinks, and refused paths, read back with libisofs                                |
 | `guestagentmediumtest`      | The `kemu-agent` medium: bundle directories and tarballs, the newest bundle per architecture, the image, and its `install.sh`  |
-| `qemucommandbuildertest`    | QEMU command lines: shell quoting, graphics devices and their probes, and configuration round-trips                            |
+| `qemucommandbuildertest`    | QEMU command lines: shell quoting, graphics devices and probes, config round-trips, and runs that write to overlays only       |
 | `startupchaintest`          | VM start orchestration and process exit decisions, without launching QEMU                                                      |
 | `asynchelperprocesstest`    | Helper processes: readiness, early exits, missing executables, socket timeouts, and the descriptors a child inherits           |
 | `vmexitoutcometest`         | Classification of QEMU exits and crashes, and the runtime state they leave behind                                              |

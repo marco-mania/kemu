@@ -20,6 +20,7 @@ using namespace Qt::StringLiterals;
 namespace
 {
 constexpr int QemuImgTimeoutMs = 30000;
+constexpr int HelpTimeoutMs = 5000;
 
 // Fails prepare(): nothing of the run is left.
 std::optional<DiscardOverlays::Run> fail(const QString &vmDir, QString *error, const QString &reason)
@@ -96,4 +97,17 @@ bool DiscardOverlays::remove(const QString &vmDir)
     if (info.isSymLink() || (info.exists() && !info.isDir()))
         return QFile::remove(dir);
     return !info.exists() || QDir(dir).removeRecursively();
+}
+
+bool DiscardOverlays::virtiofsdReadOnly(const QString &virtiofsd)
+{
+    QProcess process;
+    process.setProcessChannelMode(QProcess::MergedChannels);
+    process.start(virtiofsd, {u"--help"_s});
+    if (!process.waitForFinished(HelpTimeoutMs)) {
+        process.kill();
+        process.waitForFinished();
+        return false;
+    }
+    return process.readAll().contains("--readonly");
 }

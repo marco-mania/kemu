@@ -14,8 +14,11 @@
 
 #include <KProcess>
 
+#include "utils/discardoverlays.h"
 #include "utils/virtualnetwork.h"
 #include "utils/vmconfig.h"
+
+#include <optional>
 
 using namespace Qt::StringLiterals;
 
@@ -77,6 +80,12 @@ struct QemuNetworkContext {
     /// scripts, which run there).
     QString swtpmSocketPath;
     QString virtiofsdSocketPath;
+
+    /// A run that discards its changes: QEMU writes to these overlays and
+    /// copies instead of the VM's own files (writableImages(), the UEFI
+    /// variables), and gets shared folders read-only. Never for scripts.
+    /// The overlays are qcow2, the copy of the variables is raw.
+    std::optional<DiscardOverlays::Run> discard;
 };
 
 class QemuCommandBuilder
@@ -138,6 +147,14 @@ public:
                                     const VirtualNetwork &network = {},
                                     const bool relativePaths = false,
                                     const bool seccompSandbox = false);
+
+    /**
+     * @brief The disk images build() hands QEMU for writing, with their
+     * formats: the system disk, the additional disks, and the floppy image
+     * of a machine with a floppy drive. A run that discards its changes
+     * needs an overlay for each.
+     */
+    static QList<DiscardOverlays::Image> writableImages(const VMConfig &config, const QDir &vmDir);
 
     /**
      * @brief The -sandbox option KEMU confines QEMU with.

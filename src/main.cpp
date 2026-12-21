@@ -127,6 +127,10 @@ int main(int argc, char *argv[])
     parser.addOption(startOption);
     const QCommandLineOption headlessOption(u"headless"_s, i18n("With --start: run the virtual machine without a viewer window."));
     parser.addOption(headlessOption);
+    const QCommandLineOption discardOption(u"discard"_s,
+                                           i18n("With --start: discard what the virtual machine changes on its disks, in its UEFI variables and in its "
+                                                "TPM once it stops."));
+    parser.addOption(discardOption);
     const QCommandLineOption newVmOption(u"new-vm"_s, i18n("Create a new virtual machine that installs from the disc image <image>."), u"image"_s);
     parser.addOption(newVmOption);
     parser.addPositionalArgument(u"files"_s, i18n("KEMU archives (.kemu.tar.zst), OVA files or template packages (.kemu-template.tar.gz) to import."), u"[files…]"_s);
@@ -134,6 +138,8 @@ int main(int argc, char *argv[])
     parser.process(app);
     if (parser.isSet(headlessOption) && !parser.isSet(startOption))
         qWarning("--headless only applies together with --start");
+    if (parser.isSet(discardOption) && !parser.isSet(startOption))
+        qWarning("--discard only applies together with --start");
     aboutData.processCommandLine(&parser);
 
     const QString platform = QGuiApplication::platformName();
@@ -199,8 +205,9 @@ int main(int argc, char *argv[])
             mainwindow->showMinimized();
         const QString vm = parser.value(startOption);
         const bool headless = parser.isSet(headlessOption);
-        QTimer::singleShot(0, mainwindow, [mainwindow, vm, headless] {
-            mainwindow->startFromCommandLine(vm, headless, /*quitWhenDone=*/true);
+        const bool discard = parser.isSet(discardOption);
+        QTimer::singleShot(0, mainwindow, [mainwindow, vm, headless, discard] {
+            mainwindow->startFromCommandLine(vm, headless, discard, /*quitWhenDone=*/true);
         });
     } else if (!parser.positionalArguments().isEmpty() || parser.isSet(newVmOption)) {
         mainwindow->show();
@@ -213,15 +220,18 @@ int main(int argc, char *argv[])
     QObject::connect(&service,
                      &KDBusService::activateRequested,
                      mainwindow,
-                     [mainwindow, startOption, headlessOption, newVmOption, disableCapabilityOption, openRequested](const QStringList &args,
-                                                                                                                    const QString &workingDir) {
+                     [mainwindow, startOption, headlessOption, discardOption, newVmOption, disableCapabilityOption, openRequested](const QStringList &args,
+                                                                                                                                   const QString &workingDir) {
                          QCommandLineParser remote;
-                         remote.addOptions({startOption, headlessOption, newVmOption, disableCapabilityOption});
+                         remote.addOptions({startOption, headlessOption, discardOption, newVmOption, disableCapabilityOption});
                          remote.addPositionalArgument(u"files"_s, {});
                          remote.parse(args); // unknown options are no reason to ignore --start
 
                          if (remote.isSet(startOption)) {
-                             mainwindow->startFromCommandLine(remote.value(startOption), remote.isSet(headlessOption), /*quitWhenDone=*/false);
+                             mainwindow->startFromCommandLine(remote.value(startOption),
+                                                              remote.isSet(headlessOption),
+                                                              remote.isSet(discardOption),
+                                                              /*quitWhenDone=*/false);
                              return;
                          }
 

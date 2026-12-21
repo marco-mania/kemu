@@ -221,6 +221,7 @@ set(KEMU_VMCONFIG_SOURCES
 
 ecm_add_test(qemucommandbuildertest.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/qemucommandbuilder.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/discardoverlays.cpp
              ${KEMU_VMCONFIG_SOURCES}
              TEST_NAME qemucommandbuildertest
              LINK_LIBRARIES Qt6::Core Qt6::Gui Qt6::Widgets Qt6::DBus Qt6::Test

@@ -75,6 +75,11 @@ void VmRuntimeManager::launch(const LaunchRequest &req)
     QemuNetworkContext netCtx = createQemuNetworkContext(config, req.networkFd, qmpFds[1]);
     netCtx.swtpmSocketPath = swtpmSocketPath(vmName);
     netCtx.virtiofsdSocketPath = virtiofsdSocketPath(vmName);
+    if (const VmRuntimeInfo &rt = runtimeFor(vmName); rt.discard) {
+        netCtx.discard = rt.discard;
+        if (rt.discardDetachesShare)
+            config.setSharedPath({});
+    }
 
     // The guest agent gets a socketpair as well, for the same reasons.
     int qgaFds[2] = {-1, -1};
@@ -240,6 +245,7 @@ void VmRuntimeManager::launch(const LaunchRequest &req)
     // surfaces a startup failure and dedups against onQemuExit() via
     // VmRuntimeInfo::startupFailureShown.
     m_model->setHeadless(vmName, req.headless);
+    m_model->setDiscardsChanges(vmName, netCtx.discard.has_value());
     m_model->setQemuProcess(vmName, process);
 
     runtimeFor(vmName).shutdownHostWithGuest = !req.deployment && config.guestShutdownAction() == VMSpecs::GuestShutdownAction::ShutdownHost;
@@ -404,6 +410,14 @@ void VmRuntimeManager::tearDown(const QString &vmName)
     reapHelper(entry->swtpmProcess, remaining());
     reapHelper(entry->virtiofsdProcess, remaining());
 
+    // Only now: swtpm writes its state there until it exits.
+    if (VmRuntimeInfo &rt = runtimeFor(vmName); rt.discard) {
+        if (!DiscardOverlays::remove(vmPath(vmName)))
+            qCWarning(KEMU) << "VmRuntimeManager: could not remove" << DiscardOverlays::dirPath(vmPath(vmName));
+        rt.discard.reset();
+        rt.discardDetachesShare = false;
+    }
+
     stopUserModeNetwork(vmName);
 
     QFile::remove(swtpmSocketPath(vmName));
@@ -561,13 +575,15 @@ QList<DbusViewerWindow *> VmRuntimeManager::viewerWindows() const
 void VmRuntimeManager::startSwtpmAsync(const QString &vmName, const QByteArray &diskKey, HelperResult done)
 {
     const QString sockPath = swtpmSocketPath(vmName);
+    const VmRuntimeInfo &rt = runtimeFor(vmName);
+    const QString tpmStateDir = rt.discard ? rt.discard->tpmDir : vmPath(vmName);
     QDir().mkpath(socketDir(vmName));
     QFile::remove(sockPath);
 
     AsyncHelperProcess::Options opts;
     opts.program = ExternalTools::instance().path(ExternalTools::Swtpm);
     opts.arguments =
-        {u"socket"_s, u"--ctrl"_s, u"type=unixio,path=%1"_s.arg(sockPath), u"--terminate"_s, u"--tpmstate"_s, u"dir=%1"_s.arg(vmPath(vmName)), u"--tpm2"_s};
+        {u"socket"_s, u"--ctrl"_s, u"type=unixio,path=%1"_s.arg(sockPath), u"--terminate"_s, u"--tpmstate"_s, u"dir=%1"_s.arg(tpmStateDir), u"--tpm2"_s};
     opts.socketPath = sockPath;
 
     int keyFd = -1;
@@ -625,6 +641,9 @@ void VmRuntimeManager::startVirtiofsdAsync(const QString &vmName, HelperResult d
     AsyncHelperProcess::Options opts;
     opts.program = ExternalTools::instance().path(ExternalTools::Virtiofsd);
     opts.arguments = {u"--socket-path=%1"_s.arg(sockPath), u"--shared-dir=%1"_s.arg(sharedPath), u"--cache=auto"_s, u"--sandbox=none"_s};
+    // A run that discards its changes leaves the folder as it is, too.
+    if (runtimeFor(vmName).discard)
+        opts.arguments << u"--readonly"_s;
     opts.socketPath = sockPath;
 
     AsyncHelperProcess::run(this, opts, [this, vmName, sockPath, pidPath, done = std::move(done)](KProcess *process, bool ok, const QString &err) {
@@ -777,11 +796,19 @@ void VmRuntimeManager::onQemuExit(const QString &vmName, int exitCode, KProcess:
     info.userInitiated = rt.userInitiatedShutdown;
     info.startupFailureAlreadyShown = rt.startupFailureShown;
     info.wasDeploying = entry->state == VmEntry::State::Deploying;
+    // Saving is locked in such a run, which also started without a saved
+    // state: one now would resume on disks that never saw its changes.
+    if (rt.discard && SaveStateManager::hasSavestate(vmPath(vmName), vmName)) {
+        qCWarning(KEMU) << "VmRuntimeManager: dropping a state saved by" << vmName << "in a run that discards its changes";
+        SaveStateManager::discardSavestate(vmPath(vmName), vmName);
+        m_model->setHasSavestate(vmName, false);
+    }
     info.savestatePresent = SaveStateManager::hasSavestate(vmPath(vmName), vmName);
     const VmExitOutcome outcome = VmExitOutcome::fromProcess(exitCode, exitStatus, info.wasDeploying, info.savestatePresent);
     info.abnormal = outcome.abnormal;
     info.guestPoweredOff = rt.guestPoweredOff && !rt.userInitiatedShutdown;
     info.shutdownHostWithGuest = rt.shutdownHostWithGuest;
+    info.changesDiscarded = rt.discard.has_value();
 
     if (p)
         rt.stderrTail.append(p->readAllStandardError());

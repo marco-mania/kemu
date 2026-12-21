@@ -35,6 +35,7 @@
 #include "runtime/vmruntimeinfo.h"
 #include "utils/asynchelperprocess.h"
 #include "utils/cloudimagedeployer.h"
+#include "utils/discardoverlays.h"
 #include "utils/diskencryption.h"
 #include "utils/diskimagecheck.h"
 #include "utils/diskkeystore.h"
@@ -187,9 +188,14 @@ MainWindow::MainWindow(QWidget *parent)
 
     loadVmList();
 
-    // A .part file at startup means a previous save was interrupted.
-    for (const QString &name : veModel->vmNames())
-        SaveStateManager::cleanupStalePart(getVmDir(name).absolutePath(), name);
+    // At startup, a .part file means a previous save was interrupted, and a
+    // .discard/ that KEMU ended during a run that discards its changes: QEMU
+    // dies with KEMU, so no run is left that uses it.
+    for (const QString &name : veModel->vmNames()) {
+        const QString vmDir = getVmDir(name).absolutePath();
+        SaveStateManager::cleanupStalePart(vmDir, name);
+        DiscardOverlays::remove(vmDir);
+    }
 
     m_launcher = new VmLauncher(this);
     m_sessionGuard = new SessionGuard(this);
@@ -825,7 +831,7 @@ void MainWindow::finishDbusViewer(const QString &vmName, QemuControlConnection *
             }
             state.window->setAgentMediumUnavailable(agentMediumBlocker(cfgEntry->config));
         }
-        state.window->setWindowTitle(vmName);
+        state.window->setWindowTitle(cfgEntry && cfgEntry->discardsChanges ? i18nc("@title:window VM name", "%1 – Discarding Changes", vmName) : vmName);
         state.window->setAttribute(Qt::WA_DeleteOnClose, false);
         state.window->setStatusBarShown(viewerStatusBarShown());
         setVmWindowIcon(state.window, cfgEntry);
@@ -1481,6 +1487,11 @@ void MainWindow::setupActions()
     actionStartHeadless->setText(i18n("Start Headless"));
     connect(actionStartHeadless, &QAction::triggered, this, &MainWindow::startVMHeadless);
 
+    auto *actionStartDiscard = ac->addAction(u"vm_start_discard"_s);
+    actionStartDiscard->setIcon(QIcon::fromTheme(u"document-revert"_s));
+    actionStartDiscard->setText(i18n("Start and Discard Changes"));
+    connect(actionStartDiscard, &QAction::triggered, this, &MainWindow::startVMDiscardingChanges);
+
     auto *actionStop = ac->addAction(u"vm_shutdown"_s);
     actionStop->setIcon(QIcon::fromTheme(u"system-shutdown"_s));
     actionStop->setText(i18n("Shut Down"));
@@ -1634,7 +1645,7 @@ void MainWindow::setupActions()
         button->setMenu(menu);
         button->setPopupMode(QToolButton::MenuButtonPopup);
     };
-    addSplitButton(actionStart, {actionStartHeadless});
+    addSplitButton(actionStart, {actionStartHeadless, actionStartDiscard});
     addSplitButton(actionStop, {actionSaveState, actionPowerOff, actionReset});
 
     auto *mediaMenu = new KActionMenu(QIcon::fromTheme(u"media-optical"_s), i18n("Removable Media"), this);
@@ -1714,6 +1725,14 @@ void MainWindow::updateActionStates()
     startHeadlessAction->setEnabled(hasSelection && entry && (!isBusy || isSavedOnly) && linkBlocker.isEmpty());
     startHeadlessAction->setToolTip(linkBlocker);
 
+    // Not from a saved state: discardBlockReason() tells why.
+    const QString discardBlocker = linkBlocker.isEmpty() ? discardBlockReason(entry) : linkBlocker;
+    QAction *startDiscardAction = actionCollection()->action(u"vm_start_discard"_s);
+    startDiscardAction->setEnabled(hasSelection && entry && !isBusy && discardBlocker.isEmpty());
+    startDiscardAction->setToolTip(discardBlocker.isEmpty()
+                                       ? i18n("Start the VM, and discard what it changes on its disks, in its UEFI variables and in its TPM once it stops")
+                                       : discardBlocker);
+
     actionCollection()->action(u"vm_shutdown"_s)->setEnabled(hasSelection && (monitorReady || isDeploying));
     actionCollection()->action(u"vm_reset"_s)->setEnabled(hasSelection && monitorReady);
     actionCollection()->action(u"vm_poweroff"_s)->setEnabled(hasSelection && (isRunning || isDeploying));
@@ -1766,7 +1785,10 @@ void MainWindow::updateActionStates()
 
     // Snapshots must not be managed if the VM is in 'Saved' state.
     // Encrypted VMs: the dialog explains why a running one is read-only.
-    actionCollection()->action(u"vm_manage_snapshots"_s)->setEnabled(hasSelection && hasDisk && !isDeploying && !isSavedOnly && linkBlocker.isEmpty());
+    const bool discards = entry && entry->discardsChanges;
+    actionCollection()
+        ->action(u"vm_manage_snapshots"_s)
+        ->setEnabled(hasSelection && hasDisk && !isDeploying && !isSavedOnly && !discards && linkBlocker.isEmpty());
 
     actionCollection()->action(u"vm_export"_s)->setEnabled(hasSelection && !isBusy && !isOrphan);
     QAction *launcherAction = actionCollection()->action(u"vm_launcher"_s);
@@ -2363,6 +2385,10 @@ QString MainWindow::saveStateBlockReason(const VmEntry *entry) const
     if (!entry)
         return {};
 
+    // The state would resume on disks that never saw its changes.
+    if (entry->discardsChanges)
+        return i18n("its changes are discarded");
+
     if (!entry->config.sharedPath().isEmpty())
         return i18n("a shared folder is attached");
 
@@ -2764,6 +2790,26 @@ QString MainWindow::linkBlockReason(const VmEntry *entry) const
     return {};
 }
 
+QString MainWindow::discardBlockReason(const VmEntry *entry) const
+{
+    if (!entry)
+        return {};
+
+    // QEMU cannot make an encrypted overlay.
+    if (entry->config.isEncrypted())
+        return i18n("'%1' has an encrypted system disk; its changes cannot be discarded.", entry->name);
+
+    // Resuming would consume the state, though the run discards its changes.
+    if (entry->hasSavestateFile)
+        return i18n("'%1' has a saved state. Resume it, or discard the saved state, first.", entry->name);
+
+    const VMConfig::DeployState deployState = entry->config.deployState();
+    if (deployState != VMConfig::DeployState::None && deployState != VMConfig::DeployState::Complete)
+        return i18n("'%1' has not finished its deployment yet.", entry->name);
+
+    return {};
+}
+
 QString MainWindow::linkedCloneBlockReason(const VmEntry *entry) const
 {
     if (!entry)
@@ -3095,8 +3141,11 @@ void MainWindow::changeFloppyForVm(const QString &vmName, const QString &dropped
             return;
         }
 
-        const QMPResult result =
-            entry->qmpClient->sendCommandSync(u"blockdev-change-medium"_s, {{u"id"_s, u"fda"_s}, {u"filename"_s, imagePath}, {u"format"_s, u"raw"_s}});
+        QJsonObject args{{u"id"_s, u"fda"_s}, {u"filename"_s, imagePath}, {u"format"_s, u"raw"_s}};
+        // A run that discards its changes writes to no image of the host.
+        if (entry->discardsChanges)
+            args.insert(u"read-only-mode"_s, u"read-only"_s);
+        const QMPResult result = entry->qmpClient->sendCommandSync(u"blockdev-change-medium"_s, args);
 
         if (!result.success) {
             KMessageBox::error(dialogParentFor(vmName), result.errorMessage, i18n("Changing floppy image failed"));
@@ -3936,6 +3985,10 @@ void MainWindow::onVmExited(const VmRuntimeManager::ExitInfo &info)
         // Before the dialog, which blocks until it is closed.
         notifyEvent(u"vmCrashed"_s, info.vmName, i18n("QEMU ended unexpectedly (exit code %1).", info.exitCode), true);
         showQemuFailureDialog(info.vmName, /*startupFailed=*/false, info.exitCode, info.exitStatus, info.stderrTail);
+    } else if (info.changesDiscarded) {
+        statusBar()->showMessage(i18n("VM '%1' stopped, its changes discarded.", info.vmName));
+        if (!info.startupFailureAlreadyShown)
+            notifyEvent(u"vmStopped"_s, info.vmName, i18n("The virtual machine has shut down. Its changes were discarded."));
     } else {
         statusBar()->showMessage(i18n("VM '%1' stopped.", info.vmName));
         if (!info.startupFailureAlreadyShown)
@@ -4063,6 +4116,7 @@ void MainWindow::showContextMenu(const QPoint &pos)
             } else if (!isRunning) {
                 contextMenu.addAction(actionCollection()->action(u"vm_start"_s));
                 contextMenu.addAction(actionCollection()->action(u"vm_start_headless"_s));
+                contextMenu.addAction(actionCollection()->action(u"vm_start_discard"_s));
                 contextMenu.addAction(actionCollection()->action(u"vm_edit"_s));
                 contextMenu.addSeparator();
                 contextMenu.addAction(actionCollection()->action(u"vm_clone"_s));
@@ -4187,6 +4241,16 @@ void MainWindow::showCommand()
 
 void MainWindow::startVM(bool headless)
 {
+    startVmRun(headless, false);
+}
+
+void MainWindow::startVMDiscardingChanges()
+{
+    startVmRun(false, true);
+}
+
+void MainWindow::startVmRun(bool headless, bool discard)
+{
     const QString vmName = currentConfig.name();
     if (vmName.isEmpty())
         return;
@@ -4205,8 +4269,13 @@ void MainWindow::startVM(bool headless)
         return;
     }
 
+    if (const QString blocker = discard ? discardBlockReason(veModel->entryByName(vmName)) : QString(); !blocker.isEmpty()) {
+        KMessageBox::error(this, blocker, i18nc("@title:window", "Cannot Discard Changes"));
+        return;
+    }
+
     if (!currentConfig.isEncrypted()) {
-        continueStartVM(headless, {});
+        continueStartVM(headless, {}, discard);
         return;
     }
 
@@ -4224,11 +4293,11 @@ void MainWindow::startVM(bool headless)
                            selectVmByName(vmName);
                        if (currentConfig.name() != vmName || veModel->isBusy(vmName))
                            return;
-                       continueStartVM(headless, *key);
+                       continueStartVM(headless, *key, false);
                    });
 }
 
-void MainWindow::continueStartVM(bool headless, const QByteArray &diskKey)
+void MainWindow::continueStartVM(bool headless, const QByteArray &diskKey, bool discard)
 {
     const QString vmName = currentConfig.name();
     const QString vmDirPath = getVmDir(vmName).absolutePath();
@@ -4277,6 +4346,10 @@ void MainWindow::continueStartVM(bool headless, const QByteArray &diskKey)
             || !matchUefiVarsToSecureBoot(vmDirPath, currentConfig, dialogParentFor(vmName))))
         return;
 
+    // After the checks above, which may still rewrite the UEFI variables.
+    if (discard && !prepareDiscardRun(vmName, vmDirPath))
+        return;
+
     auto *chain = new StartupChain(this);
 
     if (currentConfig.useTpm()) {
@@ -4284,7 +4357,8 @@ void MainWindow::continueStartVM(bool headless, const QByteArray &diskKey)
             m_runtimeManager->startSwtpmAsync(vmName, diskKey, reportingDone(vmName, std::move(done)));
         });
     }
-    if (!currentConfig.sharedPath().isEmpty() && currentConfig.osFamily() == VMSpecs::OsFamily::Windows) {
+    if (!currentConfig.sharedPath().isEmpty() && currentConfig.osFamily() == VMSpecs::OsFamily::Windows
+        && !m_runtimeManager->runtimeFor(vmName).discardDetachesShare) {
         chain->then([this, vmName](auto done) {
             m_runtimeManager->startVirtiofsdAsync(vmName, reportingDone(vmName, std::move(done)));
         });
@@ -4336,6 +4410,42 @@ void MainWindow::continueStartVM(bool headless, const QByteArray &diskKey)
         req.diskKey = diskKey;
         m_runtimeManager->launch(req);
     });
+}
+
+bool MainWindow::prepareDiscardRun(const QString &vmName, const QString &vmDirPath)
+{
+    VmRuntimeInfo &rt = m_runtimeManager->runtimeFor(vmName);
+
+    if (!currentConfig.sharedPath().isEmpty() && currentConfig.osFamily() == VMSpecs::OsFamily::Windows
+        && !DiscardOverlays::virtiofsdReadOnly(ExternalTools::instance().path(ExternalTools::Virtiofsd))) {
+        const auto answer = KMessageBox::questionTwoActions(dialogParentFor(vmName),
+                                                            i18n("This virtiofsd cannot share the folder of '%1' read-only, so the guest could change "
+                                                                 "it. Start without the shared folder?",
+                                                                 vmName),
+                                                            i18nc("@title:window", "Shared Folder"),
+                                                            KGuiItem(i18n("Start Without Shared Folder"), u"document-revert"_s),
+                                                            KStandardGuiItem::cancel());
+        if (answer != KMessageBox::PrimaryAction)
+            return false;
+        rt.discardDetachesShare = true;
+    }
+
+    const QDir vmDir(vmDirPath);
+    const QString vars = currentConfig.useUefi() ? vmDir.filePath(KEMUConst::OvmfVarsFileName) : QString();
+    QString error;
+    std::optional<DiscardOverlays::Run> run = DiscardOverlays::prepare(vmDirPath,
+                                                                       QemuCommandBuilder::writableImages(currentConfig, vmDir),
+                                                                       vars,
+                                                                       currentConfig.useTpm(),
+                                                                       ExternalTools::instance().path(ExternalTools::QemuImg),
+                                                                       &error);
+    if (!run) {
+        rt.discardDetachesShare = false;
+        KMessageBox::error(dialogParentFor(vmName), error, i18nc("@title:window", "Cannot Discard Changes"));
+        return false;
+    }
+    rt.discard = std::move(run);
+    return true;
 }
 
 void MainWindow::startVMHeadless()
@@ -5096,6 +5206,13 @@ void MainWindow::manageSnapshotsForVm(const QString &vmName)
 
     if (const QString blocker = linkBlockReason(entry); !blocker.isEmpty()) {
         KMessageBox::error(dialogParentFor(vmName), blocker, i18nc("@title:window", "Snapshots"));
+        return;
+    }
+    // A snapshot would land in an overlay that goes with the run.
+    if (entry && entry->discardsChanges) {
+        KMessageBox::error(dialogParentFor(vmName),
+                           i18n("'%1' discards its changes in this run. Its snapshots can be managed once it is shut down.", vmName),
+                           i18nc("@title:window", "Snapshots"));
         return;
     }
     // Anything but a cleanly stopped or saved VM means QEMU, a shrink job or an
@@ -6906,7 +7023,7 @@ bool MainWindow::hasTrayIcon() const
     return m_trayIcon && TrayIcon::isAvailable();
 }
 
-void MainWindow::startFromCommandLine(const QString &vmRef, bool headless, bool quitWhenDone)
+void MainWindow::startFromCommandLine(const QString &vmRef, bool headless, bool discard, bool quitWhenDone)
 {
     QString vmName;
     if (veModel->entryByName(vmRef)) {
@@ -6933,6 +7050,8 @@ void MainWindow::startFromCommandLine(const QString &vmRef, bool headless, bool 
 
     const VmEntry *entry = veModel->entryByName(vmName);
     if (entry->state == VmEntry::State::Running || entry->state == VmEntry::State::Deploying) {
+        if (discard && !entry->discardsChanges)
+            KMessageBox::information(this, i18n("'%1' is already running and keeps its changes.", vmName), i18nc("@title:window", "Already Running"));
         if (!headless)
             showVmDisplay(vmName);
         return;
@@ -6940,7 +7059,7 @@ void MainWindow::startFromCommandLine(const QString &vmRef, bool headless, bool 
 
     selectVmByName(vmName);
     if (currentConfig.name() == vmName)
-        startVM(headless);
+        startVmRun(headless, discard);
     // A start refused right away, after its message, ends a --start process.
     QTimer::singleShot(0, this, &MainWindow::checkQuitWhenDone);
 }

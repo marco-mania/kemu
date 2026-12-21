@@ -244,6 +244,31 @@ private Q_SLOTS:
         QVERIFY(DiscardOverlays::remove(m_vmDir));
         QVERIFY(!QFileInfo::exists(DiscardOverlays::dirPath(m_vmDir)));
     }
+
+    void virtiofsdReadOnly_data()
+    {
+        QTest::addColumn<QByteArray>("help");
+        QTest::addColumn<bool>("readOnly");
+        QTest::newRow("with --readonly") << QByteArray("  --readonly\n      Prevent write accesses from the guest\n") << true;
+        QTest::newRow("without") << QByteArray("  --shared-dir <SHARED_DIR>\n  --cache <CACHE>\n") << false;
+        QTest::newRow("only -o readonly") << QByteArray("  -o readonly\n") << false;
+    }
+
+    // A stand-in that prints @p help, as virtiofsd --help does.
+    void virtiofsdReadOnly()
+    {
+        QFETCH(QByteArray, help);
+        QFETCH(bool, readOnly);
+        const QString virtiofsd = m_tmp.filePath(u"virtiofsd-"_s + QString::fromLatin1(QTest::currentDataTag()).replace(u' ', u'-'));
+        QVERIFY(write(virtiofsd, "#!/bin/sh\n[ \"$1\" = --help ] && printf '" + help + "'\n"));
+        QVERIFY(QFile::setPermissions(virtiofsd, QFile::ReadOwner | QFile::ExeOwner));
+        QCOMPARE(DiscardOverlays::virtiofsdReadOnly(virtiofsd), readOnly);
+    }
+
+    void virtiofsdMissing()
+    {
+        QVERIFY(!DiscardOverlays::virtiofsdReadOnly(m_tmp.filePath(u"no-virtiofsd"_s)));
+    }
 };
 
 QTEST_GUILESS_MAIN(DiscardOverlaysTest)

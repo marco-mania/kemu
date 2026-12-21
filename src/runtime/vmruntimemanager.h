@@ -47,6 +47,7 @@ public:
         bool savestatePresent = false;
         bool guestPoweredOff = false; // by the guest itself, not through KEMU
         bool shutdownHostWithGuest = false;
+        bool changesDiscarded = false;
         QByteArray stderrTail;
     };
 

@@ -52,6 +52,19 @@ QStringList QemuCommandBuilder::build(const VMConfig &config,
     return buildArgs(config, vmDir, monitorSocketPath, networkContext, relativePaths, incomingSavestatePath, Frontend::Viewer);
 }
 
+QList<DiscardOverlays::Image> QemuCommandBuilder::writableImages(const VMConfig &config, const QDir &vmDir)
+{
+    QList<DiscardOverlays::Image> images;
+    if (!config.diskPath().isEmpty())
+        images.append({config.diskPath(), u"qcow2"_s});
+    for (const DiskConfig &disk : config.extraDisks())
+        images.append({vmDir.absoluteFilePath(disk.fileName), u"qcow2"_s});
+    // As the floppy drive in buildArgs().
+    if (config.machineType() != VMSpecs::MachineType::Q35 && !config.floppyPath().isEmpty())
+        images.append({config.floppyPath(), u"raw"_s});
+    return images;
+}
+
 QStringList QemuCommandBuilder::buildForScript(const VMConfig &config,
                                                const QDir &vmDir,
                                                const QString &monitorSocketPath,
@@ -181,6 +194,11 @@ QStringList QemuCommandBuilder::buildArgs(const VMConfig &config,
         rtcParam += u",driftfix=slew"_s;
     args << u"-rtc"_s << rtcParam;
 
+    // A run that discards its changes writes to overlays and copies only.
+    const auto writable = [&networkContext](const QString &path) {
+        return networkContext.discard ? networkContext.discard->pathFor(path) : path;
+    };
+
     // --- UEFI / OVMF ---
     if (config.useUefi()) {
         const Utils::OvmfPaths ovmf = Utils::findOvmfPaths(config.useSecureBoot(), Utils::configuredOvmfDir());
@@ -191,7 +209,7 @@ QStringList QemuCommandBuilder::buildArgs(const VMConfig &config,
                 args << u"-global"_s << u"driver=cfi.pflash01,property=secure,value=on"_s;
 
             args << u"-drive"_s << u"if=pflash,format=raw,readonly=on,unit=0,file=%1"_s.arg(Utils::escapeQemuOptionValue(ovmf.codePath));
-            args << u"-drive"_s << u"if=pflash,format=raw,unit=1,file=%1"_s.arg(optPath(localVarsPath, relativePaths));
+            args << u"-drive"_s << u"if=pflash,format=raw,unit=1,file=%1"_s.arg(optPath(writable(localVarsPath), relativePaths));
         } else {
             if (ovmf.codePath.isEmpty())
                 args << u"-drive"_s << u"if=pflash,file=UEFI_CODE_NOT_FOUND"_s;
@@ -283,7 +301,7 @@ QStringList QemuCommandBuilder::buildArgs(const VMConfig &config,
     };
 
     const QString driveId = u"sysdisk"_s;
-    args << u"-drive"_s << u"file=%1,format=qcow2,if=none,id=%2"_s.arg(optPath(config.diskPath(), relativePaths), driveId) + discard + keySecret;
+    args << u"-drive"_s << u"file=%1,format=qcow2,if=none,id=%2"_s.arg(optPath(writable(config.diskPath()), relativePaths), driveId) + discard + keySecret;
 
     // Ahead of the -device: ioThreadFor() adds the -object itself.
     const QString sysDiskIoThread = ioThreadFor(config.diskInterface(), driveId);
@@ -311,7 +329,9 @@ QStringList QemuCommandBuilder::buildArgs(const VMConfig &config,
     // --- Floppy ---
     if (config.machineType() != VMSpecs::MachineType::Q35) {
         if (!config.floppyPath().isEmpty()) {
-            args << u"-drive"_s << u"file=%1,format=raw,if=none,id=drive-fda,readonly=off"_s.arg(optPath(config.floppyPath(), relativePaths));
+            // An overlay is qcow2, whatever it overlays.
+            const QString format = networkContext.discard ? u"qcow2"_s : u"raw"_s;
+            args << u"-drive"_s << u"file=%1,format=%2,if=none,id=drive-fda,readonly=off"_s.arg(optPath(writable(config.floppyPath()), relativePaths), format);
         } else {
             args << u"-drive"_s << u"if=none,id=drive-fda"_s;
         }
@@ -363,9 +383,11 @@ QStringList QemuCommandBuilder::buildArgs(const VMConfig &config,
         } else {
             // -- 9p / VirtFS (for Linux/BSD/Unix guests) --
             // No additional daemon required. Always an absolute path.
-            args << u"-virtfs"_s
-                 << u"local,path=%1,mount_tag=%2,security_model=none,id=fs0"_s.arg(Utils::escapeQemuOptionValue(config.sharedPath()),
-                                                                                   Utils::escapeQemuOptionValue(mountTag));
+            QString virtfs = u"local,path=%1,mount_tag=%2,security_model=none,id=fs0"_s.arg(Utils::escapeQemuOptionValue(config.sharedPath()),
+                                                                                            Utils::escapeQemuOptionValue(mountTag));
+            if (networkContext.discard)
+                virtfs += u",readonly=on"_s;
+            args << u"-virtfs"_s << virtfs;
         }
     }
 
@@ -554,7 +576,8 @@ QStringList QemuCommandBuilder::buildArgs(const VMConfig &config,
     // others to new slots, the guest names its NICs after them.
     for (const DiskConfig &disk : config.extraDisks()) {
         const QString id = VMConfig::extraDiskDriveId(disk.fileName);
-        args << u"-drive"_s << u"file=%1,format=qcow2,if=none,id=%2"_s.arg(optPath(vmDir.absoluteFilePath(disk.fileName), relativePaths), id) + discard;
+        args << u"-drive"_s
+             << u"file=%1,format=qcow2,if=none,id=%2"_s.arg(optPath(writable(vmDir.absoluteFilePath(disk.fileName)), relativePaths), id) + discard;
 
         QString device = u"%1,drive=%2,serial=%3"_s.arg(VMConfig::toQemuString(disk.diskInterface), id, Utils::escapeQemuOptionValue(disk.serial));
         if (disk.diskInterface == VMSpecs::DiskInterface::SataIde)

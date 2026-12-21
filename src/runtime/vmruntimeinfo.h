@@ -19,6 +19,7 @@
 #include "dbusdisplay/displayconsoles.h"
 #include "dbusdisplay/multiheadmousemapping.h"
 #include "utils/cloudimagedeployer.h"
+#include "utils/discardoverlays.h"
 #include "utils/guestagentclient.h"
 #include "utils/kemuagentclient.h"
 
@@ -80,6 +81,14 @@ struct VmRuntimeInfo {
     bool shutdownHostWithGuest = false;
     bool guestPoweredOff = false;
 
+    // --- a run that discards its changes ---
+
+    // What QEMU, swtpm and virtiofsd use instead of the VM's own files.
+    // Unset for an ordinary run; tearDown() removes .discard/ and resets it.
+    std::optional<DiscardOverlays::Run> discard;
+    // The shared folder stays detached: virtiofsd cannot share it read-only.
+    bool discardDetachesShare = false;
+
     // --- QEMU guest agent ---
 
     // Null without a channel (switched off, or a machine without PCI). Its
@@ -124,5 +133,7 @@ struct VmRuntimeInfo {
         startupFailureShown = false;
         guestPoweredOff = false;
         guestTimeSyncPending = false;
+        discard.reset();
+        discardDetachesShare = false;
     }
 };

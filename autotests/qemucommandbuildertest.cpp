@@ -50,6 +50,41 @@ bool writeExecutable(const QString &path, const QByteArray &content)
     return file.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
 }
 
+// The files of the -drive options that QEMU may write to, with their formats
+// as "file:format".
+QStringList writableDriveFiles(const QStringList &args)
+{
+    QStringList files;
+    for (qsizetype i = 1; i < args.size(); ++i) {
+        if (args.at(i - 1) != u"-drive"_s)
+            continue;
+        // A doubled comma belongs to the value.
+        QStringList options{QString()};
+        const QString &value = args.at(i);
+        for (qsizetype c = 0; c < value.size(); ++c) {
+            if (value.at(c) != u',')
+                options.last() += value.at(c);
+            else if (c + 1 < value.size() && value.at(c + 1) == u',')
+                options.last() += value.at(++c);
+            else
+                options << QString();
+        }
+        if (options.contains(u"readonly=on"_s))
+            continue;
+        QString file;
+        QString format;
+        for (const QString &option : std::as_const(options)) {
+            if (option.startsWith(u"file="_s))
+                file = option.mid(5);
+            else if (option.startsWith(u"format="_s))
+                format = option.mid(7);
+        }
+        if (!file.isEmpty())
+            files << file + u':' + format;
+    }
+    return files;
+}
+
 VMConfig testConfig(const QDir &dir)
 {
     VMConfig config;
@@ -738,6 +773,116 @@ private Q_SLOTS:
 
         QVERIFY(args.contains(u"socket,id=chrtpm,path=%1"_s.arg(context.swtpmSocketPath)));
         QVERIFY(args.contains(u"socket,id=char_virtiofs,path=%1"_s.arg(context.virtiofsdSocketPath)));
+    }
+
+    void writableImages_data()
+    {
+        QTest::addColumn<VMSpecs::MachineType>("machine");
+        QTest::addColumn<bool>("withFloppy");
+        QTest::newRow("pc with floppy") << VMSpecs::MachineType::Pc << true;
+        QTest::newRow("pc without floppy") << VMSpecs::MachineType::Pc << false;
+        QTest::newRow("q35, no floppy drive") << VMSpecs::MachineType::Q35 << true;
+    }
+
+    void writableImages()
+    {
+        QFETCH(VMSpecs::MachineType, machine);
+        QFETCH(bool, withFloppy);
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QDir vmDir(dir.path());
+        VMConfig config = testConfig(vmDir);
+        config.setMachineType(machine);
+        DiskConfig disk;
+        disk.fileName = u"disk-2.qcow2"_s;
+        config.setExtraDisks({disk});
+        const QString floppy = u"/media/floppies/dos 6.22.img"_s;
+        if (withFloppy)
+            config.setFloppyPath(floppy);
+
+        QStringList images;
+        for (const DiscardOverlays::Image &image : QemuCommandBuilder::writableImages(config, vmDir))
+            images << image.path + u':' + image.format;
+        QStringList expected{config.diskPath() + u":qcow2"_s, vmDir.absoluteFilePath(disk.fileName) + u":qcow2"_s};
+        if (withFloppy && machine != VMSpecs::MachineType::Q35)
+            expected << floppy + u":raw"_s;
+        QCOMPARE(images, expected);
+    }
+
+    void discardRunWritesOverlaysOnly_data()
+    {
+        QTest::addColumn<VMSpecs::OsFamily>("os");
+        QTest::newRow("linux, 9p share") << VMSpecs::OsFamily::Linux;
+        QTest::newRow("windows, virtio-fs share") << VMSpecs::OsFamily::Windows;
+    }
+
+    // In a run that discards its changes, QEMU may write to .discard/ only,
+    // and gets a 9p share read-only (virtiofsd shares read-only itself).
+    void discardRunWritesOverlaysOnly()
+    {
+        QFETCH(VMSpecs::OsFamily, os);
+        QTemporaryDir dir;
+        QVERIFY(dir.isValid());
+        const QDir vmDir(dir.path());
+        VMConfig config = testConfig(vmDir);
+        config.setOsFamily(os);
+        config.setMachineType(VMSpecs::MachineType::Pc);
+        // Without firmware, the builder leaves the variables out.
+        const bool firmware = !Utils::findOvmfPaths(false, Utils::configuredOvmfDir()).codePath.isEmpty();
+        config.setUseUefi(firmware);
+        config.setUseTpm(true);
+        config.setSharedPath(dir.filePath(u"shared"_s));
+        config.setFloppyPath(dir.filePath(u"boot.img"_s));
+        DiskConfig disk;
+        disk.fileName = u"disk-2.qcow2"_s;
+        config.setExtraDisks({disk});
+        QFile vars(vmDir.filePath(KEMUConst::OvmfVarsFileName));
+        QVERIFY(vars.open(QIODevice::WriteOnly));
+        vars.close();
+
+        // Named as DiscardOverlays::prepare() names them: qcow2 overlays for
+        // the images, a raw copy of the variables.
+        const QString discardDir = DiscardOverlays::dirPath(vmDir.path());
+        DiscardOverlays::Run run;
+        QStringList expected;
+        int index = 0;
+        for (const DiscardOverlays::Image &image : QemuCommandBuilder::writableImages(config, vmDir)) {
+            const QString overlay = discardDir + u"/overlay-%1.qcow2"_s.arg(index++);
+            run.files.insert(QFileInfo(image.path).absoluteFilePath(), overlay);
+            expected << overlay + u":qcow2"_s;
+        }
+        if (firmware) {
+            run.files.insert(vars.fileName(), discardDir + u'/' + KEMUConst::OvmfVarsFileName);
+            expected << discardDir + u'/' + KEMUConst::OvmfVarsFileName + u":raw"_s;
+        }
+        QCOMPARE(expected.size(), firmware ? 4 : 3);
+
+        QemuNetworkContext context;
+        context.monitorFd = 53;
+        context.discard = run;
+        const QStringList args = QemuCommandBuilder::build(config, vmDir, dir.filePath(u"monitor.sock"_s), context);
+        QStringList written = writableDriveFiles(args);
+        written.sort();
+        expected.sort();
+        QCOMPARE(written, expected);
+        const qsizetype virtfs = args.indexOf(u"-virtfs"_s);
+        if (os == VMSpecs::OsFamily::Linux)
+            QVERIFY(virtfs > 0 && args.at(virtfs + 1).endsWith(u",readonly=on"_s));
+        else
+            QCOMPARE(virtfs, -1);
+
+        // An ordinary run writes to the VM's own files.
+        context.discard.reset();
+        const QStringList ordinary = QemuCommandBuilder::build(config, vmDir, dir.filePath(u"monitor.sock"_s), context);
+        const QStringList ownFiles = writableDriveFiles(ordinary);
+        QCOMPARE(ownFiles.size(), written.size());
+        QVERIFY(ownFiles.contains(config.diskPath() + u":qcow2"_s));
+        QVERIFY(ownFiles.contains(config.floppyPath() + u":raw"_s));
+        QVERIFY(std::none_of(ownFiles.cbegin(), ownFiles.cend(), [&discardDir](const QString &file) {
+            return file.startsWith(discardDir);
+        }));
+        if (os == VMSpecs::OsFamily::Linux)
+            QVERIFY(!ordinary.at(ordinary.indexOf(u"-virtfs"_s) + 1).contains(u"readonly"_s));
     }
 
     void scriptNetworksStayIndependent()

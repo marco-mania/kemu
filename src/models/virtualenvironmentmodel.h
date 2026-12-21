@@ -54,6 +54,7 @@ struct VmEntry {
     State state = State::Stopped;
 
     bool isHeadless = false;
+    bool discardsChanges = false; // this run writes to overlays only
     QString guestAddress; // first address the guest agent reported
 
     QPointer<QMPClient> qmpClient;
@@ -93,6 +94,7 @@ struct VmEntry {
     {
         state = other.state;
         isHeadless = other.isHeadless;
+        discardsChanges = other.discardsChanges;
         startedAt = other.startedAt;
         qemuProcess = other.qemuProcess;
         swtpmProcess = other.swtpmProcess;
@@ -109,6 +111,7 @@ struct VmEntry {
     {
         state = State::Stopped;
         isHeadless = false;
+        discardsChanges = false;
         guestAddress.clear();
         startedAt = {};
         qemuProcess = nullptr;
@@ -183,6 +186,7 @@ public:
     // State management (emits dataChanged)
     void setVmState(const QString &name, VmEntry::State state);
     void setHeadless(const QString &name, const bool headless);
+    void setDiscardsChanges(const QString &name, bool discards);
     void setGuestAddress(const QString &name, const QString &address);
     void setQemuProcess(const QString &name, KProcess *process);
     void setSwtpmProcess(const QString &name, KProcess *process);
