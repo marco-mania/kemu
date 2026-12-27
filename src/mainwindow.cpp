@@ -42,6 +42,7 @@
 #include "utils/kemuagentclient.h"
 #include "utils/keyspecs.h"
 #include "utils/linkedclones.h"
+#include "utils/modaldialog.h"
 #include "utils/qemucapabilities.h"
 #include "utils/qemucommandbuilder.h"
 #include "utils/qemuimgprocess.h"
@@ -6929,11 +6930,16 @@ void MainWindow::checkQuitWhenDone()
     if (e && e->state != VmEntry::State::Stopped && e->state != VmEntry::State::Saved)
         return;
 
-    m_quitWhenDoneVm.clear();
     // Lets the shutdown notification leave before the process does. A host
     // shutdown the VM was armed for needs KEMU for its countdown.
-    QTimer::singleShot(500, this, [this] {
-        if (!m_hostShutdownDialog)
+    QTimer::singleShot(500, this, [this, vmName = std::exchange(m_quitWhenDoneVm, {})] {
+        if (m_hostShutdownDialog)
+            return;
+        // Such as the one that tells why QEMU failed. Asks again afterwards,
+        // another VM may run by then.
+        if (postponedByDialog(this, &MainWindow::checkQuitWhenDone))
+            m_quitWhenDoneVm = vmName;
+        else
             quitApplication();
     });
 }
@@ -6960,6 +6966,9 @@ bool MainWindow::startsInTray() const
 
 void MainWindow::quitApplication()
 {
+    if (postponedByDialog(this, &MainWindow::quitApplication))
+        return;
+
     m_quitRequested = true;
     // Cancelled, or deferred by the exit policy, whose own close() follows.
     if (!close())
@@ -7061,7 +7070,11 @@ void MainWindow::applyExitPolicy()
         watch->stop();
         watch->deleteLater();
         m_exitPolicyDone = true;
-        close();
+        // A logout does not wait for a dialog.
+        if (m_closingFromSession)
+            close();
+        else
+            quitApplication();
     });
     watch->start(500);
 }

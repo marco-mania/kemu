@@ -117,6 +117,7 @@ target_sources(
           utils/imagedatabase.h
           utils/linkedclones.cpp
           utils/linkedclones.h
+          utils/modaldialog.h
           utils/cloudimagedeployer.cpp
           utils/cloudimagedeployer.h
           utils/cloudinittemplates.h

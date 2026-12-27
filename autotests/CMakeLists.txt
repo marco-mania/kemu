@@ -285,6 +285,12 @@ ecm_add_test(screenshottest.cpp
              LINK_LIBRARIES Qt6::Widgets Qt6::Test KF6::I18n)
 target_include_directories(screenshottest PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
+# KEMU quitting while a dialog is open.
+ecm_add_test(modaldialogtest.cpp
+             TEST_NAME modaldialogtest
+             LINK_LIBRARIES Qt6::Widgets Qt6::Test)
+target_include_directories(modaldialogtest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+
 # VM start orchestration and process exit decisions, without launching QEMU.
 ecm_add_test(startupchaintest.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/startupchain.cpp
