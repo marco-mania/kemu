@@ -182,6 +182,9 @@ private:
     void shutdownVMByName(const QString &vmName);
     void resetVMByName(const QString &vmName);
     void powerOffVMByName(const QString &vmName);
+    // Ask nothing: the user has agreed, for this VM or for all when quitting.
+    void shutDownConfirmed(const QString &vmName);
+    void powerOffConfirmed(const QString &vmName);
     void saveStateVMByName(const QString &vmName, bool skipConfirm = false);
     void discardSavedStateForVm(const QString &vmName);
     void manageSnapshotsForVm(const QString &vmName);

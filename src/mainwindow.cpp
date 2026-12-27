@@ -4775,8 +4775,20 @@ void MainWindow::shutdownVMByName(const QString &vmName)
                                                         shutdownItem,
                                                         KStandardGuiItem::cancel(),
                                                         u"ConfirmVmShutdown"_s); // remembered via kemurc
-    if (answer != KMessageBox::PrimaryAction || !client) // the VM may have gone meanwhile
+    if (answer == KMessageBox::PrimaryAction)
+        shutDownConfirmed(vmName);
+}
+
+void MainWindow::shutDownConfirmed(const QString &vmName)
+{
+    // The question ran an event loop: the VM may have gone meanwhile.
+    if (!veModel->isRunning(vmName))
         return;
+    const QPointer<QMPClient> client = veModel->entryByName(vmName)->qmpClient;
+    if (!client || !client->isConnected()) {
+        KMessageBox::error(dialogParentFor(vmName), monitorNotReadyText(vmName));
+        return;
+    }
 
     m_runtimeManager->runtimeFor(vmName).userInitiatedShutdown = true;
 
@@ -4892,8 +4904,17 @@ void MainWindow::powerOffVMByName(const QString &vmName)
 
     // three-button dialog -> SecondaryAction, two-button dialog   -> PrimaryAction
     const bool forcePowerOff = (canSaveState && answer == KMessageBox::SecondaryAction) || (!canSaveState && answer == KMessageBox::PrimaryAction);
-    if (!forcePowerOff)
+    if (forcePowerOff)
+        powerOffConfirmed(vmName);
+}
+
+void MainWindow::powerOffConfirmed(const QString &vmName)
+{
+    const VmEntry *entry = veModel->entryByName(vmName);
+    const QPointer<KProcess> process = entry ? entry->qemuProcess : nullptr;
+    if (!process)
         return;
+    const QPointer<QMPClient> client = entry->qmpClient;
 
     m_runtimeManager->runtimeFor(vmName).userInitiatedShutdown = true;
 
@@ -7040,14 +7061,14 @@ void MainWindow::applyExitPolicy()
                 // Cannot migrate this VM; fall back to a clean shutdown rather
                 // than blocking logout on a dialog nobody will see.
                 qCWarning(KEMU) << "Save state not possible for" << name << "- shutting down instead.";
-                shutdownVMByName(name);
+                shutDownConfirmed(name);
             }
             break;
         case VMSpecs::ExitAction::Shutdown:
-            shutdownVMByName(name);
+            shutDownConfirmed(name);
             break;
         case VMSpecs::ExitAction::PowerOff:
-            powerOffVMByName(name);
+            powerOffConfirmed(name);
             break;
         }
     }
