@@ -128,9 +128,9 @@ void VirtualSwitch::removePort(const QString &portId)
     }
     if (port->guestFd >= 0)
         ::close(port->guestFd);
-    delete port;
 
     qCDebug(KEMU) << "VirtualSwitch: port" << portId << "removed";
+    delete port; // portId may be its own
     if (hadClient)
         Q_EMIT clientDisconnected();
 }

@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+#include <QLoggingCategory>
+#include <QScopeGuard>
 #include <QTest>
 #include <QtEndian>
 
@@ -178,6 +180,23 @@ private Q_SLOTS:
         first.removePort(u"vm"_s);
         QVERIFY(!first.hasPort(u"vm"_s));
         QVERIFY(second.hasPort(u"vm"_s));
+    }
+
+    // close() passes each port's own ID; the debug output used it after the
+    // port was gone.
+    void closeWithDebugOutput()
+    {
+        QLoggingCategory::setFilterRules(u"org.kde.kemu.debug=true"_s);
+        const auto reset = qScopeGuard([] {
+            QLoggingCategory::setFilterRules({});
+        });
+        VirtualSwitch network;
+        QVERIFY(network.addPort(u"first machine"_s, mac("525400000041")) >= 0);
+        QVERIFY(network.addPort(u"second machine"_s) >= 0);
+        QTest::ignoreMessage(QtDebugMsg, "VirtualSwitch: port \"first machine\" removed");
+        QTest::ignoreMessage(QtDebugMsg, "VirtualSwitch: port \"second machine\" removed");
+        network.close();
+        QCOMPARE(network.clientCount(), 0);
     }
 };
 
