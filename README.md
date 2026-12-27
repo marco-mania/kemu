@@ -324,7 +324,7 @@ KEMU communicates with the agent over a `socketpair` without creating a socket f
 
 ### Desktop integration
 
-- **System tray:** Enable under *Settings → Appearance → Enable system tray icon*. Clicking toggles the main window; the tray menu lists running VMs and starts stopped ones. Closing the main window keeps KEMU and its VMs running (*Quit* exits the application). *Start minimized to tray* launches KEMU with only the tray icon visible.
+- **System tray:** Enable under *Settings → Appearance → Enable system tray icon*. Clicking toggles the main window; the tray menu lists running VMs and starts stopped ones. Closing the main window keeps KEMU and its VMs running (*Quit* exits the application; do so before logging out, see [Known limitations](#known-limitations)). *Start minimized to tray* launches KEMU with only the tray icon visible.
 - **Notifications:** Cover VM shutdowns, unexpected stops, saved states, resuming after host sleep, deployment results, reclaimed disk space, linked clones becoming independent, and pending host shutdowns (*Settings → Configure Notifications…*). Long-running tasks (import, export, cloning, compaction) report progress through Plasma's job interface.
 - **Application menu:** *VM → Add to Application Menu* creates a launcher (which can also be pinned to the task manager) that updates when the VM is renamed and is removed when the VM is deleted.
 - **Command line:** `kemu --start <vm> [--headless]` starts a VM by name or UUID without showing the main window (keeping it in the tray or minimised) and exits when that VM stops, unless the main window was opened or another VM started in the meantime. If KEMU is already running, that instance handles the request. `kemu --new-vm <image>` opens the new VM dialog for a disc image; `kemu <file>` imports archives, OVA files, and template packages.
@@ -419,6 +419,9 @@ In the viewer, *Machine → Save Screenshot…* captures the guest display at it
 - Pointer capture requires a Wayland session; guests with a tablet pointer do not require pointer capture.
 - NAT in virtual networks is IPv4-only and does not translate ping.
 - Encrypted VMs cannot save their state, and snapshots of them are taken while shut down.
+- Because Qt does not participate in session management under Wayland, KEMU is not notified when your desktop session ends:
+    - With the tray icon enabled: Logging out, restarting, or shutting down the host cuts off running VMs without applying their When KEMU exits action. Stop your VMs or quit KEMU manually first.
+    - Without the tray icon: KEMU prompts you for what to do, though desktops like Plasma wait only about two minutes for a response.
 
 ## Credits and trademarks
 
