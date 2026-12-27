@@ -291,6 +291,12 @@ ecm_add_test(modaldialogtest.cpp
              LINK_LIBRARIES Qt6::Widgets Qt6::Test)
 target_include_directories(modaldialogtest PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
+# Telling a main window the user opened from one that started minimized.
+ecm_add_test(windowopenedtest.cpp
+             TEST_NAME windowopenedtest
+             LINK_LIBRARIES Qt6::Widgets Qt6::GuiPrivate Qt6::Test)
+target_include_directories(windowopenedtest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+
 # VM start orchestration and process exit decisions, without launching QEMU.
 ecm_add_test(startupchaintest.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/startupchain.cpp

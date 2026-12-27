@@ -50,6 +50,7 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 | `asynchelperprocesstest`    | Helper processes: readiness, early exits, missing executables, socket timeouts, and the descriptors a child inherits           |
 | `vmexitoutcometest`         | Classification of QEMU exits and crashes, and the runtime state they leave behind                                              |
 | `modaldialogtest`           | Quitting waits until an open dialog is gone, nested ones too, and then happens once                                            |
+| `windowopenedtest`          | Telling a main window the user opened from one that `kemu --start` keeps minimized or hidden                                   |
 | `dbusdisplaytest`           | D-Bus display protocol, framebuffer updates, DMA-BUF descriptors, cursor, audio buffers, and acknowledgements                  |
 | `audiolistenertest`         | Audio output and input listeners reporting a lost connection on the GUI thread, and not after their deletion                   |
 | `controlconnectiontest`     | Asynchronous D-Bus control-connection teardown, pending calls, and file-descriptor ownership                                   |

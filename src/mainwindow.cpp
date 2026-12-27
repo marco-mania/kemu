@@ -53,6 +53,7 @@
 #include "utils/usbenumerator.h"
 #include "utils/utils.h"
 #include "utils/vmconfig.h"
+#include "utils/windowopened.h"
 #include "widgets/trayicon.h"
 #include "widgets/vmoverview.h"
 
@@ -6948,14 +6949,14 @@ void MainWindow::showEvent(QShowEvent *event)
 {
     KXmlGuiWindow::showEvent(event);
     // Opened by the user: KEMU is more than the one VM's launcher now.
-    if (!isMinimized())
+    if (isWindowOpened(this, event))
         m_quitWhenDoneVm.clear();
 }
 
 void MainWindow::changeEvent(QEvent *event)
 {
     KXmlGuiWindow::changeEvent(event);
-    if (event->type() == QEvent::WindowStateChange && isVisible() && !isMinimized())
+    if (isWindowOpened(this, event))
         m_quitWhenDoneVm.clear();
 }
 
