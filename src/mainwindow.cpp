@@ -322,8 +322,9 @@ MainWindow::~MainWindow()
 bool MainWindow::queryClose()
 {
     // With a tray icon, closing the window only hides it; Quit ends KEMU.
-    // Logout and the exit policy's final close() go the usual way.
-    if (m_trayIcon && !m_quitRequested && !m_exitPolicyDone && !m_closingFromSession && !qApp->isSavingSession() && TrayIcon::isAvailable()) {
+    // The exit policy's final close() goes the usual way, and so will a logout
+    // once Qt reports it under Wayland.
+    if (m_trayIcon && !m_quitRequested && !m_exitPolicyDone && !qApp->isSavingSession() && TrayIcon::isAvailable()) {
         KMessageBox::information(this,
                                  i18n("KEMU keeps running in the system tray, and so do its virtual machines. "
                                       "Choose <b>Quit</b> to end KEMU."),
@@ -374,7 +375,7 @@ bool MainWindow::queryClose()
     }
 
     if (hasRunning && !m_exitPolicyDone) {
-        const ExitChoice choice = m_closingFromSession ? ExitChoice::ApplyPolicy : askExitChoice();
+        const ExitChoice choice = askExitChoice();
 
         if (choice == ExitChoice::Cancel)
             return false;
@@ -7058,8 +7059,7 @@ void MainWindow::applyExitPolicy()
             if (saveStateBlockReason(e).isEmpty()) {
                 saveStateVMByName(name, true); // skipConfirm: already confirmed above
             } else {
-                // Cannot migrate this VM; fall back to a clean shutdown rather
-                // than blocking logout on a dialog nobody will see.
+                // Cannot migrate this VM; fall back to a clean shutdown.
                 qCWarning(KEMU) << "Save state not possible for" << name << "- shutting down instead.";
                 shutDownConfirmed(name);
             }
@@ -7092,11 +7092,7 @@ void MainWindow::applyExitPolicy()
         watch->stop();
         watch->deleteLater();
         m_exitPolicyDone = true;
-        // A logout does not wait for a dialog.
-        if (m_closingFromSession)
-            close();
-        else
-            quitApplication();
+        quitApplication();
     });
     watch->start(500);
 }

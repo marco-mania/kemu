@@ -87,13 +87,6 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
-    // Set by the session-manager handler before close(): suppresses the
-    // confirmation dialog, which nobody would see during logout.
-    void setClosingFromSession(bool fromSession)
-    {
-        m_closingFromSession = fromSession;
-    }
-
     // Whether main() should leave the window hidden: the user asked for it
     // and a tray icon is there to bring it back.
     [[nodiscard]] bool startsInTray() const;
@@ -422,7 +415,6 @@ private:
     SessionGuard *m_sessionGuard = nullptr;
     bool m_suspendInProgress = false;
     bool m_exitPolicyDone = false;
-    bool m_closingFromSession = false;
 
     // The viewer window when it shows. It goes away with the VM, also while
     // a dialog runs: ask again after each one rather than keeping the pointer.
