@@ -409,8 +409,11 @@ QStringList QemuCommandBuilder::buildArgs(const VMConfig &config,
         // attached yet" - the display object has to exist either way, or
         // reconnecting later would be impossible.
         QString displayOpt = u"dbus,p2p=on"_s;
-        if (effective3d)
+        if (effective3d) {
             displayOpt += u",gl=on"_s;
+            if (!networkContext.renderNode.isEmpty())
+                displayOpt += u",rendernode="_s + Utils::escapeQemuOptionValue(networkContext.renderNode);
+        }
         if (config.audioDevice() != VMSpecs::AudioDevice::None) {
             const QString audioId = (config.audioDevice() == VMSpecs::AudioDevice::Hda) ? u"audio0"_s : u"snd0"_s;
             displayOpt += u",audiodev=%1"_s.arg(audioId);

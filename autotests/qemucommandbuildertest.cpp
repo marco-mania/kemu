@@ -493,20 +493,24 @@ private Q_SLOTS:
     {
         QTest::addColumn<bool>("acceleration");
         QTest::addColumn<bool>("virtio");
+        QTest::addColumn<QString>("renderNode");
         QTest::addColumn<QString>("expectedDevice");
         QTest::addColumn<QString>("expectedDisplay");
 
         // Headless or not: the viewer may attach later, so the command line
         // is the same.
-        QTest::newRow("3d") << true << true << u"virtio-vga-gl"_s << u"dbus,p2p=on,gl=on"_s;
-        QTest::newRow("2d") << false << true << u"virtio-vga"_s << u"dbus,p2p=on"_s;
-        QTest::newRow("vga") << true << false << u"VGA"_s << u"dbus,p2p=on"_s;
+        const QString node = u"/dev/dri/renderD129"_s;
+        QTest::newRow("3d") << true << true << QString() << u"virtio-vga-gl"_s << u"dbus,p2p=on,gl=on"_s;
+        QTest::newRow("3d, GPU of the viewer") << true << true << node << u"virtio-vga-gl"_s << u"dbus,p2p=on,gl=on,rendernode=/dev/dri/renderD129"_s;
+        QTest::newRow("2d") << false << true << node << u"virtio-vga"_s << u"dbus,p2p=on"_s;
+        QTest::newRow("vga") << true << false << node << u"VGA"_s << u"dbus,p2p=on"_s;
     }
 
     void graphicsDevice()
     {
         QFETCH(bool, acceleration);
         QFETCH(bool, virtio);
+        QFETCH(QString, renderNode);
         QFETCH(QString, expectedDevice);
         QFETCH(QString, expectedDisplay);
 
@@ -517,7 +521,9 @@ private Q_SLOTS:
         config.setGpuType(virtio ? VMSpecs::GpuType::Virtio : VMSpecs::GpuType::Vga);
         config.setGpu3dAcceleration(acceleration);
 
-        const QStringList args = QemuCommandBuilder::build(config, vmDir, dir.filePath(u"monitor.sock"_s));
+        QemuNetworkContext context;
+        context.renderNode = renderNode;
+        const QStringList args = QemuCommandBuilder::build(config, vmDir, dir.filePath(u"monitor.sock"_s), context);
         const int displayIndex = args.indexOf(u"-display"_s);
         QVERIFY(displayIndex >= 0);
         QVERIFY(displayIndex + 1 < args.size());
@@ -643,6 +649,7 @@ private Q_SLOTS:
 
         QemuNetworkContext context;
         context.agentFd = 61;
+        context.renderNode = u"/dev/dri/renderD129"_s;
         const QStringList args = QemuCommandBuilder::buildForScript(config, vmDir, dir.filePath(u"monitor.sock"_s), context, true);
         const int displayIndex = args.indexOf(u"-display"_s);
         QVERIFY(displayIndex >= 0 && displayIndex + 1 < args.size());

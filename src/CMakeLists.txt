@@ -300,6 +300,8 @@ target_sources(
           dbusdisplay/uniquefd.h
           dbusdisplay/gvariantptr.h
           dbusdisplay/pcmringbuffer.h
+          dbusdisplay/rendernode.cpp
+          dbusdisplay/rendernode.h
           dbusdisplay/waylandkeyboardshortcutsinhibit.cpp
           dbusdisplay/waylandkeyboardshortcutsinhibit.h
           dbusdisplay/waylandpointerlock.cpp

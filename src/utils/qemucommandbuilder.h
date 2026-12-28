@@ -69,6 +69,10 @@ struct QemuNetworkContext {
     /// no agent port.
     int agentFd = -1;
 
+    /// DRM render node for 3D acceleration in the integrated viewer: the one
+    /// the viewer draws with. Empty: QEMU takes the first it finds.
+    QString renderNode;
+
     /// Sockets of swtpm and virtiofsd. Empty: in the VM folder (export
     /// scripts, which run there).
     QString swtpmSocketPath;

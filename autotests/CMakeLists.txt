@@ -279,6 +279,13 @@ ecm_add_test(framecapturetest.cpp
              LINK_LIBRARIES Qt6::Gui Qt6::OpenGL Qt6::Test)
 target_include_directories(framecapturetest PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
+# The GPU the viewer draws with; asks the EGL devices of this machine.
+ecm_add_test(rendernodetest.cpp
+             ${CMAKE_SOURCE_DIR}/src/dbusdisplay/rendernode.cpp
+             TEST_NAME rendernodetest
+             LINK_LIBRARIES Qt6::Gui Qt6::Test PkgConfig::EGL)
+target_include_directories(rendernodetest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+
 ecm_add_test(screenshottest.cpp
              ${CMAKE_SOURCE_DIR}/src/dbusdisplay/screenshot.cpp
              TEST_NAME screenshottest

@@ -7,6 +7,7 @@
 #include "vmruntimemanager.h"
 #include "vmexitoutcome.h"
 
+#include "dbusdisplay/rendernode.h"
 #include "dialogs/settingsdialog.h"
 #include "models/virtualenvironmentmodel.h"
 #include "utils/asynchelperprocess.h"
@@ -122,6 +123,11 @@ void VmRuntimeManager::launch(const LaunchRequest &req)
     const QString savestatePath =
         (!req.deployment && SaveStateManager::hasSavestate(path, vmName)) ? SaveStateManager::savestateFilePath(path, vmName) : QString{};
     const bool isResume = !savestatePath.isEmpty();
+
+    if (QemuCommandBuilder::uses3dAcceleration(config)) {
+        netCtx.renderNode = viewerRenderNode();
+        qCDebug(KEMU) << "VmRuntimeManager:" << vmName << "renders on" << netCtx.renderNode;
+    }
 
     // The monitor path is only a fallback for exported scripts; this QEMU
     // gets the descriptor from netCtx.

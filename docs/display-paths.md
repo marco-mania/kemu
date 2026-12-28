@@ -5,7 +5,7 @@ KEMU starts QEMU with `-display dbus,p2p=on`, plus `gl=on` with 3D acceleration.
 ```mermaid
 flowchart TD
     G[Guest draws a frame] --> Q{QEMU}
-    Q -->|3D acceleration,<br>DMA-BUF supported| A["<b>GPU path</b><br>ScanoutDMABUF + UpdateDMABUF<br>frame stays in GPU memory"]
+    Q -->|3D acceleration| A["<b>GPU path</b><br>ScanoutDMABUF + UpdateDMABUF<br>frame stays in GPU memory"]
     Q -->|no 3D acceleration| B["<b>Shared memory path</b><br>ScanoutMap + UpdateMap<br>frame in RAM, mapped by both"]
     Q -->|no shared memory| C["<b>Message path</b><br>Scanout + Update<br>pixels inside the message"]
     A -->|copy on the GPU| T[(Viewer texture)]
@@ -38,6 +38,8 @@ sequenceDiagram
 - **ScanoutDMABUF** arrives whenever the guest's compositor switches to another buffer, usually with every page flip. QEMU exports the texture as a DMA-BUF, a kernel handle on GPU memory, and passes its file descriptor over the socket.
 - **UpdateDMABUF** only names the rectangle that changed. QEMU pauses the guest's GPU commands until the viewer replies, so the guest cannot draw into the buffer while the viewer reads it. The viewer therefore copies the frame on the GPU and replies at once, before it paints.
 
+On a computer with several GPUs, QEMU has to render on the one the viewer draws with, usually that of the Wayland compositor: a DMA-BUF of another GPU can rarely be imported, and the display stays black. KEMU asks EGL for that GPU's render node and starts QEMU with it (`rendernode=/dev/dri/renderD…`). Left alone, QEMU takes the first render node it finds.
+
 ### Shared memory path (no 3D acceleration)
 
 Without 3D acceleration the guest's framebuffer lies in RAM.
@@ -45,7 +47,7 @@ Without 3D acceleration the guest's framebuffer lies in RAM.
 1. **ScanoutMap** passes a file descriptor on that memory. The viewer maps it read-only, so both processes see the same pixels without a copy.
 2. **UpdateMap** names the rectangle that changed. The viewer uploads just that rectangle from the mapped memory into its texture (`glTexSubImage2D`): one copy, from RAM to GPU memory.
 
-If a VM has 3D acceleration but the viewer cannot take DMA-BUFs, QEMU uses this path too. It then first reads each frame back from the GPU into RAM, so the pixels cross the bus twice, which is noticeably slower.
+QEMU never uses this path for a VM with 3D acceleration, not even if the viewer cannot take its DMA-BUFs.
 
 ### Message path (fallback)
 
