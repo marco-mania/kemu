@@ -423,6 +423,10 @@ In the viewer, *Machine → Save Screenshot…* captures the guest display at it
     - With the tray icon enabled: Logging out, restarting, or shutting down the host cuts off running VMs without applying their When KEMU exits action. Stop your VMs or quit KEMU manually first.
     - Without the tray icon: KEMU prompts you for what to do, though desktops like Plasma wait only about two minutes for a response.
 
+## Author's Note
+
+I use AI tools (Anthropic Claude and Kimi K3) to assist with refactoring, bug hunting and writing tests. However, every single commit is personally initiated, reviewed and tested by me to ensure it fits within the architecture and quality standards.
+    
 ## Credits and trademarks
 
 KEMU builds on QEMU (Fabrice Bellard and the QEMU Project developers), swtpm and libtpms, virtiofsd, libslirp, libisofs, libarchive, EDK II/OVMF, and cloud-init. Operating system icons come from the [Papirus Icon Theme](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) (GPL-3.0); the QEMU logo is by Benoît Canet (CC BY 3.0). See *Help → About KEMU* for the full list.
