@@ -425,8 +425,8 @@ In the viewer, *Machine → Save Screenshot…* captures the guest display at it
 
 ## Author's Note
 
-I use AI tools (Anthropic Claude and Kimi K3) to assist with refactoring, bug hunting and writing tests. However, every single commit is personally initiated, reviewed and tested by me to ensure it fits within the architecture and quality standards.
-    
+I use AI tools (Anthropic Claude and Kimi K3) to assist with refactoring, bug hunting and writing tests. However, every single commit is personally initiated, reviewed and tested by me to ensure it fits within the architecture and quality standards. I take full responsibility for all code committed to this repository, including ensuring its compliance with the project's license.
+
 ## Credits and trademarks
 
 KEMU builds on QEMU (Fabrice Bellard and the QEMU Project developers), swtpm and libtpms, virtiofsd, libslirp, libisofs, libarchive, EDK II/OVMF, and cloud-init. Operating system icons come from the [Papirus Icon Theme](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) (GPL-3.0); the QEMU logo is by Benoît Canet (CC BY 3.0). See *Help → About KEMU* for the full list.
