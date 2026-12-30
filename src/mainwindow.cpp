@@ -831,7 +831,7 @@ void MainWindow::finishDbusViewer(const QString &vmName, QemuControlConnection *
             }
             state.window->setAgentMediumUnavailable(agentMediumBlocker(cfgEntry->config));
         }
-        state.window->setWindowTitle(cfgEntry && cfgEntry->discardsChanges ? i18nc("@title:window VM name", "%1 – Disposable", vmName) : vmName);
+        state.window->setWindowTitle(cfgEntry && cfgEntry->discardsChanges ? i18nc("@title:window VM name", "%1 – Rollback Mode", vmName) : vmName);
         state.window->setAttribute(Qt::WA_DeleteOnClose, false);
         state.window->setStatusBarShown(viewerStatusBarShown());
         setVmWindowIcon(state.window, cfgEntry);
@@ -1489,7 +1489,7 @@ void MainWindow::setupActions()
 
     auto *actionStartDiscard = ac->addAction(u"vm_start_discard"_s);
     actionStartDiscard->setIcon(QIcon::fromTheme(u"document-revert"_s));
-    actionStartDiscard->setText(i18n("Start Disposable"));
+    actionStartDiscard->setText(i18n("Start in Rollback Mode"));
     connect(actionStartDiscard, &QAction::triggered, this, &MainWindow::startVMDiscardingChanges);
 
     auto *actionStop = ac->addAction(u"vm_shutdown"_s);
@@ -4270,7 +4270,7 @@ void MainWindow::startVmRun(bool headless, bool discard)
     }
 
     if (const QString blocker = discard ? discardBlockReason(veModel->entryByName(vmName)) : QString(); !blocker.isEmpty()) {
-        KMessageBox::error(this, blocker, i18nc("@title:window", "Cannot Start Disposable"));
+        KMessageBox::error(this, blocker, i18nc("@title:window", "Cannot Start in Rollback Mode"));
         return;
     }
 
@@ -4441,7 +4441,7 @@ bool MainWindow::prepareDiscardRun(const QString &vmName, const QString &vmDirPa
                                                                        &error);
     if (!run) {
         rt.discardDetachesShare = false;
-        KMessageBox::error(dialogParentFor(vmName), error, i18nc("@title:window", "Cannot Start Disposable"));
+        KMessageBox::error(dialogParentFor(vmName), error, i18nc("@title:window", "Cannot Start in Rollback Mode"));
         return false;
     }
     rt.discard = std::move(run);

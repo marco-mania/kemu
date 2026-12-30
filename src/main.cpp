@@ -127,7 +127,7 @@ int main(int argc, char *argv[])
     parser.addOption(startOption);
     const QCommandLineOption headlessOption(u"headless"_s, i18n("With --start: run the virtual machine without a viewer window."));
     parser.addOption(headlessOption);
-    const QCommandLineOption discardOption(u"disposable"_s,
+    const QCommandLineOption discardOption(u"rollback-mode"_s,
                                            i18n("With --start: discard what the virtual machine changes on its disks, in its UEFI variables and in its "
                                                 "TPM once it stops."));
     parser.addOption(discardOption);
@@ -139,7 +139,7 @@ int main(int argc, char *argv[])
     if (parser.isSet(headlessOption) && !parser.isSet(startOption))
         qWarning("--headless only applies together with --start");
     if (parser.isSet(discardOption) && !parser.isSet(startOption))
-        qWarning("--disposable only applies together with --start");
+        qWarning("--rollback-mode only applies together with --start");
     aboutData.processCommandLine(&parser);
 
     const QString platform = QGuiApplication::platformName();
