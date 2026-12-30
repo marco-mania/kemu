@@ -23,6 +23,18 @@ Most VMs require only a system disk. Add extra disks under *Edit… → Hardware
 - Disks added after a snapshot retain their contents when reverting to that snapshot; if a disk was removed, live snapshots (containing a running state) can be restored only while the VM is shut down.
 - Because QEMU cannot migrate its NVMe controller, attaching an NVMe disk disables both Save State and live snapshots.
 
+## Rollback mode
+
+Launching a VM via *VM → Start in Rollback Mode* or `kemu --start <vm> --rollback-mode` boots the guest in an ephemeral, non-persistent state (e.g., for testing software installations or system updates). Upon termination, the VM’s disk images, UEFI variables, and TPM state are reverted to their pre-boot state. This mode is indicated in both the viewer title bar and the VM list. **Changes cannot be committed retroactively**; extract any required data before the session ends.
+
+- **Lifecycle and persistence:** Guest reboots preserve runtime modifications. Changes are discarded upon guest shutdown, power-off, crash, or termination of KEMU.
+- **Shared folder:** Mounted read-only inside the guest. If the installed `virtiofsd` version does not support read-only mounts (e.g., for Windows guests), KEMU prompts to start the VM without the shared folder.
+- **Floppy media:** Images attached during runtime are mounted read-only; media already attached at boot are reverted to their initial state upon exit.
+- **State management:** Save State and snapshot creation are disabled while in rollback mode. Existing snapshots remain unaffected.
+- **Storage overhead:** Runtime delta writes are stored temporarily under `.discard/` within the VM directory.
+- **Prerequisites and limitations:** Rollback mode is unavailable for VMs with encrypted system disks, an existing saved state, or cloud images currently undergoing deployment.
+- **Scope:** Rollback applies strictly to VM-local state. External side effects—such as writes to passed-through USB devices or network traffic—are not reverted.
+
 ## Linked clones
 
 A linked clone is created in seconds and initially uses minimal disk space by storing only differences relative to the source VM's disks (`qcow2` overlays), making it ideal for temporary test environments. Select *Create linked clone* in the Clone dialog.

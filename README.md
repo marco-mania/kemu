@@ -16,7 +16,7 @@ KEMU requires a native Wayland session on the host; X11 and XWayland cannot be u
 
 - Create VMs from OS templates: install from ISO images or deploy cloud images automatically via cloud-init
 - Add disks, expand or compact disk images, and reclaim unused space
-- Snapshots, saved states, and linked clones
+- Snapshots, saved states, linked clones, and a rollback mode that keeps no changes
 - LUKS encryption for the system disk and TPM state, with passwords stored in KWallet
 - TPM 2.0 (`swtpm`), UEFI with Secure Boot, and editable system identity (UUID, SMBIOS)
 
@@ -305,6 +305,7 @@ For other guest systems, `fstab` examples, and Windows setup instructions, see [
 - Expand disks in VM settings. When a guest trims its filesystems, unused blocks can be reclaimed on the host: *Disk Space → Free Unused Blocks* triggers trimming via the guest agent, while *Compact System Disk* rewrites the image without unused blocks or snapshots.
 - Snapshots cover all disks, with or without the running state.
 - A **linked clone** stores only its own changes on top of the source's disks; the source remains frozen while clones depend on it.
+- In **rollback mode** (*VM → Start in Rollback Mode*), a VM returns to its previous state when it stops: nothing it changed on its disks is kept.
 - The **system disk and TPM state can be encrypted** (LUKS) when creating a VM or later in its settings. Data cannot be recovered without the password.
 
 Details and limits: [docs/storage.md](docs/storage.md).
@@ -327,7 +328,7 @@ KEMU communicates with the agent over a `socketpair` without creating a socket f
 - **System tray:** Enable under *Settings → Appearance → Enable system tray icon*. Clicking toggles the main window; the tray menu lists running VMs and starts stopped ones. Closing the main window keeps KEMU and its VMs running (*Quit* exits the application; do so before logging out, see [Known limitations](#known-limitations)). *Start minimized to tray* launches KEMU with only the tray icon visible.
 - **Notifications:** Cover VM shutdowns, unexpected stops, saved states, resuming after host sleep, deployment results, reclaimed disk space, linked clones becoming independent, and pending host shutdowns (*Settings → Configure Notifications…*). Long-running tasks (import, export, cloning, compaction) report progress through Plasma's job interface.
 - **Application menu:** *VM → Add to Application Menu* creates a launcher (which can also be pinned to the task manager) that updates when the VM is renamed and is removed when the VM is deleted.
-- **Command line:** `kemu --start <vm> [--headless]` starts a VM by name or UUID without showing the main window (keeping it in the tray or minimised) and exits when that VM stops, unless the main window was opened or another VM started in the meantime. If KEMU is already running, that instance handles the request. `kemu --new-vm <image>` opens the new VM dialog for a disc image; `kemu <file>` imports archives, OVA files, and template packages.
+- **Command line:** `kemu --start <vm> [--headless] [--rollback-mode]` starts a VM by name or UUID without showing the main window (keeping it in the tray or minimised) and exits when that VM stops, unless the main window was opened or another VM started in the meantime. If KEMU is already running, that instance handles the request. `kemu --new-vm <image>` opens the new VM dialog for a disc image; `kemu <file>` imports archives, OVA files, and template packages.
 - **KRunner:** Three letters of a VM's name, or `vm` for all VMs, list them in KRunner and the Plasma search, with *(running)* after the name of running ones. *Enter* starts a VM or opens its window; *Start without window* runs it without one.
 - **File associations:** Opening `.kemu.tar.zst` archives or OVA files imports them; `.kemu-template.tar.gz` packages open the Templates settings page.
 
