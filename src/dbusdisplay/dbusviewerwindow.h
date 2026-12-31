@@ -10,6 +10,7 @@
 #include <QActionGroup>
 #include <QApplication>
 #include <QCloseEvent>
+#include <QDeadlineTimer>
 #include <QHash>
 #include <QLabel>
 #include <QMainWindow>
@@ -39,6 +40,7 @@
 #include "dbusdisplay/listener.h"
 #include "dbusdisplay/multiheadmousemapping.h"
 #include "dbusdisplay/osdoverlay.h"
+#include "dbusdisplay/sizematcher.h"
 #include "dbusdisplay/statusindicator.h"
 #include "dbusdisplay/waylandkeyboardshortcutsinhibit.h"
 
@@ -70,6 +72,10 @@ struct ViewerDevicePrefs {
     bool clipboardFiles = false; // copied files and folders as well
     int clipboardFilesLimitMiB = 256; // per copy
     bool networkLinkUp = true; // virtual cable plugged in
+    bool resizeGuest = true; // guest display and window keep the same size
+    // The window size the user chose for this VM, if any.
+    QSize windowSize;
+    bool windowMaximized = false;
 };
 
 // =============================================================================
@@ -154,6 +160,12 @@ public:
     // after construction, like setNetworkState().
     void setGraphicsRequest(const GraphicsRequest &request);
 
+    // Whether the VM's display adapter can pass a window size to the guest.
+    // Call once, before show().
+    void setGuestResizeSupported(bool supported);
+    // The guest boots, so its resolution changes are no choice of its user.
+    void guestRestarted();
+
     // How many USB devices are currently redirected into the VM.
     // Call after every attach/detach, like setMediaState().
     void setUsbState(int attachedCount);
@@ -197,13 +209,12 @@ protected:
     void changeEvent(QEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
     bool event(QEvent *event) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
 private Q_SLOTS:
     void onToggleFullscreen(bool checked);
     void onToggleStatusBar(bool shown);
-    void onToggleScaleToWindow(bool checked);
-    void onToggleResizeWindow(bool checked);
-    void onFitWindowToDisplay();
+    void onToggleResizeGuest(bool enabled);
     void onZoomIn();
     void onZoomOut();
     void onZoomReset();
@@ -243,6 +254,14 @@ private:
     void teardownClipboard();
     Q_INVOKABLE void updateWindowAndDisplaySize();
     bool contentFollowsWindow() const;
+    QSizeF availableDisplaySize() const;
+    void updateResolutionToolTip();
+    void setSeveralDisplays(bool several);
+    void onRoomChanged();
+    void sizedByCompositor();
+    void followGuest();
+    void rememberWindow();
+    void onGuestNotFollowed(const QSize &wanted, const QSize &guest);
     void fitContentToWindow();
     void fitWindowToContent(bool force);
     void updateViewActions();
@@ -282,9 +301,7 @@ private:
     QAction *m_actFullscreen = nullptr;
     QAction *m_actShowStatusBar = nullptr;
     bool m_statusBarShown = true;
-    QAction *m_actFitWindow = nullptr;
-    QAction *m_actScaleToWindow = nullptr;
-    QAction *m_actResizeWindow = nullptr;
+    QAction *m_actResizeGuest = nullptr;
     QAction *m_actZoomIn = nullptr;
     QAction *m_actZoomOut = nullptr;
     QAction *m_actZoomReset = nullptr;
@@ -344,6 +361,7 @@ private:
     QMenu *m_clipMenu = nullptr;
 
     OsdOverlay *m_osd = nullptr;
+    SizeMatcher *m_sizeMatcher = nullptr;
     WaylandKeyboardShortcutsInhibit *m_keyboardShortcutsInhibit = nullptr;
 
     ViewerDevicePrefs m_prefs;
@@ -366,8 +384,11 @@ private:
     QSize m_lastWindowSize = {1280, 720};
 
     qreal m_scale = 1.0f;
-    bool m_windowFitsContent = true;
-    bool m_contentFitsWindow = false;
+    qreal m_fittedScale = 1.0; // of the image in a window it does not determine
+    QSize m_fittedWindow; // the size a window got to show ...
+    QSize m_fittedGuest; // ... this guest display
+    bool m_severalDisplays = false; // the guest keeps its resolution
+    QDeadlineTimer m_sizedByCompositor{QDeadlineTimer::Forever}; // no size the user dragged the window to
     bool m_activatedOnce = false; // see changeEvent()
 
     bool m_suspended = false;

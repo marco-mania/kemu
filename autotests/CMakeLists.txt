@@ -65,6 +65,13 @@ ecm_qt_declare_logging_category(displayconsolestest
                                 IDENTIFIER "KEMU_DBUSDISPLAY"
                                 CATEGORY_NAME "org.kde.kemu.dbusdisplay")
 
+# Viewer window and guest display of the same size; needs no display.
+ecm_add_test(sizematchertest.cpp
+             ${CMAKE_SOURCE_DIR}/src/dbusdisplay/sizematcher.cpp
+             TEST_NAME sizematchertest
+             LINK_LIBRARIES Qt6::Core Qt6::Test)
+target_include_directories(sizematchertest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+
 # D-Bus display protocol tests use a local peer connection and no QEMU process.
 ecm_add_test(dbusdisplaytest.cpp
              ${CMAKE_SOURCE_DIR}/src/dbusdisplay/listener.cpp

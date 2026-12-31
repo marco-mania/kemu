@@ -43,6 +43,8 @@ DbusViewerSubWindow::DbusViewerSubWindow(QemuDisplayListener *listener, QemuCont
 {
     m_display = new QemuDisplayWidget(listener, ctrl, consolePath, this);
     m_scrollArea = new QScrollArea(this);
+    // A frame would shrink a fullscreen image by a pixel or two.
+    m_scrollArea->setFrameShape(QFrame::NoFrame);
     m_scrollArea->setWidget(m_display);
     m_scrollArea->setWidgetResizable(false);
     m_scrollArea->setAlignment(Qt::AlignCenter);
@@ -68,7 +70,6 @@ DbusViewerSubWindow::DbusViewerSubWindow(QemuDisplayListener *listener, QemuCont
     viewMenu->addAction(m_showStatusBarAction);
 
     viewMenu->addSeparator();
-    // Same texts and shortcuts as in the main viewer window.
     m_scaleAction = viewMenu->addAction(i18n("&Scale Display to Window"));
     m_scaleAction->setCheckable(true);
     m_scaleAction->setChecked(true);

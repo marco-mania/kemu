@@ -292,9 +292,11 @@ target_sources(
           dbusdisplay/controlconnection.h
           dbusdisplay/controlconnection.cpp
           dbusdisplay/displayconsoles.h
+          dbusdisplay/sizematcher.h
           dbusdisplay/multiheadmousemapping.cpp
           dbusdisplay/multiheadmousemapping.h
           dbusdisplay/displayconsoles.cpp
+          dbusdisplay/sizematcher.cpp
           dbusdisplay/osdoverlay.h
           dbusdisplay/osdoverlay.cpp
           dbusdisplay/statusindicator.h

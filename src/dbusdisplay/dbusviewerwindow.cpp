@@ -20,8 +20,10 @@
 #include <KToggleAction>
 
 #include "const.h"
+#include "dbusdisplay/displayconsoles.h"
 #include "dbusdisplay/screenshot.h"
 #include "kemu_dbusdisplay_debug.h"
+#include "utils/utils.h"
 
 // =============================================================================
 // Constructor
@@ -56,12 +58,25 @@ DbusViewerWindow::DbusViewerWindow(QemuDisplayListener *listener,
     m_scrollArea->setWidgetResizable(false);
     m_scrollArea->setAlignment(Qt::AlignCenter);
     m_scrollArea->setFocusPolicy(Qt::NoFocus);
+    // A frame would keep a fullscreen guest a pixel or two short of the screen.
+    m_scrollArea->setFrameShape(QFrame::NoFrame);
     setCentralWidget(m_scrollArea);
 
     // Transient messages belong over the guest image, not in the status bar.
     // The viewport is the right parent: it is always exactly the visible area,
     // while m_display can be much larger than the window.
     m_osd = new OsdOverlay(m_scrollArea->viewport());
+
+    m_sizeMatcher = new SizeMatcher(this);
+    connect(m_sizeMatcher, &SizeMatcher::sizeRequested, this, [this](const QSize &size) {
+        qCDebug(KEMU_DBUSDISPLAY) << "DbusViewerWindow: asking the guest for" << size;
+        QemuDisplayConsoles::setUiInfoAsync(m_ctrl, m_consolePath, QRect(QPoint(0, 0), size));
+    });
+    connect(m_sizeMatcher, &SizeMatcher::windowShouldFollow, this, &DbusViewerWindow::followGuest);
+    connect(m_sizeMatcher, &SizeMatcher::windowSettled, this, &DbusViewerWindow::rememberWindow);
+    connect(m_sizeMatcher, &SizeMatcher::notFollowed, this, &DbusViewerWindow::onGuestNotFollowed);
+    // Its room also changes without the window: menu and status bar.
+    m_scrollArea->installEventFilter(this);
 
     createActions();
     createMenus();
@@ -96,6 +111,14 @@ DbusViewerWindow::DbusViewerWindow(QemuDisplayListener *listener,
     m_actGrabMouse->setEnabled(m_display->isPointerCaptureSupported());
 
     resize(m_lastWindowSize);
+    if (m_prefs.resizeGuest && (!m_prefs.windowSize.isEmpty() || m_prefs.windowMaximized)) {
+        m_sizeMatcher->setWindowChosen(true);
+        if (!m_prefs.windowSize.isEmpty())
+            resize(m_prefs.windowSize.boundedTo(screen()->availableSize()));
+        if (m_prefs.windowMaximized)
+            setWindowState(windowState() | Qt::WindowMaximized);
+    }
+    updateViewActions();
 
     QMetaObject::invokeMethod(
         this,
@@ -112,6 +135,8 @@ DbusViewerWindow::~DbusViewerWindow()
 
 void DbusViewerWindow::setAdditionalDisplays(const QList<QPair<uint, uint>> &displays, const QSet<uint> &openDisplays)
 {
+    setSeveralDisplays(!openDisplays.isEmpty());
+
     bool rebuild = m_displaysMenu->actions().isEmpty() || displays.size() != m_subDisplayActions.size();
     for (const auto &display : displays) {
         const uint id = display.first;
@@ -326,21 +351,11 @@ void DbusViewerWindow::createActions()
     m_actShowStatusBar = KStandardAction::showStatusbar(this, &DbusViewerWindow::onToggleStatusBar, this);
     m_actShowStatusBar->setChecked(m_statusBarShown);
 
-    m_actFitWindow = new QAction(QIcon::fromTheme(u"zoom-fit-best"_s), i18n("&Fit Window to Display"), this);
-    m_actFitWindow->setShortcut(QKeySequence(u"Ctrl+Shift+R"_s));
-    m_actFitWindow->setStatusTip(i18n("Resize the window so the guest display fits exactly"));
-    connect(m_actFitWindow, &QAction::triggered, this, &DbusViewerWindow::onFitWindowToDisplay);
-
-    m_actScaleToWindow = new QAction(i18n("&Scale Display to Window"), this);
-    m_actScaleToWindow->setCheckable(true);
-    m_actScaleToWindow->setStatusTip(i18n("Scale the guest display so it always fills the window"));
-    connect(m_actScaleToWindow, &QAction::toggled, this, &DbusViewerWindow::onToggleScaleToWindow);
-
-    m_actResizeWindow = new QAction(i18n("Auto-&Resize Window"), this);
-    m_actResizeWindow->setCheckable(true);
-    m_actResizeWindow->setChecked(true); // before connect(): no spurious toggle
-    m_actResizeWindow->setStatusTip(i18n("Keep the window matched to the guest display size"));
-    connect(m_actResizeWindow, &QAction::toggled, this, &DbusViewerWindow::onToggleResizeWindow);
+    m_actResizeGuest = new QAction(i18n("&Resize Guest with Window"), this);
+    m_actResizeGuest->setCheckable(true);
+    m_actResizeGuest->setChecked(m_prefs.resizeGuest);
+    m_actResizeGuest->setStatusTip(i18n("Keep the guest display as large as the window; it is scaled if the guest cannot change its resolution"));
+    connect(m_actResizeGuest, &QAction::toggled, this, &DbusViewerWindow::onToggleResizeGuest);
 
     m_actZoomIn = new QAction(i18n("Zoom &In"), this);
     m_actZoomIn->setShortcut(QKeySequence::ZoomIn);
@@ -353,7 +368,8 @@ void DbusViewerWindow::createActions()
     connect(m_actZoomOut, &QAction::triggered, this, &DbusViewerWindow::onZoomOut);
 
     m_actZoomReset = new QAction(QIcon::fromTheme(u"zoom-original"_s), i18n("&Zoom to 100%"), this);
-    m_actZoomReset->setStatusTip(i18n("Show the guest display at its native pixel size"));
+    m_actZoomReset->setShortcut(QKeySequence(u"Ctrl+Shift+R"_s));
+    m_actZoomReset->setStatusTip(i18n("Show the guest display at its native pixel size, and fit the window to it"));
     connect(m_actZoomReset, &QAction::triggered, this, &DbusViewerWindow::onZoomReset);
 
     m_actGrabMouse = new QAction(QIcon::fromTheme(u"input-mouse"_s), i18n("&Capture Mouse"), this);
@@ -530,11 +546,7 @@ void DbusViewerWindow::createMenus()
     viewMenu->addAction(m_actFullscreen);
     viewMenu->addAction(m_actShowStatusBar);
     viewMenu->addSeparator();
-    viewMenu->addAction(m_actScaleToWindow);
-    viewMenu->addAction(m_actResizeWindow);
-    viewMenu->addSeparator();
-    viewMenu->addAction(m_actFitWindow);
-    viewMenu->addSeparator();
+    viewMenu->addAction(m_actResizeGuest);
     viewMenu->addAction(m_actZoomIn);
     viewMenu->addAction(m_actZoomOut);
     viewMenu->addAction(m_actZoomReset);
@@ -912,8 +924,12 @@ void DbusViewerWindow::setStatusBarShown(bool shown)
     // Fullscreen hides it either way and restores this choice on leaving.
     if (isFullScreen())
         return;
+    // The window makes up for the bar instead of the guest.
+    const bool exact = m_prefs.resizeGuest && m_fittedScale == 1.0 && !isMaximized();
     statusBar()->setVisible(shown);
-    if (isVisible())
+    if (isVisible() && exact)
+        followGuest();
+    else if (isVisible())
         updateWindowAndDisplaySize();
 }
 
@@ -937,58 +953,133 @@ void DbusViewerWindow::onZoomOut()
 
 void DbusViewerWindow::onZoomReset()
 {
-    m_scale = 1.0f;
-    updateWindowAndDisplaySize();
-}
-
-void DbusViewerWindow::onFitWindowToDisplay()
-{
-    if (m_scanoutSize.width() <= 0 || m_scanoutSize.height() <= 0) {
+    if (m_scanoutSize.isEmpty()) {
         statusBar()->showMessage(i18n("Guest display size not known yet"), 3000);
         return;
     }
+    m_scale = 1.0f;
 
     const bool wasFullscreen = isFullScreen();
+    const bool wasMaximized = isMaximized();
     if (wasFullscreen) {
         // Triggers toggled() -> onToggleFullscreen(false) -> showNormal().
         m_actFullscreen->setChecked(false);
+    } else if (wasMaximized) {
+        showNormal();
     }
 
-    // Auto-scaling has no user scale to preserve, so 100% is the only
-    // meaningful target. The other modes keep whatever zoom is set.
-    if (m_contentFitsWindow) {
-        m_scale = 1.0f;
-    }
-
-    auto doResize = [this] {
+    auto fit = [this] {
+        if (m_prefs.resizeGuest) {
+            m_sizeMatcher->setWindowChosen(false);
+            m_prefs.windowSize = {};
+            m_prefs.windowMaximized = false;
+            Q_EMIT devicePrefsChanged(m_prefs);
+        }
         fitWindowToContent(true);
     };
-
-    if (wasFullscreen) {
-        QTimer::singleShot(0, this, doResize);
+    if (wasFullscreen || wasMaximized) {
+        // After the compositor has restored the window's own size.
+        QTimer::singleShot(100, this, fit);
     } else {
-        doResize();
+        fit();
     }
 }
 
-void DbusViewerWindow::onToggleScaleToWindow(bool checked)
+void DbusViewerWindow::onToggleResizeGuest(bool enabled)
 {
-    m_contentFitsWindow = checked;
-    // Auto-scaling owns the window size, so the resize option steps aside
-    // while it is on and returns to its own setting afterwards.
-    m_windowFitsContent = !checked && m_actResizeWindow->isChecked();
-    m_actResizeWindow->setEnabled(!checked);
-
+    // A window the user sized or zoomed is the size to go by.
+    if (enabled && (size() != m_lastWindowSize || m_scale != 1.0))
+        m_sizeMatcher->setWindowChosen(true);
+    m_scale = 1.0;
+    m_prefs.resizeGuest = enabled;
     updateViewActions();
-    m_lastWindowSize = {0, 0}; // force a resize on the next update
+    m_lastWindowSize = {}; // force a resize on the next update
     updateWindowAndDisplaySize();
+    Q_EMIT devicePrefsChanged(m_prefs);
 }
 
-void DbusViewerWindow::onToggleResizeWindow(bool checked)
+void DbusViewerWindow::setGuestResizeSupported(bool supported)
 {
-    m_windowFitsContent = checked && !m_contentFitsWindow;
-    m_lastWindowSize = {0, 0};
-    updateWindowAndDisplaySize();
+    m_sizeMatcher->setGuestCanFollow(supported);
+}
+
+// Guests leave their other displays in place when one is resized, so they
+// would overlap. They also bring back the positions of the last time, which
+// fit the initial resolution.
+void DbusViewerWindow::setSeveralDisplays(bool several)
+{
+    if (m_severalDisplays == several || (several && !m_sizeMatcher->guestCanFollow()))
+        return;
+    m_severalDisplays = several;
+    if (several) {
+        m_sizeMatcher->pinGuest(Utils::defaultDisplayResolution());
+    } else {
+        if (m_prefs.resizeGuest && (isFullScreen() || isMaximized()))
+            m_sizeMatcher->setWindowChosen(true);
+        m_sizeMatcher->setGuestCanFollow(true);
+    }
+    updateResolutionToolTip();
+}
+
+void DbusViewerWindow::guestRestarted()
+{
+    m_sizeMatcher->guestRestarted();
+}
+
+void DbusViewerWindow::onRoomChanged()
+{
+    auto reason = SizeMatcher::Reason::Other;
+    if (!isFullScreen() && !isMaximized()) {
+        if (size() == m_fittedWindow && m_scanoutSize == m_fittedGuest)
+            reason = SizeMatcher::Reason::Fitted;
+        else if (m_sizedByCompositor.hasExpired())
+            reason = SizeMatcher::Reason::User;
+    }
+    m_sizeMatcher->setWindowSize(availableDisplaySize(), reason);
+    if (m_prefs.resizeGuest)
+        fitContentToWindow();
+}
+
+// The window changes its state, or moves to a screen with another scale.
+void DbusViewerWindow::sizedByCompositor()
+{
+    if (!m_activatedOnce)
+        return;
+    m_sizedByCompositor.setRemainingTime(500);
+    // A guest that can follow does so, and has to follow back later.
+    if (m_prefs.resizeGuest && m_sizeMatcher->guestCanFollow())
+        m_sizeMatcher->setWindowChosen(true);
+}
+
+void DbusViewerWindow::followGuest()
+{
+    if (!isFullScreen() && !isMaximized())
+        fitWindowToContent(true);
+}
+
+void DbusViewerWindow::rememberWindow()
+{
+    // Fullscreen is no size to open the next viewer with.
+    if (isFullScreen())
+        return;
+    const QSize window = isMaximized() ? m_prefs.windowSize : size();
+    if (m_prefs.windowSize == window && m_prefs.windowMaximized == isMaximized())
+        return;
+    m_prefs.windowSize = window;
+    m_prefs.windowMaximized = isMaximized();
+    Q_EMIT devicePrefsChanged(m_prefs);
+}
+
+void DbusViewerWindow::onGuestNotFollowed(const QSize &wanted, const QSize &guest)
+{
+    // Until the guest changes its resolution.
+    m_lblResolution->setToolTip(i18nc("@info:tooltip",
+                                      "Scaled, because the guest stays at %1 × %2 instead of %3 × %4. Its display driver or its own display settings may "
+                                      "not follow the window.",
+                                      guest.width(),
+                                      guest.height(),
+                                      wanted.width(),
+                                      wanted.height()));
 }
 
 // =============================================================================
@@ -1446,14 +1537,25 @@ void DbusViewerWindow::onScanoutChanged(int width, int height)
         if (m_scanoutSize != QSize(width, height)) {
             m_scanoutSize = {width, height};
             m_lblResolution->setText(u"%1 × %2"_s.arg(width).arg(height));
-            m_lblResolution->setToolTip(i18nc("@info:tooltip", "Resolution reported by the guest"));
+            updateResolutionToolTip();
+            m_sizeMatcher->setGuestSize(m_scanoutSize);
             updateWindowAndDisplaySize();
         }
     } else {
         m_scanoutSize = {};
         m_lblResolution->setText(u"–"_s);
-        m_lblResolution->setToolTip(i18nc("@info:tooltip", "No display output from the guest"));
+        updateResolutionToolTip();
     }
+}
+
+void DbusViewerWindow::updateResolutionToolTip()
+{
+    QString text = i18nc("@info:tooltip", "Resolution reported by the guest");
+    if (m_scanoutSize.isEmpty())
+        text = i18nc("@info:tooltip", "No display output from the guest");
+    else if (m_severalDisplays)
+        text = i18nc("@info:tooltip", "Resolution reported by the guest. It does not follow the window while further displays are open.");
+    m_lblResolution->setToolTip(text);
 }
 
 // =============================================================================
@@ -1570,6 +1672,7 @@ void DbusViewerWindow::changeEvent(QEvent *event)
     if (event->type() == QEvent::WindowStateChange) {
         const auto *stateEvent = static_cast<QWindowStateChangeEvent *>(event);
         const bool wasFullscreen = stateEvent->oldState() & Qt::WindowFullScreen;
+        sizedByCompositor();
 
         if (windowState() & Qt::WindowFullScreen) {
             menuBar()->hide();
@@ -1598,6 +1701,12 @@ void DbusViewerWindow::changeEvent(QEvent *event)
                 m_actFullscreen->setChecked(false);
             }
             updateWindowAndDisplaySize();
+            // The compositor restores the former size, which may be that of
+            // another resolution.
+            QTimer::singleShot(100, this, [this] {
+                if (m_prefs.resizeGuest && !m_sizeMatcher->isWindowChosen())
+                    followGuest();
+            });
         }
         Q_EMIT inhibitStateChanged();
     }
@@ -1617,6 +1726,7 @@ void DbusViewerWindow::changeEvent(QEvent *event)
             m_lastWindowSize = {}; // apply even if the target is unchanged
             updateWindowAndDisplaySize();
         });
+        m_sizedByCompositor.setRemainingTime(500);
     }
 
     QWidget::changeEvent(event); // Always call the base class implementation
@@ -1630,14 +1740,25 @@ void DbusViewerWindow::resizeEvent(QResizeEvent *event)
     QWidget::resizeEvent(event);
 }
 
+bool DbusViewerWindow::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched == m_scrollArea && event->type() == QEvent::Resize)
+        onRoomChanged();
+    return QMainWindow::eventFilter(watched, event);
+}
+
 bool DbusViewerWindow::event(QEvent *event)
 {
     const bool result = QMainWindow::event(event);
     // Moved to a screen with another scale factor: a fitted image needs a
     // new scale. A window that follows the display keeps its size here;
     // resizing it could push it back and forth between the two screens.
-    if (event->type() == QEvent::DevicePixelRatioChange && contentFollowsWindow()) {
-        fitContentToWindow();
+    if (event->type() == QEvent::DevicePixelRatioChange) {
+        m_fittedWindow = {};
+        sizedByCompositor();
+        onRoomChanged();
+        if (contentFollowsWindow())
+            fitContentToWindow();
     }
     return result;
 }
@@ -1815,59 +1936,77 @@ bool DbusViewerWindow::contentFollowsWindow() const
 {
     // Fullscreen and maximized always scale the content to fit the window,
     // because that's probably why the user entered these modes.
-    return m_contentFitsWindow || isFullScreen() || isMaximized();
+    return (m_prefs.resizeGuest && m_sizeMatcher->isWindowChosen()) || isFullScreen() || isMaximized();
 }
 
 void DbusViewerWindow::updateWindowAndDisplaySize()
 {
     if (contentFollowsWindow()) {
         fitContentToWindow();
-    } else if (m_windowFitsContent) {
-        fitWindowToContent(false);
     } else {
-        m_display->setScale(m_scale);
+        fitWindowToContent(false);
     }
+}
+
+QSizeF DbusViewerWindow::availableDisplaySize() const
+{
+    // Inside the scroll area's frame, including the room of scroll bars
+    // that go away once the image fits.
+    return QSizeF(m_scrollArea->contentsRect().size()) * devicePixelRatio();
 }
 
 void DbusViewerWindow::fitContentToWindow()
 {
     if (m_scanoutSize.isEmpty())
         return; // no scanout yet (or display disabled) - nothing to fit
-    // Inside the scroll area's frame, including the room of scroll bars
-    // that go away once the image fits.
-    const QSizeF availableSize = QSizeF(m_scrollArea->contentsRect().size()) * devicePixelRatio();
-    const qreal scale = qMin(availableSize.width() / m_scanoutSize.width(), availableSize.height() / m_scanoutSize.height());
+    const QSizeF availableSize = availableDisplaySize();
+    qreal scale = qMin(availableSize.width() / m_scanoutSize.width(), availableSize.height() / m_scanoutSize.height());
+    // Pixel by pixel, with a narrow border at most.
+    if (SizeMatcher::isClose(availableSize, m_scanoutSize))
+        scale = 1.0;
     qCDebug(KEMU_DBUSDISPLAY) << "DbusViewerWindow::fitContentToWindow" << availableSize << m_scanoutSize << scale;
     m_display->setScale(scale);
+    m_fittedScale = scale;
+    m_actZoomReset->setEnabled(!m_prefs.resizeGuest || scale != 1.0);
 }
 
 void DbusViewerWindow::fitWindowToContent(bool force)
 {
     m_display->setScale(m_scale);
 
-    int menuH = menuBar()->isVisible() ? menuBar()->height() : 0;
-    int statusH = statusBar()->isVisible() ? statusBar()->height() : 0;
-    const int frame = 2 * m_scrollArea->frameWidth();
-    int targetW = qMax(m_display->width() + frame, 720); // Leave room for the status bar
-    int targetH = m_display->height() + frame + menuH + statusH;
-    QSize windowSize = {targetW, targetH};
+    const QSize bars(0, (menuBar()->isVisible() ? menuBar()->height() : 0) + (statusBar()->isVisible() ? statusBar()->height() : 0));
+    QSize windowSize = m_display->size().expandedTo({720, 0}) + bars; // Leave room for the status bar
 
-    // Prevent fighting with tiling window managers: Only resize if the target size actually changes.
+    if (m_prefs.resizeGuest) {
+        // Too large for the screen, the image gets scaled anyway: leave room
+        // for the title bar and panels.
+        const QSize available = screen()->availableSize();
+        if (windowSize != windowSize.boundedTo(available))
+            windowSize = m_display->size().scaled(available * 0.9 - bars, Qt::KeepAspectRatio) + bars;
+        m_fittedWindow = windowSize;
+        m_fittedGuest = m_scanoutSize;
+    }
+
+    // Only resize if the target size actually changes: a tiling window manager
+    // is not fought, and a window the user resized keeps its scroll bars until
+    // the guest changes its resolution.
     if (force || windowSize != m_lastWindowSize) {
         resize(windowSize);
         m_lastWindowSize = windowSize;
     }
+    if (m_prefs.resizeGuest)
+        fitContentToWindow();
 }
 
 void DbusViewerWindow::updateViewActions()
 {
-    const bool zoomable = !m_contentFitsWindow;
-    m_actZoomIn->setEnabled(zoomable);
-    m_actZoomOut->setEnabled(zoomable);
-    m_actZoomReset->setEnabled(zoomable);
-
-    // A one-shot fit is pointless while the window follows the display anyway.
-    m_actFitWindow->setEnabled(!m_windowFitsContent);
+    const bool match = m_prefs.resizeGuest;
+    m_sizeMatcher->setEnabled(match);
+    m_scrollArea->setHorizontalScrollBarPolicy(match ? Qt::ScrollBarAlwaysOff : Qt::ScrollBarAsNeeded);
+    m_scrollArea->setVerticalScrollBarPolicy(match ? Qt::ScrollBarAlwaysOff : Qt::ScrollBarAsNeeded);
+    m_actZoomIn->setEnabled(!match);
+    m_actZoomOut->setEnabled(!match);
+    m_actZoomReset->setEnabled(!match || m_fittedScale != 1.0);
 }
 
 void DbusViewerWindow::showFullscreenHint()

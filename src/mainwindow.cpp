@@ -800,6 +800,9 @@ void MainWindow::finishDbusViewer(const QString &vmName, QemuControlConnection *
             new DbusViewerWindow(state.displayListener, ctrl, consolePath, state.audioOut, state.audioIn, false, false, hasUsbController, viewerPrefs, nullptr);
         state.window->displayWidget()->setMultiheadMouseMapping(state.mouseMapping, 0);
         state.window->displayWidget()->setCursorPositionIsImageOrigin(cfgEntry && cfgEntry->config.gpuType() == VMSpecs::GpuType::Virtio);
+        state.window->setGuestResizeSupported(cfgEntry && cfgEntry->config.gpuType() == VMSpecs::GpuType::Virtio);
+        if (cfgEntry && cfgEntry->startedAt.secsTo(QDateTime::currentDateTime()) < 60)
+            state.window->guestRestarted();
         // kemu-agent: the clipboard, and where the guest put its monitors.
         connect(state.mouseMapping.get(), &MultiheadMouseMapping::agentLayoutChanged, state.window, &DbusViewerWindow::setDisplayLayoutFromAgent);
         if (KemuAgentClient *agent = m_runtimeManager->runtimeFor(vmName).kemuAgent) {
@@ -1201,7 +1204,11 @@ void MainWindow::openDbusSubDisplay(const QString &vmName, guint consoleId)
                         closeDbusSubDisplay(vmName, consoleId);
                 });
             });
-            plugDbusSubDisplays(vmName);
+            // Display 1 may just be going back to its initial resolution, and
+            // Linux loses a monitor change that comes while it handles another.
+            QTimer::singleShot(1000, this, [this, vmName] {
+                plugDbusSubDisplays(vmName);
+            });
             connect(subDisplay.window, &DbusViewerSubWindow::mainWindowRequested, this, [this, vmName] {
                 auto *rt = m_runtimeManager->runtime(vmName);
                 if (!rt || !rt->viewer || !rt->viewer->window)
@@ -4510,6 +4517,12 @@ void MainWindow::onQMPEvent(const QString &vmName, const QString &eventName, con
         return;
     }
 
+    if (eventName == u"RESET"_s) {
+        if (auto *window = m_runtimeManager->viewerWindow(vmName))
+            window->guestRestarted();
+        return;
+    }
+
     if (eventName == u"SHUTDOWN"_s) {
         statusBar()->showMessage(i18n("VM '%1' is shutting down…", vmName));
         return;
@@ -6184,6 +6197,9 @@ ViewerDevicePrefs MainWindow::loadViewerPrefs(const QString &vmName) const
     prefs.clipboardFiles = grp.readEntry(u"ClipboardFiles"_s, prefs.clipboardFiles);
     prefs.clipboardFilesLimitMiB = qBound(1, grp.readEntry(u"ClipboardFilesLimitMiB"_s, prefs.clipboardFilesLimitMiB), 1024 * 1024);
     prefs.networkLinkUp = grp.readEntry(u"NetworkLinkUp"_s, prefs.networkLinkUp);
+    prefs.resizeGuest = grp.readEntry(u"ResizeGuest"_s, prefs.resizeGuest);
+    prefs.windowSize = grp.readEntry(u"WindowSize"_s, prefs.windowSize);
+    prefs.windowMaximized = grp.readEntry(u"WindowMaximized"_s, prefs.windowMaximized);
     return prefs;
 }
 
@@ -6200,6 +6216,9 @@ void MainWindow::saveViewerPrefs(const QString &vmName, const ViewerDevicePrefs 
     grp.writeEntry(u"ClipboardFiles"_s, prefs.clipboardFiles);
     grp.writeEntry(u"ClipboardFilesLimitMiB"_s, prefs.clipboardFilesLimitMiB);
     grp.writeEntry(u"NetworkLinkUp"_s, prefs.networkLinkUp);
+    grp.writeEntry(u"ResizeGuest"_s, prefs.resizeGuest);
+    grp.writeEntry(u"WindowSize"_s, prefs.windowSize);
+    grp.writeEntry(u"WindowMaximized"_s, prefs.windowMaximized);
 
     Utils::syncConfig(*config);
 }

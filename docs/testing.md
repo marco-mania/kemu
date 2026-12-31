@@ -56,6 +56,7 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 | `audiolistenertest`         | Audio output and input listeners reporting a lost connection on the GUI thread, and not after their deletion                   |
 | `controlconnectiontest`     | Asynchronous D-Bus control-connection teardown, pending calls, and file-descriptor ownership                                   |
 | `displayconsolestest`       | Console IDs and properties from QEMU, malformed consoles, and the order of heads                                               |
+| `sizematchertest`           | Same size of viewer window and guest: one request per settled size, booting, the resolution chosen in the guest, reboots       |
 | `multiheadmousemappingtest` | Pointer mapping across heads: placement, clamping, detection of the guest layout, and the agent's layout                       |
 | `framecapturetest`          | Reading the displayed OpenGL texture back into an image, and invalid input                                                     |
 | `rendernodetest`            | The GPU the viewer draws with: every EGL device of the machine names its own render node, software rendering none              |
