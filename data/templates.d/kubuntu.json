@@ -15,7 +15,7 @@
           "version": "26.10",
           "quick_deploy": true,
           "codename": "Stonking Stingray",
-          "lts": true,
+          "lts": false,
           "cloud_images": [
             {
               "arch": "x86_64",
