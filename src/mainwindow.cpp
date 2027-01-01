@@ -2306,6 +2306,14 @@ void MainWindow::saveVmConfig(const QString &vmPath, const VMConfig &config)
     generateShellScript(vmPath, config);
 }
 
+void MainWindow::storeVmConfig(const QString &vmName, const VMConfig &config)
+{
+    saveVmConfig(getVmDir(vmName).absolutePath(), config);
+    veModel->updateConfig(vmName, config);
+    if (currentConfig.name() == vmName)
+        currentConfig = config;
+}
+
 void MainWindow::generateShellScript(const QString &vmPath, const VMConfig &config)
 {
     const QString sockPath = vmPath + u'/' + KEMUConst::QemuMonitorSocketFileName;
@@ -2373,9 +2381,7 @@ void MainWindow::loadVmList()
         healed.ensureMacAddress(macs);
         macs << healed.macAddress();
 
-        const QString vmPath = getVmDir(name).absolutePath();
-        saveVmConfig(vmPath, healed);
-        veModel->updateConfig(name, healed);
+        storeVmConfig(name, healed);
     }
 
     const KSharedConfig::Ptr config = KSharedConfig::openConfig(u"kemurc"_s);
@@ -2599,15 +2605,11 @@ void MainWindow::encryptSystemDisk(const QString &vmName, EditVmDialog *dialog, 
 
     auto *job = new EncryptDiskJob(EncryptDiskJob::Mode::Encrypt, vmName, vmDir, diskPaths.value(0), diskPaths.mid(1), snapshots, password.toUtf8(), this);
     runEncryptionJob(job, target, view, [this, vmName, target, view, password, store] {
-        const QString vmPath = getVmDir(vmName).absolutePath();
-        VMConfig config = loadVmConfig(vmPath);
+        VMConfig config = loadVmConfig(getVmDir(vmName).absolutePath());
         config.setDiskKeyId(QUuid::createUuid().toString(QUuid::WithoutBraces));
         if (config.exitAction() == VMSpecs::ExitAction::SaveState)
             config.setExitAction(VMSpecs::ExitAction::Shutdown);
-        saveVmConfig(vmPath, config);
-        veModel->updateConfig(vmName, config);
-        if (currentConfig.name() == vmName)
-            currentConfig = config;
+        storeVmConfig(vmName, config);
         if (store)
             storeDiskKeyInWallet(vmName, config.diskKeyId(), password, view ? view.data() : target.data(), [this, target](bool) {
                 if (target)
@@ -2655,13 +2657,9 @@ void MainWindow::decryptSystemDisk(const QString &vmName, EditVmDialog *dialog, 
 
             auto *job = new EncryptDiskJob(EncryptDiskJob::Mode::Decrypt, vmName, vmDir, diskPaths.value(0), diskPaths.mid(1), snapshots, *key, this);
             runEncryptionJob(job, target, view, [this, vmName, target, keyId] {
-                const QString vmPath = getVmDir(vmName).absolutePath();
-                VMConfig config = loadVmConfig(vmPath);
+                VMConfig config = loadVmConfig(getVmDir(vmName).absolutePath());
                 config.setDiskKeyId({});
-                saveVmConfig(vmPath, config);
-                veModel->updateConfig(vmName, config);
-                if (currentConfig.name() == vmName)
-                    currentConfig = config;
+                storeVmConfig(vmName, config);
                 m_diskKeyStore->removeKey(keyId, [this](bool) {
                     updateDetails();
                 });
@@ -2882,26 +2880,43 @@ void MainWindow::ejectFloppy()
         ejectFloppyForVm(currentConfig.name());
 }
 
-bool MainWindow::changeISOForVm(const QString &vmName, const QString &imagePath)
+// A QMP command that changes a medium, and what KEMU says about it.
+struct MainWindow::MediumCommand {
+    QString name;
+    QJsonObject arguments;
+    QString done;
+    QString failedTitle;
+    // For a drive the guest has locked: no error yet, QEMU asked it to let go.
+    QString lockedText = {};
+    QString lockedTitle = {};
+};
+
+QString MainWindow::chooseMedium(const QString &vmName, const QString &given, const QString &caption, const QString &filter)
+{
+    const auto changeable = [this, &vmName] {
+        const VmEntry *entry = veModel->entryByName(vmName);
+        return entry && !entry->isFrozen();
+    };
+    if (!changeable())
+        return {};
+
+    QString path = given;
+    if (path.isEmpty())
+        path = openFileFor(vmName, caption, m_lastMediaDir.value(vmName, QDir::homePath()).absolutePath(), filter);
+    if (path.isEmpty() || !changeable()) // the dialog ran an event loop
+        return {};
+
+    // KEMU's own kemu-agent medium does not move the file dialog to its folder.
+    if (path != GuestAgentMedium::defaultMediumPath())
+        m_lastMediaDir[vmName] = QFileInfo(path).absolutePath();
+    return path;
+}
+
+bool MainWindow::changeMedium(const QString &vmName, const MediumCommand &command, const std::function<void(VMConfig &)> &change)
 {
     const VmEntry *entry = veModel->entryByName(vmName);
     if (!entry || entry->isFrozen())
         return false;
-
-    QString isoPath = imagePath;
-    if (isoPath.isEmpty()) {
-        const QDir startDir = m_lastMediaDir.value(vmName, QDir::homePath());
-        isoPath = openFileFor(vmName, i18n("Select ISO Image"), startDir.absolutePath(), i18n("ISO Files (*.iso)"));
-    }
-    if (isoPath.isEmpty())
-        return false;
-    entry = veModel->entryByName(vmName); // the dialog ran an event loop
-    if (!entry || entry->isFrozen())
-        return false;
-
-    // KEMU's own kemu-agent medium does not move the file dialog to its folder.
-    if (isoPath != GuestAgentMedium::defaultMediumPath())
-        m_lastMediaDir[vmName] = QFileInfo(isoPath).absolutePath();
 
     if (veModel->isRunning(vmName)) {
         if (!entry->qmpClient || !entry->qmpClient->isConnected()) {
@@ -2909,40 +2924,51 @@ bool MainWindow::changeISOForVm(const QString &vmName, const QString &imagePath)
             return false;
         }
 
-        const QMPResult result =
-            entry->qmpClient->sendCommandSync(u"blockdev-change-medium"_s, {{u"id"_s, u"cdrom0"_s}, {u"filename"_s, isoPath}, {u"format"_s, u"raw"_s}});
-
+        const QMPResult result = entry->qmpClient->sendCommandSync(command.name, command.arguments);
         if (!result.success) {
-            if (isTrayLockedByGuest(result.errorMessage)) {
-                KMessageBox::information(dialogParentFor(vmName),
-                                         i18n("The guest has locked the CD/DVD drive, usually because the disc is mounted. KEMU has asked the "
-                                              "guest to eject it. Once the disc is out, insert the new image again."),
-                                         i18n("Changing ISO Failed"));
-                return false;
-            }
-            KMessageBox::error(dialogParentFor(vmName), result.errorMessage, i18n("Changing ISO Failed"));
+            if (!command.lockedText.isEmpty() && isTrayLockedByGuest(result.errorMessage))
+                KMessageBox::information(dialogParentFor(vmName), command.lockedText, command.lockedTitle);
+            else
+                KMessageBox::error(dialogParentFor(vmName), result.errorMessage, command.failedTitle);
             return false;
         }
-        statusBar()->showMessage(i18n("ISO changed successfully."));
-        entry = veModel->entryByName(vmName); // so did sendCommandSync()
+        statusBar()->showMessage(command.done);
+        entry = veModel->entryByName(vmName); // sendCommandSync() ran an event loop
         if (!entry)
             return false;
     }
 
     // Base on currentConfig for the selected VM to preserve existing behaviour,
     // otherwise take the model's stored config.
-    VMConfig cfg = (vmName == currentConfig.name()) ? currentConfig : entry->config;
-    cfg.setISOPath(isoPath);
-    veModel->updateConfig(vmName, cfg);
-    saveVmConfig(getVmDir(vmName).absolutePath(), cfg);
-
+    VMConfig config = (vmName == currentConfig.name()) ? currentConfig : entry->config;
+    change(config);
+    storeVmConfig(vmName, config);
     if (vmName == currentConfig.name()) {
-        currentConfig = cfg;
         updateActionStates();
         updateDetails();
     }
     pushMediaStateToViewer(vmName);
     return true;
+}
+
+bool MainWindow::changeISOForVm(const QString &vmName, const QString &imagePath)
+{
+    const QString isoPath = chooseMedium(vmName, imagePath, i18n("Select ISO Image"), i18n("ISO Files (*.iso)"));
+    if (isoPath.isEmpty())
+        return false;
+
+    const MediumCommand command{
+        .name = u"blockdev-change-medium"_s,
+        .arguments = {{u"id"_s, u"cdrom0"_s}, {u"filename"_s, isoPath}, {u"format"_s, u"raw"_s}},
+        .done = i18n("ISO changed successfully."),
+        .failedTitle = i18n("Changing ISO Failed"),
+        .lockedText = i18n("The guest has locked the CD/DVD drive, usually because the disc is mounted. KEMU has asked the "
+                           "guest to eject it. Once the disc is out, insert the new image again."),
+        .lockedTitle = i18n("Changing ISO Failed"),
+    };
+    return changeMedium(vmName, command, [&isoPath](VMConfig &config) {
+        config.setISOPath(isoPath);
+    });
 }
 
 void MainWindow::insertAgentMediumForVm(const QString &vmName)
@@ -3084,145 +3110,54 @@ void MainWindow::insertAgentMediumForVm(const QString &vmName)
 
 void MainWindow::ejectISOForVm(const QString &vmName)
 {
-    const VmEntry *entry = veModel->entryByName(vmName);
-    if (!entry || entry->isFrozen())
-        return;
-
-    if (veModel->isRunning(vmName)) {
-        if (!entry->qmpClient || !entry->qmpClient->isConnected()) {
-            KMessageBox::error(dialogParentFor(vmName), monitorNotReadyText(vmName));
-            return;
-        }
-
-        QJsonObject ejectArgs;
-        ejectArgs.insert(u"id"_s, u"cdrom0"_s);
-        const QMPResult result = entry->qmpClient->sendCommandSync(u"eject"_s, ejectArgs);
-
-        if (!result.success) {
-            if (isTrayLockedByGuest(result.errorMessage)) {
-                // Not an error yet: the tray opens once the guest lets go.
-                KMessageBox::information(dialogParentFor(vmName),
-                                         i18n("The guest has locked the CD/DVD drive, usually because the disc is mounted. KEMU has asked the "
-                                              "guest to eject it, which Linux guests usually do right away. Otherwise, unmount or eject "
-                                              "the disc in the guest."),
-                                         i18n("Eject"));
-                return;
-            }
-            KMessageBox::error(dialogParentFor(vmName), result.errorMessage, i18n("Eject Failed"));
-            return;
-        }
-        statusBar()->showMessage(i18n("ISO ejected."));
-        entry = veModel->entryByName(vmName); // sendCommandSync() ran an event loop
-        if (!entry)
-            return;
-    }
-
-    VMConfig cfg = (vmName == currentConfig.name()) ? currentConfig : entry->config;
-    cfg.clearISOPath();
-    cfg.setBootFromIso(false);
-    veModel->updateConfig(vmName, cfg);
-    saveVmConfig(getVmDir(vmName).absolutePath(), cfg);
-
-    if (vmName == currentConfig.name()) {
-        currentConfig = cfg;
-        updateActionStates();
-        updateDetails();
-    }
-    pushMediaStateToViewer(vmName);
+    const MediumCommand command{
+        .name = u"eject"_s,
+        .arguments = {{u"id"_s, u"cdrom0"_s}},
+        .done = i18n("ISO ejected."),
+        .failedTitle = i18n("Eject Failed"),
+        .lockedText = i18n("The guest has locked the CD/DVD drive, usually because the disc is mounted. KEMU has asked the "
+                           "guest to eject it, which Linux guests usually do right away. Otherwise, unmount or eject "
+                           "the disc in the guest."),
+        .lockedTitle = i18n("Eject"),
+    };
+    changeMedium(vmName, command, [](VMConfig &config) {
+        config.clearISOPath();
+        config.setBootFromIso(false);
+    });
 }
 
 void MainWindow::changeFloppyForVm(const QString &vmName, const QString &droppedPath)
 {
-    const VmEntry *entry = veModel->entryByName(vmName);
-    if (!entry || entry->isFrozen())
-        return;
-
-    QString imagePath = droppedPath;
-    if (imagePath.isEmpty()) {
-        const QDir startDir = m_lastMediaDir.value(vmName, QDir::homePath());
-        imagePath = openFileFor(vmName, i18n("Select Floppy Image"), startDir.absolutePath(), i18n("Floppy Images (*.img *.ima *.flp *.vfd);;All Files (*)"));
-    }
+    const QString imagePath = chooseMedium(vmName, droppedPath, i18n("Select Floppy Image"), i18n("Floppy Images (*.img *.ima *.flp *.vfd);;All Files (*)"));
     if (imagePath.isEmpty())
         return;
-    entry = veModel->entryByName(vmName); // the dialog ran an event loop
-    if (!entry || entry->isFrozen())
-        return;
 
-    m_lastMediaDir[vmName] = QFileInfo(imagePath).absolutePath();
-
-    if (veModel->isRunning(vmName)) {
-        if (!entry->qmpClient || !entry->qmpClient->isConnected()) {
-            KMessageBox::error(dialogParentFor(vmName), monitorNotReadyText(vmName));
-            return;
-        }
-
-        QJsonObject args{{u"id"_s, u"fda"_s}, {u"filename"_s, imagePath}, {u"format"_s, u"raw"_s}};
-        // A run that discards its changes writes to no image of the host.
-        if (entry->discardsChanges)
-            args.insert(u"read-only-mode"_s, u"read-only"_s);
-        const QMPResult result = entry->qmpClient->sendCommandSync(u"blockdev-change-medium"_s, args);
-
-        if (!result.success) {
-            KMessageBox::error(dialogParentFor(vmName), result.errorMessage, i18n("Changing floppy image failed"));
-            return;
-        }
-        statusBar()->showMessage(i18n("Floppy image changed successfully."));
-        entry = veModel->entryByName(vmName); // so did sendCommandSync()
-        if (!entry)
-            return;
-    }
-
-    VMConfig cfg = (vmName == currentConfig.name()) ? currentConfig : entry->config;
-    cfg.setFloppyPath(imagePath);
-    cfg.setBootFromFloppy(false);
-    veModel->updateConfig(vmName, cfg);
-    saveVmConfig(getVmDir(vmName).absolutePath(), cfg);
-
-    if (vmName == currentConfig.name()) {
-        currentConfig = cfg;
-        updateActionStates();
-        updateDetails();
-    }
-    pushMediaStateToViewer(vmName);
+    MediumCommand command{
+        .name = u"blockdev-change-medium"_s,
+        .arguments = {{u"id"_s, u"fda"_s}, {u"filename"_s, imagePath}, {u"format"_s, u"raw"_s}},
+        .done = i18n("Floppy image changed successfully."),
+        .failedTitle = i18n("Changing floppy image failed"),
+    };
+    // A run that discards its changes writes to no image of the host.
+    if (veModel->entryByName(vmName)->discardsChanges)
+        command.arguments.insert(u"read-only-mode"_s, u"read-only"_s);
+    changeMedium(vmName, command, [&imagePath](VMConfig &config) {
+        config.setFloppyPath(imagePath);
+        config.setBootFromFloppy(false);
+    });
 }
 
 void MainWindow::ejectFloppyForVm(const QString &vmName)
 {
-    const VmEntry *entry = veModel->entryByName(vmName);
-    if (!entry || entry->isFrozen())
-        return;
-
-    if (veModel->isRunning(vmName)) {
-        if (!entry->qmpClient || !entry->qmpClient->isConnected()) {
-            KMessageBox::error(dialogParentFor(vmName), monitorNotReadyText(vmName));
-            return;
-        }
-
-        QJsonObject ejectArgs;
-        ejectArgs.insert(u"id"_s, u"fda"_s);
-        const QMPResult result = entry->qmpClient->sendCommandSync(u"eject"_s, ejectArgs);
-
-        if (!result.success) {
-            KMessageBox::error(dialogParentFor(vmName), result.errorMessage, i18n("Eject floppy failed"));
-            return;
-        }
-        statusBar()->showMessage(i18n("Floppy ejected."));
-        entry = veModel->entryByName(vmName); // sendCommandSync() ran an event loop
-        if (!entry)
-            return;
-    }
-
-    VMConfig cfg = (vmName == currentConfig.name()) ? currentConfig : entry->config;
-    cfg.clearFloppyPath();
-    veModel->updateConfig(vmName, cfg);
-    saveVmConfig(getVmDir(vmName).absolutePath(), cfg);
-
-    if (vmName == currentConfig.name()) {
-        currentConfig = cfg;
-        updateActionStates();
-        updateDetails();
-    }
-    pushMediaStateToViewer(vmName);
+    const MediumCommand command{
+        .name = u"eject"_s,
+        .arguments = {{u"id"_s, u"fda"_s}},
+        .done = i18n("Floppy ejected."),
+        .failedTitle = i18n("Eject floppy failed"),
+    };
+    changeMedium(vmName, command, [](VMConfig &config) {
+        config.clearFloppyPath();
+    });
 }
 
 void MainWindow::pushMediaStateToViewer(const QString &vmName)
@@ -3538,13 +3473,9 @@ void MainWindow::expandDisk(const QString &vmName, const QString &diskPath, int 
             }
 
             if (isSystemDisk) {
-                const QString vmPath = getVmDir(vmName).absolutePath();
-                VMConfig config = loadVmConfig(vmPath);
+                VMConfig config = loadVmConfig(getVmDir(vmName).absolutePath());
                 config.setDiskSizeGb(sizeGb);
-                saveVmConfig(vmPath, config);
-                veModel->updateConfig(vmName, config);
-                if (currentConfig.name() == vmName)
-                    currentConfig = config;
+                storeVmConfig(vmName, config);
             }
             if (settings)
                 settings->diskExpanded(diskPath, sizeGb);
@@ -4343,8 +4274,9 @@ void MainWindow::continueStartVM(bool headless, const QByteArray &diskKey, bool 
         if (answer != KMessageBox::PrimaryAction)
             return;
 
-        currentConfig.setGpuType(fallback);
-        saveVmConfig(vmDirPath, currentConfig);
+        VMConfig config = currentConfig;
+        config.setGpuType(fallback);
+        storeVmConfig(vmName, config);
     }
 
     // Pre-flight: a missing tool must not leave half-started helpers behind.
@@ -4576,14 +4508,10 @@ void MainWindow::onQMPEvent(const QString &vmName, const QString &eventName, con
 
         VMConfig cfg = e->config;
         cfg.setISOPath({});
-        saveVmConfig(getVmDir(vmName).absolutePath(), cfg);
-        veModel->updateConfig(vmName, cfg);
+        storeVmConfig(vmName, cfg);
         pushMediaStateToViewer(vmName);
-
-        if (currentConfig.name() == vmName) {
-            currentConfig = cfg;
+        if (currentConfig.name() == vmName)
             updateDetails();
-        }
 
         statusBar()->showMessage(i18n("VM '%1' ejected the ISO.", vmName));
         return;
@@ -5708,14 +5636,10 @@ void MainWindow::importDisks(const QString &vmName, const QList<DiskImportJob::I
 
         const QList<DiskConfig> imported = importJob->importedDisks();
         if (!imported.isEmpty()) {
-            const QString vmPath = getVmDir(name).absolutePath();
-            VMConfig config = loadVmConfig(vmPath);
+            VMConfig config = loadVmConfig(getVmDir(name).absolutePath());
             for (const DiskConfig &disk : imported)
                 config.addExtraDisk(disk);
-            saveVmConfig(vmPath, config);
-            veModel->updateConfig(name, config);
-            if (currentConfig.name() == name)
-                currentConfig = config;
+            storeVmConfig(name, config);
         }
 
         if (importJob->error() == KJob::KilledJobError) {
@@ -6054,14 +5978,10 @@ void MainWindow::makeIndependent()
             statusBar()->showMessage(i18n("Making VM '%1' independent failed.", name));
             notifyEvent(u"taskFailed"_s, name, i18n("Failed to make VM '%1' independent:\n%2", name, flattenJob->errorText()), true);
         } else {
-            const QString vmPath = getVmDir(name).absolutePath();
-            VMConfig config = loadVmConfig(vmPath);
+            VMConfig config = loadVmConfig(getVmDir(name).absolutePath());
             const QString sourceName = config.linkedSourceName();
             config.clearLinkedSource();
-            saveVmConfig(vmPath, config);
-            veModel->updateConfig(name, config);
-            if (currentConfig.name() == name)
-                currentConfig = config;
+            storeVmConfig(name, config);
 
             const VmEntry *source = veModel->entryByName(sourceName);
             const QString message = source && !source->isFrozen() ? i18n("VM '%1' is independent now; '%2' is no longer frozen.", name, sourceName)
@@ -6553,14 +6473,9 @@ void MainWindow::finalizeDeployment(const QString &vmName)
     config.setBootFromIso(false);
     config.clearISOPath();
     config.setDeployState(VMConfig::DeployState::Complete);
-    saveVmConfig(vmPath, config);
-
-    veModel->updateConfig(vmName, config);
-
-    if (selectedVmName() == vmName) {
-        currentConfig = config;
+    storeVmConfig(vmName, config);
+    if (currentConfig.name() == vmName)
         updateDetails();
-    }
 
     statusBar()->showMessage(i18n("Deployment of '%1' complete. VM is ready.", vmName));
     notifyEvent(u"deploymentFinished"_s, vmName, i18n("The deployment is complete. The virtual machine is ready."));

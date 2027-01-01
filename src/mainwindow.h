@@ -192,6 +192,11 @@ private:
     void insertAgentMediumForVm(const QString &vmName);
     void changeFloppyForVm(const QString &vmName, const QString &imagePath = {});
     void ejectFloppyForVm(const QString &vmName);
+    // What the four above share: the image, @p given or asked for, empty if it
+    // cannot be inserted; and the change, in a running VM and its settings.
+    struct MediumCommand;
+    QString chooseMedium(const QString &vmName, const QString &given, const QString &caption, const QString &filter);
+    bool changeMedium(const QString &vmName, const MediumCommand &command, const std::function<void(VMConfig &)> &change);
     void pushMediaStateToViewer(const QString &vmName);
     void pushNetworkStateToViewer(const QString &vmName);
     void pushGuestAgentStateToViewer(const QString &vmName);
@@ -221,6 +226,8 @@ private:
     void editVmSettings(const std::function<void(EditVmDialog &)> &prepare = {});
 
     void saveVmConfig(const QString &vmPath, const VMConfig &config);
+    // Saves the changed configuration of a listed VM and shows it everywhere.
+    void storeVmConfig(const QString &vmName, const VMConfig &config);
     void generateShellScript(const QString &vmPath, const VMConfig &config);
     VMConfig loadVmConfig(const QString &vmPath) const;
 
