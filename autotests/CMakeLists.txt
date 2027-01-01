@@ -319,6 +319,13 @@ ecm_add_test(windowopenedtest.cpp
              LINK_LIBRARIES Qt6::Widgets Qt6::GuiPrivate Qt6::Test)
 target_include_directories(windowopenedtest PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
+# The messages of KEMU's dialogs while a dialog is resized.
+ecm_add_test(inlinemessagetest.cpp
+             ${CMAKE_SOURCE_DIR}/src/widgets/inlinemessage.cpp
+             TEST_NAME inlinemessagetest
+             LINK_LIBRARIES Qt6::Widgets Qt6::Test KF6::WidgetsAddons)
+target_include_directories(inlinemessagetest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+
 # VM start orchestration and process exit decisions, without launching QEMU.
 ecm_add_test(startupchaintest.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/startupchain.cpp

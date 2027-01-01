@@ -6,7 +6,9 @@
 
 #include "inlinemessage.h"
 
+#include <QCoreApplication>
 #include <QIcon>
+#include <QResizeEvent>
 #include <QStyle>
 
 using namespace Qt::StringLiterals;
@@ -28,11 +30,27 @@ QIcon iconFor(KMessageWidget::MessageType type, const QStyle *style)
     }
     return {};
 }
+
+// KMessageWidget keeps its height when its width changes, which cuts the text
+// or leaves a gap. A layout request makes it measure the text anew.
+class ResizableMessage : public KMessageWidget
+{
+public:
+    using KMessageWidget::KMessageWidget;
+
+protected:
+    void resizeEvent(QResizeEvent *event) override
+    {
+        KMessageWidget::resizeEvent(event);
+        if (event->size().width() != event->oldSize().width())
+            QCoreApplication::postEvent(this, new QEvent(QEvent::LayoutRequest));
+    }
+};
 }
 
 KMessageWidget *InlineMessage::create(KMessageWidget::MessageType type, QWidget *parent)
 {
-    auto *message = new KMessageWidget(parent);
+    auto *message = new ResizableMessage(parent);
     setType(message, type);
     message->setCloseButtonVisible(false);
     message->setWordWrap(true);
