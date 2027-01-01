@@ -289,14 +289,9 @@ bool VMConfig::saveCustomIcon(const QDir &dir) const
         return false;
     }
 
-    const QString iconPath = dir.absoluteFilePath(customIconFileName());
-    QFile iconFile(iconPath);
-
-    if (!iconFile.open(QIODevice::WriteOnly)) {
-        return false;
-    }
-
-    return m_customIcon.pixmap(KEMUConst::CustomIconStoreSize, KEMUConst::CustomIconStoreSize).save(&iconFile, KEMUConst::CustomIconFileFormat.constData());
+    const QPixmap pixmap = m_customIcon.pixmap(KEMUConst::CustomIconStoreSize, KEMUConst::CustomIconStoreSize);
+    QSaveFile iconFile(dir.absoluteFilePath(customIconFileName()));
+    return iconFile.open(QIODevice::WriteOnly) && pixmap.save(&iconFile, KEMUConst::CustomIconFileFormat.constData()) && iconFile.commit();
 }
 
 bool VMConfig::loadCustomIcon(const QDir &dir)

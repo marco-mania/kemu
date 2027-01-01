@@ -5,6 +5,7 @@
  */
 
 #include <QJsonDocument>
+#include <QPixmap>
 #include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QTest>
@@ -78,6 +79,22 @@ private Q_SLOTS:
         QCOMPARE(saved().name(), u"debian"_s);
         QCOMPARE(saved().ramMb(), 8192);
         QCOMPARE(m_dir.entryList(QDir::Files | QDir::Hidden), QStringList{u"config.json"_s});
+    }
+
+    // Loaded and saved again without having been shown, as after a disk job.
+    void keepsACustomIcon()
+    {
+        const QString path = m_dir.filePath(VMConfig::customIconFileName());
+        QPixmap red(64, 64);
+        red.fill(Qt::red);
+        QVERIFY(red.save(path));
+
+        VMConfig config = VMConfig::fromJson({{u"icon_source"_s, u"custom"_s}});
+        QVERIFY(config.loadCustomIcon(m_dir));
+        QVERIFY(config.saveCustomIcon(m_dir));
+        const QImage saved(path);
+        QVERIFY(!saved.isNull());
+        QCOMPARE(saved.pixelColor(saved.rect().center()), QColor(Qt::red));
     }
 
     void failsWithoutAFolder()
