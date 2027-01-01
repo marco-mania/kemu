@@ -6,106 +6,17 @@
 
 #include "agentmediumdialog.h"
 
-#include <QApplication>
-#include <QClipboard>
 #include <QDialogButtonBox>
-#include <QEnterEvent>
-#include <QFontDatabase>
-#include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
-#include <QTimer>
-#include <QToolButton>
 #include <QVBoxLayout>
 
 #include <KLocalizedString>
 #include <KMessageWidget>
 
 #include "utils/guestagentmedium.h"
+#include "widgets/commandbox.h"
 #include "widgets/inlinemessage.h"
-
-using namespace Qt::StringLiterals;
-
-namespace
-{
-
-// A shell command set off like a terminal, in the colours of the theme. The
-// copy button keeps its room while hidden, so nothing moves when it shows.
-class CommandBox : public QFrame
-{
-public:
-    CommandBox(const QString &command, QWidget *parent)
-        : QFrame(parent)
-    {
-        setFrameShape(QFrame::StyledPanel);
-        setBackgroundRole(QPalette::AlternateBase);
-        setAutoFillBackground(true);
-
-        auto *text = new QLabel(command, this);
-        text->setTextFormat(Qt::PlainText);
-        text->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
-        text->setTextInteractionFlags(Qt::TextSelectableByMouse | Qt::TextSelectableByKeyboard);
-        // Reachable with Tab, which brings up the button as well.
-        text->setFocusPolicy(Qt::StrongFocus);
-
-        m_copy = new QToolButton(this);
-        m_copy->setAutoRaise(true);
-        m_copy->setIcon(QIcon::fromTheme(u"edit-copy"_s));
-        // Shown in place of the icon where the theme lacks it.
-        m_copy->setText(i18nc("@action:button", "Copy"));
-        m_copy->setToolTip(i18nc("@info:tooltip", "Copy the command"));
-        m_copy->setAccessibleName(i18nc("@action:button", "Copy %1", command));
-        QSizePolicy keepRoom = m_copy->sizePolicy();
-        keepRoom.setRetainSizeWhenHidden(true);
-        m_copy->setSizePolicy(keepRoom);
-        m_copy->hide();
-        connect(m_copy, &QToolButton::clicked, this, [this, command] {
-            QGuiApplication::clipboard()->setText(command);
-            // Confirms the copy for a moment.
-            m_copy->setIcon(QIcon::fromTheme(u"dialog-ok-apply"_s));
-            QTimer::singleShot(1500, m_copy, [this] {
-                m_copy->setIcon(QIcon::fromTheme(u"edit-copy"_s));
-            });
-        });
-
-        const int margin = text->fontMetrics().height() / 3;
-        auto *layout = new QHBoxLayout(this);
-        layout->setContentsMargins(margin, 0, 0, 0);
-        layout->setSpacing(margin);
-        layout->addWidget(text, 1);
-        layout->addWidget(m_copy);
-
-        connect(qApp, &QApplication::focusChanged, this, [this] {
-            updateCopy();
-        });
-    }
-
-protected:
-    void enterEvent(QEnterEvent *event) override
-    {
-        m_hovered = true;
-        updateCopy();
-        QFrame::enterEvent(event);
-    }
-
-    void leaveEvent(QEvent *event) override
-    {
-        m_hovered = false;
-        updateCopy();
-        QFrame::leaveEvent(event);
-    }
-
-private:
-    void updateCopy()
-    {
-        m_copy->setVisible(m_hovered || isAncestorOf(QApplication::focusWidget()));
-    }
-
-    QToolButton *m_copy = nullptr;
-    bool m_hovered = false;
-};
-
-} // namespace
 
 AgentMediumDialog::AgentMediumDialog(const QString &vmName, const QString &mediumVersion, const QString &guestVersion, QWidget *parent)
     : QDialog(parent)

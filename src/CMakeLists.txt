@@ -258,10 +258,14 @@ target_sources(
           widgets/spectile.h
           widgets/vmoverview.cpp
           widgets/vmoverview.h
+          widgets/commandbox.cpp
+          widgets/commandbox.h
           widgets/contextualhelp.cpp
           widgets/contextualhelp.h
           widgets/inlinemessage.cpp
           widgets/inlinemessage.h
+          widgets/poweroftwospinbox.cpp
+          widgets/poweroftwospinbox.h
           widgets/ramspinbox.h
           widgets/steppedspinbox.h
           widgets/wrappedlabel.h

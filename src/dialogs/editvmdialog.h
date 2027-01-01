@@ -52,6 +52,7 @@
 using namespace Qt::StringLiterals;
 
 class KMessageWidget;
+class PowerOfTwoSpinBox;
 
 class EditVmDialog : public QDialog
 {
@@ -220,7 +221,7 @@ private:
     QSpinBox *monitorCountSpin = nullptr;
     QLabel *monitorCountLabel = nullptr;
     KMessageWidget *monitorMessage = nullptr;
-    QSpinBox *gpuMemSpin = nullptr;
+    PowerOfTwoSpinBox *gpuMemSpin = nullptr;
     QToolButton *gpuMemPresetButton = nullptr;
     // What gpuMemSpin holds while it shows "Automatic".
     int m_vramMb = GlobalDefaults.gpuMemMb;
@@ -243,7 +244,7 @@ private:
     // needs it.
     bool m_hostBlobsChoice = GlobalDefaults.gpuHostBlobs;
     QLabel *hostmemLabel = nullptr;
-    QSpinBox *hostmemSpin = nullptr; // the memory window of host blobs
+    PowerOfTwoSpinBox *hostmemSpin = nullptr; // the memory window of host blobs
     QToolButton *hostmemPresetButton = nullptr;
     KMessageWidget *gpuMessage = nullptr;
     QComboBox *audioCombo = nullptr;

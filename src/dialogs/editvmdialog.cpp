@@ -21,6 +21,7 @@
 #include "utils/vmconfig.h"
 #include "widgets/contextualhelp.h"
 #include "widgets/inlinemessage.h"
+#include "widgets/poweroftwospinbox.h"
 #include "widgets/wrappedlabel.h"
 
 #include <KContextualHelpButton>
@@ -29,7 +30,6 @@
 
 #include <QButtonGroup>
 #include <QFontDatabase>
-#include <QMenu>
 #include <QScopeGuard>
 #include <QScopedValueRollback>
 #include <QScrollBar>
@@ -176,56 +176,6 @@ void updateInlineMessage(KMessageWidget *message, const QString &text, KMessageW
 QString accel3dToolTip()
 {
     return i18n("Accelerates 3D graphics in the guest using the host GPU.");
-}
-
-// Any size can be typed; the arrow buttons, keys and wheel move between
-// powers of two, the sizes adapters usually have.
-class PowerOfTwoSpinBox : public QSpinBox
-{
-public:
-    using QSpinBox::QSpinBox;
-
-    void stepBy(int steps) override
-    {
-        auto value = static_cast<unsigned>(qMax(1, this->value()));
-        for (; steps > 0 && value < static_cast<unsigned>(maximum()); --steps)
-            value = std::bit_floor(value) * 2;
-        for (; steps < 0; ++steps)
-            value = std::has_single_bit(value) ? value / 2 : std::bit_floor(value);
-        setValue(qBound(minimum(), static_cast<int>(value), maximum()));
-    }
-};
-
-// The field with a button beside it listing the powers of two within the
-// field's range, the typical sizes.
-QWidget *withSizeMenu(QSpinBox *spin, QToolButton **button)
-{
-    auto *presetButton = new QToolButton();
-    presetButton->setIcon(QIcon::fromTheme(u"arrow-down"_s));
-    presetButton->setPopupMode(QToolButton::InstantPopup);
-    presetButton->setToolTip(i18n("Typical sizes"));
-    auto *menu = new QMenu(presetButton);
-    presetButton->setMenu(menu);
-    // Built when opened, for the range the field has at that moment.
-    QObject::connect(menu, &QMenu::aboutToShow, spin, [spin, menu]() {
-        menu->clear();
-        for (int mb = qMax(1, spin->minimum()); mb <= spin->maximum(); mb = static_cast<int>(std::bit_floor(static_cast<unsigned>(mb))) * 2) {
-            QAction *action = menu->addAction(mb < 1024 ? i18n("%1 MiB", mb) : i18n("%1 GiB", mb / 1024));
-            action->setCheckable(true);
-            action->setChecked(mb == spin->value());
-            QObject::connect(action, &QAction::triggered, spin, [spin, mb]() {
-                spin->setValue(mb);
-            });
-        }
-    });
-
-    auto *field = new QWidget();
-    auto *layout = new QHBoxLayout(field);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->addWidget(spin, 1);
-    layout->addWidget(presetButton);
-    *button = presetButton;
-    return field;
 }
 
 // A line under an option, smaller and dimmer than the option, as in System
@@ -744,7 +694,7 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
     auto *vgaMemLabel = new QLabel(i18n("Video memory:"));
     vgaMemLabel->setBuddy(gpuMemSpin);
     graphicsLayout->addRow(vgaMemLabel,
-                           ContextualHelp::beside(withSizeMenu(gpuMemSpin, &gpuMemPresetButton),
+                           ContextualHelp::beside(gpuMemSpin->withSizeMenu(&gpuMemPresetButton),
                                                   i18n("Specifies the amount of video memory for the virtual graphics adapter. If 3D acceleration is active, "
                                                        "this setting is ignored and the host GPU allocates memory dynamically.")));
 
@@ -812,7 +762,7 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
     hostmemLabel->setBuddy(hostmemSpin);
     auto *hostmemRow = new QHBoxLayout();
     hostmemRow->addWidget(hostmemLabel);
-    hostmemRow->addLayout(ContextualHelp::beside(withSizeMenu(hostmemSpin, &hostmemPresetButton),
+    hostmemRow->addLayout(ContextualHelp::beside(hostmemSpin->withSizeMenu(&hostmemPresetButton),
                                                  i18n("Maximum host GPU memory the guest can access directly at once. "
                                                       "Experimental Windows drivers recommend 4 GiB.")),
                           1);
