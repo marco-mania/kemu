@@ -76,11 +76,6 @@ public:
     guint subscribeSignal(const QString &path, const QString &iface, const QString &member, SignalFn fn);
     void unsubscribeSignal(guint id);
 
-    // Object registration (for the clipboard callbacks).
-    guint
-    registerObject(const QString &path, const gchar *introspectionXml, const GDBusInterfaceVTable *vtable, gpointer userData, QString *errorMsg = nullptr);
-    void unregisterObject(guint id);
-
 Q_SIGNALS:
     void connectionLost();
 
@@ -92,5 +87,4 @@ private:
     QemuControlDispatch *m_dispatch = nullptr;
     GMainContext *m_context = nullptr;
     QVector<guint> m_signalIds;
-    QVector<guint> m_objectIds;
 };

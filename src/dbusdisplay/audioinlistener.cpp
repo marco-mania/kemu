@@ -192,7 +192,6 @@ void QemuAudioInListener::pushDefaultDevice()
 
 void QemuAudioInListener::setMuted(bool muted)
 {
-    m_muted = muted;
     if (m_worker)
         m_worker->setMuted(muted); // atomic store, no thread hop
 }

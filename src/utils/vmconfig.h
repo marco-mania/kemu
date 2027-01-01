@@ -12,7 +12,6 @@
 #include <QIcon>
 #include <QJsonObject>
 #include <QList>
-#include <QPixmap>
 #include <QSize>
 #include <QString>
 #include <QtGlobal>
@@ -861,14 +860,6 @@ public:
     {
         m_portForwards.append(rule);
     }
-    void removePortForward(int index)
-    {
-        m_portForwards.removeAt(index);
-    }
-    void clearPortForwards()
-    {
-        m_portForwards.clear();
-    }
 
     void setImageType(ImageType type)
     {
@@ -902,7 +893,6 @@ public:
     [[nodiscard]] static QString customIconFileName();
     bool saveCustomIcon(const QDir &dir) const;
     bool loadCustomIcon(const QDir &dir);
-    bool removeCustomIcon(const QDir &dir);
 
     // --- Static Icon Helper ---
     enum class VmVisualState {
@@ -912,8 +902,6 @@ public:
         Frozen
     };
     [[nodiscard]] static QIcon styledVmIcon(const QIcon &baseIcon, VmVisualState state, bool isHeadless, int size = KEMUConst::ListViewIconSize);
-    // Gold padlock marking encrypted disks, @p size logical pixels square.
-    [[nodiscard]] static QPixmap padlockPixmap(int size, qreal dpr);
     [[nodiscard]] static QString osIconDir();
     [[nodiscard]] static QString defaultIconForFamily(VMSpecs::OsFamily family);
     [[nodiscard]] static QString defaultIconFor(VMSpecs::OsFamily family, const QString &variant);
@@ -939,8 +927,6 @@ public:
     /// Empty means unset and is valid.
     [[nodiscard]] static bool isValidSmbiosString(const QString &value);
     [[nodiscard]] static bool supportsSmbios(VMSpecs::Architecture arch);
-
-    [[nodiscard]] static QString toQemuSystemBinary(VMSpecs::Architecture arch);
 
     /// True if this QEMU has the D-Bus display KEMU's viewer needs.
     [[nodiscard]] static bool isViewerAvailable();

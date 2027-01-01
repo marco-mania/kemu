@@ -13,7 +13,6 @@
 #include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
-#include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -107,27 +106,6 @@ public:
     // sending. Callback fires with the getfd command result.
     void sendFileDescriptor(const QString &fdname, int fd, std::function<void(QMPResult)> callback = nullptr);
 
-    // Screenshot
-    void startScreenshotTimer(const QString &dumpPath, int intervalMs = 20000);
-    void stopScreenshotTimer();
-    bool isScreenshotTimerActive() const;
-    void requestScreenshot(const QString &dumpPath);
-
-    // CPU usage (via /proc/<tid>/stat)
-    void requestCpuUsage(std::function<void(VmCpuUsage)> callback);
-    VmCpuUsage getCpuUsageSync(int timeoutMs = 2000);
-    void startCpuUsageTimer();
-    void stopCpuUsageTimer();
-    bool isCpuUsageTimerActive() const;
-
-    // RAM usage (via query-balloon, requires virtio-balloon)
-    void requestMemoryUsage(std::function<void(VmMemoryUsage)> callback);
-    VmMemoryUsage getMemoryUsageSync(int timeoutMs = 2000);
-
-    // Block I/O stats (via query-blockstats, delta-based rates)
-    void requestBlockStats(std::function<void(VmBlockStats)> callback);
-    VmBlockStats getBlockStatsSync(int timeoutMs = 2000);
-
     // Combined performance monitoring timer.
     // Emits cpuUsageUpdated, memoryUsageUpdated, and blockStatsUpdated
     // at each interval tick.
@@ -150,8 +128,6 @@ Q_SIGNALS:
 
     void eventReceived(const QString &eventName, const QJsonObject &eventData);
 
-    void screenshotCaptured(const QImage &image);
-
     void cpuUsageUpdated(const VmCpuUsage &usage);
     void memoryUsageUpdated(const VmMemoryUsage &usage);
     void blockStatsUpdated(const VmBlockStats &stats);
@@ -170,12 +146,6 @@ private:
     QMap<QString, std::function<void(QMPResult)>> m_pendingRequests;
 
     void processLine(const QByteArray &line);
-
-    // Screenshot
-    QTimer m_screenshotTimer;
-    QString m_screenshotDumpPath;
-    bool m_screenshotInFlight = false;
-    void performScreenshot();
 
     // CPU usage
     struct ProcCpuSample {

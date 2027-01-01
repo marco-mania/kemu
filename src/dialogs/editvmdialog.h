@@ -93,10 +93,6 @@ public:
     // Opens on the tab of @p setting, with the focus in its field. For a disk,
     // @p diskIndex is its row: 0 for the system disk, then the further disks.
     void showSetting(Setting setting, int diskIndex = 0);
-    [[nodiscard]] bool isReadOnly() const
-    {
-        return m_readOnly;
-    }
 
     void setExistingVmNames(const QStringList &names);
     void setMacUsageInfo(const QList<MacUsageInfo> &info);
@@ -145,7 +141,6 @@ Q_SIGNALS:
 private Q_SLOTS:
     void browseSharedDir();
     void onMachineTypeChanged(int index);
-    void onRamSpinChanged(int mb);
     void onOsFamilyChanged(int index);
     void onOsNameChanged(int index);
     void onGpuDisplayChanged();

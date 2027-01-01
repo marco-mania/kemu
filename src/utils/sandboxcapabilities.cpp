@@ -35,15 +35,12 @@ ProbeResult probeUsbPassthrough()
     return {true, {}};
 }
 
-ProbeResult probeHostTerminal(QString *program)
+ProbeResult probeHostTerminal()
 {
     static const QStringList candidates = {u"konsole"_s, u"x-terminal-emulator"_s, u"xterm"_s};
     for (const QString &candidate : candidates) {
-        const QString found = QStandardPaths::findExecutable(candidate);
-        if (!found.isEmpty()) {
-            *program = found;
+        if (!QStandardPaths::findExecutable(candidate).isEmpty())
             return {true, {}};
-        }
     }
     return {false, i18n("No terminal emulator was found.")};
 }
@@ -98,8 +95,6 @@ SandboxCapabilities &SandboxCapabilities::instance()
 
 void SandboxCapabilities::refresh()
 {
-    m_terminalProgram.clear();
-
     m_isFlatpak = QFileInfo::exists(u"/.flatpak-info"_s);
 
     const auto store = [this](Capability capability, const ProbeResult &result) {
@@ -107,7 +102,7 @@ void SandboxCapabilities::refresh()
     };
 
     store(UsbPassthrough, probeUsbPassthrough());
-    store(HostTerminal, probeHostTerminal(&m_terminalProgram));
+    store(HostTerminal, probeHostTerminal());
     store(PipeWireAudio, probePipeWireAudio());
     store(PulseAudio, probePulseAudio());
     store(ExternalToolPaths, probeExternalToolPaths());
@@ -128,13 +123,6 @@ QString SandboxCapabilities::unavailableReason(Capability capability) const
 void SandboxCapabilities::disable(Capability capability, const QString &reason)
 {
     m_states.insert(capability, {false, reason});
-    if (capability == HostTerminal)
-        m_terminalProgram.clear();
-}
-
-QString SandboxCapabilities::terminalProgram() const
-{
-    return has(HostTerminal) ? m_terminalProgram : QString();
 }
 
 QString SandboxCapabilities::configName(Capability capability)

@@ -26,7 +26,6 @@
 
 #include "dbusdisplay/audiojittercore.h"
 #include "dbusdisplay/listener.h"
-#include "dbusdisplay/pcmringbuffer.h"
 
 namespace
 {
@@ -468,26 +467,6 @@ private Q_SLOTS:
         core.pull(output, 20);
         QVERIFY(core.stats().underruns > 0);
         QVERIFY(!core.isPlaying());
-    }
-
-    void pcmRingWrapAndOverflow()
-    {
-        PcmRingBuffer ring;
-        ring.reset(8, 2);
-        QCOMPARE(ring.write("abcdef", 6), 0);
-        char out[16] = {};
-        QCOMPARE(ring.read(out, 4), 4);
-        QCOMPARE(QByteArray(out, 4), QByteArray("abcd"));
-
-        QCOMPARE(ring.write("ghijkl", 6), 0);
-        QCOMPARE(ring.size(), 8);
-        QCOMPARE(ring.read(out, 8), 8);
-        QCOMPARE(QByteArray(out, 8), QByteArray("efghijkl"));
-        QVERIFY(ring.isEmpty());
-
-        QCOMPARE(ring.write("mnopqrstuv", 10), 2);
-        QCOMPARE(ring.read(out, 8), 8);
-        QCOMPARE(QByteArray(out, 8), QByteArray("opqrstuv"));
     }
 };
 

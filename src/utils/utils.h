@@ -41,16 +41,6 @@ inline QString formatTimestamp(const QDateTime &dt)
  */
 QString generateCloudInitPasswordHash(const QString &password);
 
-/**
- * @brief Waits synchronously (without blocking the event loop) for a file to be
- * created.
- * @param sockPath  The absolute or relative path to the expected socket file.
- * @param timeoutMs Maximum wait time in milliseconds (default: 5000ms).
- * @return true if the file exists or was created within the timeout. false on
- * timeout.
- */
-// bool waitForSocket(const QString &sockPath, int timeoutMs = 5000);
-
 using OvmfPaths = Ovmf::Firmware;
 
 /**

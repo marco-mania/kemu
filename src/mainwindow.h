@@ -315,7 +315,6 @@ private:
     void renameFolder();
     void selectVmByName(const QString &vmName);
     QString selectedVmName() const;
-    bool isCurrentItemFolder() const;
     void saveFolderStructure() const;
     QMap<QString, QString> loadFolderAssignments() const;
     QStringList loadFolderNames() const;

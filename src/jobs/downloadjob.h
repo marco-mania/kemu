@@ -58,10 +58,6 @@ public:
     {
         return m_localPath;
     }
-    [[nodiscard]] bool wasCached() const
-    {
-        return m_wasCached;
-    }
 
 Q_SIGNALS:
     // emitted with a human-readable status message for UI display
@@ -89,6 +85,4 @@ private:
     // Set when the announced size does not fit on the disk.
     QString m_spaceError;
     bool m_spaceChecked = false;
-
-    bool m_wasCached = false;
 };

@@ -56,10 +56,6 @@ public:
     QImage captureGuestFrame();
 
     void setDimmed(bool dimmed);
-    bool isDimmed() const
-    {
-        return m_dimmed;
-    }
 
     bool isGuestAbsolute() const
     {

@@ -223,17 +223,6 @@ QString ExternalTools::probeVersionString(Tool /*tool*/, const QString &path)
     return firstVersionLine(process);
 }
 
-QStringList ExternalTools::missingToolNames() const
-{
-    const QList<Tool> irrelevant = unusedTools();
-    QStringList missing;
-    for (const Tool t : allTools()) {
-        if (!irrelevant.contains(t) && !isAvailable(t))
-            missing << displayName(t);
-    }
-    return missing;
-}
-
 // --- Feature groups ---
 
 QList<ExternalTools::FeatureGroup> ExternalTools::featureGroups()

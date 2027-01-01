@@ -51,12 +51,6 @@ public:
         return m_constraints && m_relativeManager;
     }
 
-    // Whether the compositor has actually activated the lock.
-    bool isLocked() const
-    {
-        return m_locked;
-    }
-
     // Requests the lock for window's surface. Returns false if the request
     // could not be made at all; a true return does not mean locked yet.
     bool lock(QWindow *window);

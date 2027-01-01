@@ -54,10 +54,6 @@ public:
     {
         m_flatten = flatten;
     }
-    [[nodiscard]] bool isFlatten() const
-    {
-        return m_flatten;
-    }
 
     void start() override;
 

@@ -79,14 +79,6 @@ public:
      */
     static void run(QObject *parent, const Options &options, FinishedCallback callback);
 
-    /**
-     * Standalone async wait for a Unix-domain socket to exist on disk.
-     * Useful when waiting for a socket created by another process (e.g.
-     * QEMU's QMP socket) before connecting a client. The callback fires
-     * exactly once, on the parent's thread.
-     */
-    static void waitForSocket(QObject *parent, const QString &path, int timeoutMs, int pollIntervalMs, std::function<void(bool ok)> done);
-
     explicit AsyncHelperProcess(QObject *parent);
     ~AsyncHelperProcess() override;
 

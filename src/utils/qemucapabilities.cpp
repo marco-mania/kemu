@@ -32,7 +32,6 @@ void QemuCapabilities::refresh()
     m_displays.clear();
     m_audiodevs.clear();
     m_devices.clear();
-    m_chardevs.clear();
     m_seccompSandbox = false;
     m_monitorObject = false;
     m_virtioGpuBlob = false;
@@ -199,11 +198,6 @@ bool QemuCapabilities::hasDevice(const QString &name) const
     return m_devices.isEmpty() || m_devices.contains(name);
 }
 
-bool QemuCapabilities::hasChardev(const QString &name) const
-{
-    return m_chardevs.isEmpty() || m_chardevs.contains(name.toLower());
-}
-
 bool QemuCapabilities::runProbes(const QString &qemuPath, int timeoutMs)
 {
     // Start all probes before awaiting any, so a refresh costs one timeout
@@ -213,13 +207,11 @@ bool QemuCapabilities::runProbes(const QString &qemuPath, int timeoutMs)
     KProcess sandboxProbe;
     KProcess monitorProbe;
     KProcess deviceProbe;
-    KProcess chardevProbe;
     KProcess gpuGlProbe;
     KProcess kvmAccelProbe;
     startProbe(displayProbe, qemuPath, {u"-display"_s, u"help"_s});
     startProbe(audiodevProbe, qemuPath, {u"-audiodev"_s, u"help"_s});
     startProbe(deviceProbe, qemuPath, {u"-device"_s, u"help"_s});
-    startProbe(chardevProbe, qemuPath, {u"-chardev"_s, u"help"_s});
     // Modular builds before QEMU 9.1 (Debian, Ubuntu) cannot load the GL
     // device module without a GL display ("undefined symbol:
     // qemu_egl_display"). The listing is empty then, which is right: those
@@ -249,7 +241,6 @@ bool QemuCapabilities::runProbes(const QString &qemuPath, int timeoutMs)
     m_seccompSandbox = collectExitStatus(sandboxProbe, timeoutMs - static_cast<int>(elapsed.elapsed()));
     m_monitorObject = collectExitStatus(monitorProbe, timeoutMs - static_cast<int>(elapsed.elapsed()));
     m_devices = collectDeviceProbe(deviceProbe, timeoutMs - static_cast<int>(elapsed.elapsed()));
-    m_chardevs = collectProbe(chardevProbe, timeoutMs - static_cast<int>(elapsed.elapsed()));
     const QSet<QString> gpuGlProperties = parsePropertyHelp(collectOutput(gpuGlProbe, timeoutMs - static_cast<int>(elapsed.elapsed())));
     m_virtioGpuBlob = allowsVirglBlob(gpuGlProperties);
     m_virtioGpuNativeContext = allowsNativeContext(gpuGlProperties);

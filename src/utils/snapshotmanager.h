@@ -101,7 +101,6 @@ public:
     }
     void saveDescription(const QString &diskPath, const QString &snapshotName, const QString &description) const;
     void removeDescription(const QString &diskPath, const QString &snapshotName) const;
-    QString loadDescription(const QString &diskPath, const QString &snapshotName) const;
 
 private Q_SLOTS:
     void onQmpEvent(const QString &eventName, const QJsonObject &eventData);

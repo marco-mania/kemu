@@ -876,17 +876,6 @@ void DbusViewerWindow::updateStatusBar()
     }
 }
 
-void DbusViewerWindow::popupIndicatorMenu(StatusIndicator *indicator, QMenu *menu)
-{
-    if (!indicator || !menu) {
-        return;
-    }
-
-    // Open upwards: the indicator sits at the bottom edge of the window.
-    const QSize hint = menu->sizeHint();
-    menu->popup(indicator->mapToGlobal(QPoint(indicator->width() / 2 - hint.width() / 2, -hint.height())));
-}
-
 void DbusViewerWindow::showOsd(const QString &text, int holdMs)
 {
     if (m_osd) {

@@ -243,7 +243,6 @@ private:
     void createStatusBar();
     void updateStatusBar();
     void updateSecondaryPlacementMenu();
-    void popupIndicatorMenu(StatusIndicator *indicator, QMenu *menu);
     void showOsd(const QString &text, int holdMs = 2500);
     void setupClipboard(ClipboardDirection dir);
     void updateKemuAgentIndicator();

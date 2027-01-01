@@ -245,10 +245,6 @@ public:
         updateController(reserve, dt);
     }
 
-    int bufferedFrames() const
-    {
-        return m_count;
-    }
     bool isPlaying() const
     {
         return m_playing;

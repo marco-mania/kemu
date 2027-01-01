@@ -36,9 +36,6 @@ public:
     // Turns a capability off for testing (--disable-capability).
     void disable(Capability capability, const QString &reason);
 
-    // Terminal emulator found by the HostTerminal probe, empty if none.
-    QString terminalProgram() const;
-
     static QString configName(Capability capability);
     static bool parseCapability(const QString &name, Capability *capability);
     static QList<Capability> allCapabilities();
@@ -59,7 +56,6 @@ private:
     };
 
     QHash<int, State> m_states;
-    QString m_terminalProgram;
 
     bool m_isFlatpak = false;
 };

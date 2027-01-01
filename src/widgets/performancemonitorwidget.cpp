@@ -75,19 +75,6 @@ double PerformanceMonitorWidget::currentUsage(Channel ch) const
     return d.samples.at(last);
 }
 
-QVector<double> PerformanceMonitorWidget::getHistory(Channel ch) const
-{
-    QVector<double> result;
-    if (ch < 0 || ch >= ChannelCount)
-        return result;
-
-    const auto &d = m_channels[ch];
-    result.reserve(d.count);
-    for (int i = 0; i < d.count; ++i)
-        result.append(sampleAt(ch, i));
-    return result;
-}
-
 void PerformanceMonitorWidget::setHistory(Channel ch, const QVector<double> &history)
 {
     if (ch < 0 || ch >= ChannelCount)

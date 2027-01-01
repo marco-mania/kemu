@@ -30,7 +30,6 @@ public:
     bool hasAudiodev(const QString &name) const;
     // Device names as for -device, e.g. "isa-cirrus-vga".
     bool hasDevice(const QString &name) const;
-    bool hasChardev(const QString &name) const;
 
     // Whether the binary was built with seccomp support. Unlike the lists
     // above this defaults to false: -sandbox on a QEMU without it is fatal.
@@ -159,7 +158,6 @@ private:
     QSet<QString> m_displays;
     QSet<QString> m_audiodevs;
     QSet<QString> m_devices;
-    QSet<QString> m_chardevs;
     bool m_seccompSandbox = false;
     bool m_monitorObject = false;
     bool m_virtioGpuBlob = false;

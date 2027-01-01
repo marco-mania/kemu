@@ -1475,12 +1475,6 @@ void EditVmDialog::onMachineTypeChanged(int /*index*/)
     updateDeviceAvailability();
 }
 
-void EditVmDialog::onRamSpinChanged(int mb)
-{
-    const QSignalBlocker blockRAMSlider(ramSlider);
-    ramSlider->setValue(mb / 1024);
-}
-
 void EditVmDialog::browseSharedDir()
 {
     const QString dir = QFileDialog::getExistingDirectory(this, i18n("Select shared folder"), QDir::homePath());

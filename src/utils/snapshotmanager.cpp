@@ -450,11 +450,6 @@ void SnapshotManager::removeDescription(const QString &diskPath, const QString &
     writeSidecar(diskPath, root);
 }
 
-QString SnapshotManager::loadDescription(const QString &diskPath, const QString &snapshotName) const
-{
-    return readSidecar(diskPath).value(snapshotName).toString();
-}
-
 // Private
 
 void SnapshotManager::onQmpEvent(const QString &eventName, const QJsonObject &eventData)

@@ -164,15 +164,6 @@ VirtualNetwork VirtualNetworkManager::network(const QString &name) const
     return {};
 }
 
-QStringList VirtualNetworkManager::networkNames() const
-{
-    QStringList names;
-    names.reserve(m_networks.size());
-    for (const auto &n : m_networks)
-        names << n.name;
-    return names;
-}
-
 // ============================================================================
 // CRUD
 // ============================================================================

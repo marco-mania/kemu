@@ -71,10 +71,6 @@ public:
     // A new listener starts muted: the viewer applies its own setting once
     // the listener is up, and until then nothing should open the microphone.
     void setMuted(bool muted);
-    bool isMuted() const
-    {
-        return m_muted;
-    }
 
     // Valid once connectListener() has returned true. The context is driven
     // by the audio thread - do not dispatch it from anywhere else.
@@ -100,7 +96,6 @@ private:
     GMainContext *m_context = nullptr;
     int m_ourFd = -1;
     int m_socketFd = -1;
-    bool m_muted = true;
 };
 
 // =============================================================================

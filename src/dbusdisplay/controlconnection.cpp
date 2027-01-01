@@ -163,8 +163,6 @@ QemuControlConnection::~QemuControlConnection()
         g_signal_handlers_disconnect_by_data(m_conn, this);
         for (guint id : std::as_const(m_signalIds))
             g_dbus_connection_signal_unsubscribe(m_conn, id);
-        for (guint id : std::as_const(m_objectIds))
-            g_dbus_connection_unregister_object(m_conn, id);
 
         m_dispatch->begin();
         g_main_context_push_thread_default(m_context);
@@ -348,42 +346,5 @@ void QemuControlConnection::unsubscribeSignal(guint id)
     if (id && m_conn) {
         m_signalIds.removeAll(id);
         g_dbus_connection_signal_unsubscribe(m_conn, id);
-    }
-}
-
-guint QemuControlConnection::registerObject(const QString &path,
-                                            const gchar *introspectionXml,
-                                            const GDBusInterfaceVTable *vtable,
-                                            gpointer userData,
-                                            QString *errorMsg)
-{
-    GError *error = nullptr;
-    GDBusNodeInfo *nodeInfo = g_dbus_node_info_new_for_xml(introspectionXml, &error);
-    if (!nodeInfo) {
-        if (errorMsg)
-            *errorMsg = QString::fromUtf8(error->message);
-        g_error_free(error);
-        return 0;
-    }
-    // Bind method dispatch to the bridged m_context, not the global default.
-    g_main_context_push_thread_default(m_context);
-    const guint id = g_dbus_connection_register_object(m_conn, path.toUtf8().constData(), nodeInfo->interfaces[0], vtable, userData, nullptr, &error);
-    g_main_context_pop_thread_default(m_context);
-    g_dbus_node_info_unref(nodeInfo);
-    if (!id) {
-        if (errorMsg)
-            *errorMsg = QString::fromUtf8(error->message);
-        g_error_free(error);
-    } else {
-        m_objectIds.append(id);
-    }
-    return id;
-}
-
-void QemuControlConnection::unregisterObject(guint id)
-{
-    if (id && m_conn) {
-        m_objectIds.removeAll(id);
-        g_dbus_connection_unregister_object(m_conn, id);
     }
 }

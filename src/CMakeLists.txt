@@ -308,7 +308,6 @@ target_sources(
           dbusdisplay/statusindicator.cpp
           dbusdisplay/uniquefd.h
           dbusdisplay/gvariantptr.h
-          dbusdisplay/pcmringbuffer.h
           dbusdisplay/rendernode.cpp
           dbusdisplay/rendernode.h
           dbusdisplay/waylandkeyboardshortcutsinhibit.cpp

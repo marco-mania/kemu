@@ -6150,14 +6150,6 @@ QString MainWindow::selectedVmName() const
     return idx.data(VirtualEnvironmentModel::VmNameRole).toString();
 }
 
-bool MainWindow::isCurrentItemFolder() const
-{
-    const QModelIndex idx = veTreeView->currentIndex();
-    if (!idx.isValid())
-        return false;
-    return idx.data(VirtualEnvironmentModel::ItemTypeRole).toInt() == VirtualEnvironmentModel::Folder;
-}
-
 QMap<QString, QString> MainWindow::loadFolderAssignments() const
 {
     QMap<QString, QString> map;

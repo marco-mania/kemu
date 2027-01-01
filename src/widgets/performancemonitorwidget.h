@@ -44,7 +44,6 @@ public:
 
     double currentUsage(Channel ch) const;
 
-    QVector<double> getHistory(Channel ch) const;
     void setHistory(Channel ch, const QVector<double> &history);
 
     void setActive(bool active);

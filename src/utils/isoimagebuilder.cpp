@@ -299,12 +299,3 @@ bool IsoImageBuilder::write(const QString &isoPath, const QString &volumeId, con
     qCDebug(KEMU) << "IsoImageBuilder: wrote" << isoPath << written << "bytes, volume id" << volumeId;
     return true;
 }
-
-QString IsoImageBuilder::libraryVersion()
-{
-    int major = 0;
-    int minor = 0;
-    int micro = 0;
-    iso_lib_version(&major, &minor, &micro);
-    return u"%1.%2.%3"_s.arg(major).arg(minor).arg(micro);
-}

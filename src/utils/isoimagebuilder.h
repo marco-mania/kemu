@@ -70,7 +70,4 @@ struct Entry {
 /// and fills errorOut on failure.
 bool write(const QString &isoPath, const QString &volumeId, const QList<Entry> &entries, QString &errorOut);
 
-/// Version of the libisofs in use, e.g. "1.5.6".
-[[nodiscard]] QString libraryVersion();
-
 }

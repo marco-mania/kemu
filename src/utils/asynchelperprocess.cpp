@@ -31,58 +31,6 @@ void AsyncHelperProcess::run(QObject *parent, const Options &options, FinishedCa
     helper->start(options);
 }
 
-void AsyncHelperProcess::waitForSocket(QObject *parent, const QString &path, int timeoutMs, int pollIntervalMs, std::function<void(bool)> done)
-{
-    Q_ASSERT(parent);
-    if (!parent) {
-        if (done)
-            done(false);
-        return;
-    }
-
-    auto *holder = new QObject(parent);
-    auto *poll = new QTimer(holder);
-    auto *deadline = new QTimer(holder);
-    deadline->setSingleShot(true);
-
-    // One shared slot rather than a copy per lambda: moving out of it is
-    // what makes the single-fire guarantee hold when both timers race.
-    auto slot = std::make_shared<std::function<void(bool)>>(std::move(done));
-
-    auto fire = [holder, poll, deadline, slot](bool ok) {
-        if (!*slot)
-            return;
-        auto cb = std::move(*slot);
-        *slot = nullptr;
-        // Stop before deleteLater(): deletion is deferred, the timers are
-        // not, so a queued timeout would still be delivered.
-        poll->stop();
-        deadline->stop();
-        holder->deleteLater();
-        cb(ok);
-    };
-
-    QObject::connect(poll, &QTimer::timeout, holder, [path, fire]() {
-        if (QFile::exists(path))
-            fire(true);
-    });
-    QObject::connect(deadline, &QTimer::timeout, holder, [fire]() {
-        fire(false);
-    });
-
-    // Socket may already be there. Deliver through the event loop anyway so
-    // the callback never runs before this function returns.
-    if (QFile::exists(path)) {
-        QTimer::singleShot(0, holder, [fire]() {
-            fire(true);
-        });
-        return;
-    }
-
-    poll->start(pollIntervalMs);
-    deadline->start(timeoutMs);
-}
-
 AsyncHelperProcess::AsyncHelperProcess(QObject *parent)
     : QObject(parent)
 {

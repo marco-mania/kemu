@@ -77,7 +77,6 @@ public:
 
     [[nodiscard]] QList<VirtualNetwork> networks() const;
     [[nodiscard]] VirtualNetwork network(const QString &name) const;
-    [[nodiscard]] QStringList networkNames() const;
 
     bool addNetwork(const VirtualNetwork &net);
     bool removeNetwork(const QString &name);

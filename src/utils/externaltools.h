@@ -12,7 +12,6 @@
 #include <QObject>
 #include <QStandardPaths>
 #include <QString>
-#include <QStringList>
 #include <QTextBrowser>
 
 #include <KConfig>
@@ -99,9 +98,6 @@ public:
      * Used by SettingsDialog to validate user-entered paths before saving.
      */
     [[nodiscard]] static QString probeVersionString(Tool tool, const QString &path);
-
-    // Convenience: list of tools that are configured but NOT available.
-    [[nodiscard]] QStringList missingToolNames() const;
 
     [[nodiscard]] static QList<FeatureGroup> featureGroups();
     [[nodiscard]] QList<FeatureGroup> missingFeatureGroups() const;

@@ -18,9 +18,6 @@ QMPClient::QMPClient(QObject *parent)
     });
     connect(&m_socket, &QLocalSocket::disconnected, this, &QMPClient::disconnected);
 
-    m_screenshotTimer.setTimerType(Qt::CoarseTimer);
-    connect(&m_screenshotTimer, &QTimer::timeout, this, &QMPClient::performScreenshot);
-
     m_cpuSampleClock.start();
     m_blockSampleClock.start();
 
@@ -31,7 +28,6 @@ QMPClient::QMPClient(QObject *parent)
 QMPClient::~QMPClient()
 {
     m_perfTimer.stop();
-    m_screenshotTimer.stop();
     disconnectFromVm();
 }
 
@@ -56,7 +52,6 @@ void QMPClient::connectToVm(int socketFd)
 void QMPClient::disconnectFromVm()
 {
     m_perfTimer.stop();
-    m_screenshotTimer.stop();
     m_lastCpuSamples.clear();
     m_lastBlockSamples.clear();
     m_maxMemoryBytes = 0;
@@ -213,61 +208,6 @@ void QMPClient::sendFileDescriptor(const QString &fdname, int fd, std::function<
 // Screenshot
 // ---------------------------------------------------------------------------
 
-void QMPClient::startScreenshotTimer(const QString &dumpPath, int intervalMs)
-{
-    m_screenshotDumpPath = dumpPath;
-    m_screenshotInFlight = false;
-
-    m_screenshotTimer.start(intervalMs);
-    performScreenshot();
-}
-
-void QMPClient::stopScreenshotTimer()
-{
-    m_screenshotTimer.stop();
-    m_screenshotInFlight = false;
-}
-
-bool QMPClient::isScreenshotTimerActive() const
-{
-    return m_screenshotTimer.isActive();
-}
-
-void QMPClient::requestScreenshot(const QString &dumpPath)
-{
-    if (!isConnected() || m_screenshotInFlight)
-        return;
-
-    m_screenshotInFlight = true;
-
-    QJsonObject args;
-    args.insert(u"filename"_s, dumpPath);
-
-    sendCommand(u"screendump"_s, args, [this, dumpPath](QMPResult result) {
-        m_screenshotInFlight = false;
-
-        if (!result.success) {
-            qCDebug(KEMU) << "screendump failed:" << result.errorMessage;
-            return;
-        }
-
-        const QImage image(dumpPath);
-        if (image.isNull()) {
-            qCDebug(KEMU) << "Failed to load screendump image from" << dumpPath;
-            return;
-        }
-
-        Q_EMIT screenshotCaptured(image);
-    });
-}
-
-void QMPClient::performScreenshot()
-{
-    if (!isConnected())
-        return;
-    requestScreenshot(m_screenshotDumpPath);
-}
-
 // ---------------------------------------------------------------------------
 // CPU usage
 // ---------------------------------------------------------------------------
@@ -295,118 +235,6 @@ QMPClient::ProcCpuSample QMPClient::readProcStat(qint64 tid)
     }
 
     return sample;
-}
-
-void QMPClient::requestCpuUsage(std::function<void(VmCpuUsage)> callback)
-{
-    if (!isConnected()) {
-        if (callback)
-            callback({});
-        return;
-    }
-
-    sendCommand(u"query-cpus-fast"_s, {}, [this, callback](QMPResult result) {
-        VmCpuUsage usage;
-
-        if (!result.success) {
-            qCDebug(KEMU) << "query-cpus-fast failed:" << result.errorMessage;
-            if (callback)
-                callback(usage);
-            return;
-        }
-
-        const QJsonArray cpuArray = result.dataArray;
-        if (cpuArray.isEmpty()) {
-            if (callback)
-                callback(usage);
-            return;
-        }
-
-        const qint64 nowNs = m_cpuSampleClock.nsecsElapsed();
-        const long ticksPerSec = sysconf(_SC_CLK_TCK);
-
-        usage.isValid = true;
-        double totalPercent = 0.0;
-
-        for (const QJsonValue &val : cpuArray) {
-            const QJsonObject cpu = val.toObject();
-            const int cpuIndex = cpu.value(u"cpu-index"_s).toInt();
-            const qint64 tid = cpu.value(u"thread-id"_s).toVariant().toLongLong();
-
-            ProcCpuSample current = readProcStat(tid);
-            current.wallNs = nowNs;
-
-            VCpuUsageInfo info;
-            info.cpuIndex = cpuIndex;
-            info.threadId = tid;
-
-            if (m_lastCpuSamples.contains(tid)) {
-                const ProcCpuSample &prev = m_lastCpuSamples.value(tid);
-                const qint64 dticks = (current.utime + current.stime) - (prev.utime + prev.stime);
-                const double dsecs = static_cast<double>(current.wallNs - prev.wallNs) / 1.0e9;
-
-                if (dsecs > 0.0 && ticksPerSec > 0) {
-                    const double cpuSecs = static_cast<double>(dticks) / ticksPerSec;
-                    info.usagePercent = qBound(0.0, (cpuSecs / dsecs) * 100.0, 100.0);
-                }
-            }
-
-            m_lastCpuSamples.insert(tid, current);
-            usage.vcpus.append(info);
-            totalPercent += info.usagePercent;
-        }
-
-        if (!usage.vcpus.isEmpty())
-            usage.averagePercent = totalPercent / usage.vcpus.size();
-
-        if (callback)
-            callback(usage);
-    });
-}
-
-VmCpuUsage QMPClient::getCpuUsageSync(int timeoutMs)
-{
-    VmCpuUsage finalResult;
-    QEventLoop loop;
-    QTimer timeoutTimer;
-
-    timeoutTimer.setSingleShot(true);
-    connect(&timeoutTimer, &QTimer::timeout, &loop, &QEventLoop::quit);
-
-    requestCpuUsage([&](VmCpuUsage result) {
-        finalResult = result;
-        loop.quit();
-    });
-
-    timeoutTimer.start(timeoutMs);
-    loop.exec();
-
-    if (!timeoutTimer.isActive()) {
-        finalResult.isValid = false;
-    } else {
-        timeoutTimer.stop();
-    }
-
-    return finalResult;
-}
-
-void QMPClient::startCpuUsageTimer()
-{
-    m_cpuUsageInFlight = false;
-    m_lastCpuSamples.clear();
-    m_cpuSampleClock.restart();
-    performCpuUsageSample();
-}
-
-void QMPClient::stopCpuUsageTimer()
-{
-    m_cpuUsageInFlight = false;
-    m_lastCpuSamples.clear();
-}
-
-bool QMPClient::isCpuUsageTimerActive() const
-{
-    return m_perfTimer.isActive();
 }
 
 void QMPClient::performCpuUsageSample()
@@ -473,63 +301,6 @@ void QMPClient::performCpuUsageSample()
 // ---------------------------------------------------------------------------
 // RAM usage (query-balloon)
 // ---------------------------------------------------------------------------
-
-void QMPClient::requestMemoryUsage(std::function<void(VmMemoryUsage)> callback)
-{
-    if (!isConnected()) {
-        if (callback)
-            callback({});
-        return;
-    }
-
-    sendCommand(u"query-balloon"_s, {}, [this, callback](QMPResult result) {
-        VmMemoryUsage usage;
-
-        if (result.success) {
-            usage.actualBytes = result.data.value(u"actual"_s).toVariant().toLongLong();
-
-            if (m_maxMemoryBytes == 0 && usage.actualBytes > 0)
-                m_maxMemoryBytes = usage.actualBytes;
-
-            usage.maxBytes = m_maxMemoryBytes;
-
-            // Only valid if balloon is actively deflated
-            if (usage.maxBytes > 0 && usage.actualBytes < usage.maxBytes) {
-                usage.usagePercent = static_cast<double>(usage.actualBytes) / usage.maxBytes * 100.0;
-                usage.isValid = true;
-            }
-        }
-
-        if (callback)
-            callback(usage);
-    });
-}
-
-VmMemoryUsage QMPClient::getMemoryUsageSync(int timeoutMs)
-{
-    VmMemoryUsage finalResult;
-    QEventLoop loop;
-    QTimer timeoutTimer;
-
-    timeoutTimer.setSingleShot(true);
-    connect(&timeoutTimer, &QTimer::timeout, &loop, &QEventLoop::quit);
-
-    requestMemoryUsage([&](VmMemoryUsage result) {
-        finalResult = result;
-        loop.quit();
-    });
-
-    timeoutTimer.start(timeoutMs);
-    loop.exec();
-
-    if (!timeoutTimer.isActive()) {
-        finalResult.isValid = false;
-    } else {
-        timeoutTimer.stop();
-    }
-
-    return finalResult;
-}
 
 void QMPClient::performMemorySample()
 {
@@ -663,107 +434,6 @@ void QMPClient::readGuestStats()
 // Block I/O stats (query-blockstats)
 // ---------------------------------------------------------------------------
 
-void QMPClient::requestBlockStats(std::function<void(VmBlockStats)> callback)
-{
-    if (!isConnected()) {
-        if (callback)
-            callback({});
-        return;
-    }
-
-    sendCommand(u"query-blockstats"_s, {}, [this, callback](QMPResult result) {
-        VmBlockStats stats;
-
-        if (!result.success) {
-            if (callback)
-                callback(stats);
-            return;
-        }
-
-        const QJsonArray devices = result.dataArray;
-        if (devices.isEmpty()) {
-            if (callback)
-                callback(stats);
-            return;
-        }
-
-        const qint64 nowNs = m_blockSampleClock.nsecsElapsed();
-        stats.isValid = true;
-
-        for (const QJsonValue &val : devices) {
-            const QJsonObject entry = val.toObject();
-            const QString device = entry.value(u"device"_s).toString();
-            const QString node = entry.value(u"node-name"_s).toString();
-            const QJsonObject s = entry.value(u"stats"_s).toObject();
-
-            if (s.isEmpty())
-                continue;
-
-            // Use node-name as key; fall back to device name
-            const QString key = node.isEmpty() ? device : node;
-            if (key.isEmpty())
-                continue;
-
-            BlockDeviceStats ds;
-            ds.device = device;
-            ds.node = node;
-            ds.rdBytes = s.value(u"rd_bytes"_s).toVariant().toLongLong();
-            ds.wrBytes = s.value(u"wr_bytes"_s).toVariant().toLongLong();
-            ds.rdOps = s.value(u"rd_operations"_s).toVariant().toLongLong();
-            ds.wrOps = s.value(u"wr_operations"_s).toVariant().toLongLong();
-
-            if (m_lastBlockSamples.contains(key)) {
-                const BlockIoSnapshot &prev = m_lastBlockSamples.value(key);
-                const double dsecs = static_cast<double>(nowNs - prev.wallNs) / 1.0e9;
-
-                if (dsecs > 0.0) {
-                    ds.rdBytesPerSec = qMax(0.0, static_cast<double>(ds.rdBytes - prev.rdBytes) / dsecs);
-                    ds.wrBytesPerSec = qMax(0.0, static_cast<double>(ds.wrBytes - prev.wrBytes) / dsecs);
-                    ds.rdOpsPerSec = qMax(0.0, static_cast<double>(ds.rdOps - prev.rdOps) / dsecs);
-                    ds.wrOpsPerSec = qMax(0.0, static_cast<double>(ds.wrOps - prev.wrOps) / dsecs);
-                }
-            }
-
-            m_lastBlockSamples.insert(key, {ds.rdBytes, ds.wrBytes, ds.rdOps, ds.wrOps, nowNs});
-
-            stats.devices.append(ds);
-            stats.totalRdBytesPerSec += ds.rdBytesPerSec;
-            stats.totalWrBytesPerSec += ds.wrBytesPerSec;
-            stats.totalRdOpsPerSec += ds.rdOpsPerSec;
-            stats.totalWrOpsPerSec += ds.wrOpsPerSec;
-        }
-
-        if (callback)
-            callback(stats);
-    });
-}
-
-VmBlockStats QMPClient::getBlockStatsSync(int timeoutMs)
-{
-    VmBlockStats finalResult;
-    QEventLoop loop;
-    QTimer timeoutTimer;
-
-    timeoutTimer.setSingleShot(true);
-    connect(&timeoutTimer, &QTimer::timeout, &loop, &QEventLoop::quit);
-
-    requestBlockStats([&](VmBlockStats result) {
-        finalResult = result;
-        loop.quit();
-    });
-
-    timeoutTimer.start(timeoutMs);
-    loop.exec();
-
-    if (!timeoutTimer.isActive()) {
-        finalResult.isValid = false;
-    } else {
-        timeoutTimer.stop();
-    }
-
-    return finalResult;
-}
-
 void QMPClient::performBlockStatsSample()
 {
     if (!isConnected() || m_blockStatsInFlight)
@@ -839,7 +509,6 @@ void QMPClient::performBlockStatsSample()
 void QMPClient::startPerformanceTimer(int intervalMs)
 {
     m_cpuUsageInFlight = false;
-    // m_memoryInFlight = false;
     m_blockStatsInFlight = false;
     m_lastCpuSamples.clear();
     m_lastBlockSamples.clear();
@@ -859,7 +528,6 @@ void QMPClient::stopPerformanceTimer()
 {
     m_perfTimer.stop();
     m_cpuUsageInFlight = false;
-    // m_memoryInFlight = false;
     m_blockStatsInFlight = false;
     m_lastCpuSamples.clear();
     m_lastBlockSamples.clear();
@@ -1006,7 +674,6 @@ void QMPClient::failPendingRequests(const QString &reason)
             callback({false, reason, {}, QJsonArray()});
     }
 
-    m_screenshotInFlight = false;
     m_cpuUsageInFlight = false;
     m_blockStatsInFlight = false;
     m_memorySampleState = MemorySampleState::Idle;

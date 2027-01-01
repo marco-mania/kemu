@@ -181,13 +181,6 @@ QString ImageDatabase::displayName(const QString &id) const
     return id;
 }
 
-QList<ReleaseInfo> ImageDatabase::releasesFor(const QString &tplId) const
-{
-    if (auto *d = findById(tplId))
-        return d->releases;
-    return {};
-}
-
 QList<CloudImageInfo> ImageDatabase::cloudImagesFor(const QString &tplId, const QString &version, bool allArchitectures) const
 {
     auto *d = findById(tplId);
@@ -220,18 +213,6 @@ VMConfig ImageDatabase::defaultsFor(const QString &tplId) const
 VMConfig ImageDatabase::globalDefaults() const
 {
     return m_globalDefaults;
-}
-
-bool ImageDatabase::hasCloudImages(const QString &tplId) const
-{
-    auto *d = findById(tplId);
-    if (!d)
-        return false;
-    for (const auto &r : d->releases) {
-        if (!r.cloudImages.isEmpty())
-            return true;
-    }
-    return false;
 }
 
 int ImageDatabase::minDiskGbFor(const QString &tplId, const QString &version) const

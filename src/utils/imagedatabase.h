@@ -88,12 +88,10 @@ public:
     [[nodiscard]] const TemplateInfo *findById(const QString &id) const;
     [[nodiscard]] QString displayName(const QString &id) const;
 
-    [[nodiscard]] QList<ReleaseInfo> releasesFor(const QString &tplId) const;
     [[nodiscard]] QList<CloudImageInfo> cloudImagesFor(const QString &tplId, const QString &version, bool allArchitectures = false) const;
 
     [[nodiscard]] VMConfig defaultsFor(const QString &tplId) const;
     [[nodiscard]] VMConfig globalDefaults() const;
-    [[nodiscard]] bool hasCloudImages(const QString &tplId) const;
     [[nodiscard]] int minDiskGbFor(const QString &tplId, const QString &version) const;
 
     [[nodiscard]] static QString hostArch();

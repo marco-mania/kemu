@@ -74,10 +74,6 @@ public:
     // Muting: If muted, Write() data is discarded
     // (QEMU is not blocked, but nothing is played).
     void setMuted(bool muted);
-    bool isMuted() const
-    {
-        return m_muted;
-    }
 
     // Valid once connectListener() has returned true. The context is driven
     // by the audio thread - do not dispatch it from anywhere else.
@@ -103,7 +99,6 @@ private:
     GMainContext *m_context = nullptr;
     int m_ourFd = -1;
     int m_socketFd = -1;
-    bool m_muted = false;
 };
 
 // =============================================================================
