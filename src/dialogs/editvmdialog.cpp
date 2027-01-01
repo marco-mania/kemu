@@ -21,6 +21,7 @@
 #include "utils/vmconfig.h"
 #include "widgets/contextualhelp.h"
 #include "widgets/inlinemessage.h"
+#include "widgets/wrappedlabel.h"
 
 #include <KContextualHelpButton>
 #include <KMessageBox>
@@ -231,8 +232,7 @@ QWidget *withSizeMenu(QSpinBox *spin, QToolButton **button)
 // Settings.
 QLabel *createDescription()
 {
-    auto *label = new QLabel();
-    label->setWordWrap(true);
+    auto *label = new WrappedLabel();
     label->setTextFormat(Qt::PlainText);
     label->setFont(QFontDatabase::systemFont(QFontDatabase::SmallestReadableFont));
     // Secondary information, and setForegroundRole() follows colour scheme
@@ -758,7 +758,7 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
     monitorCountLabel = qobject_cast<QLabel *>(graphicsLayout->labelForField(monitorCountSpin));
 
     monitorMessage = createInlineMessage(KMessageWidget::Information);
-    graphicsLayout->addRow({}, monitorMessage);
+    graphicsLayout->addRow(monitorMessage);
 
     hwLeftColumn->addWidget(graphicsGroup);
 

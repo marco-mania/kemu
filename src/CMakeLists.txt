@@ -264,6 +264,7 @@ target_sources(
           widgets/inlinemessage.h
           widgets/ramspinbox.h
           widgets/steppedspinbox.h
+          widgets/wrappedlabel.h
           dbusdisplay/dbusviewerwindow.cpp
           dbusdisplay/dbusviewerwindow.h
           dbusdisplay/dbusviewersubwindow.cpp
