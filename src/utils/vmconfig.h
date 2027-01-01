@@ -1019,6 +1019,9 @@ public:
     // --- JSON Serialization ---
     [[nodiscard]] QJsonObject toJson() const;
     static VMConfig fromJson(const QJsonObject &json);
+    // Writes config.json into the VM folder @p dir. If that fails, the file
+    // stays as it was.
+    [[nodiscard]] bool save(const QDir &dir, QString *error = nullptr) const;
 
     void normalizePaths(const QDir &baseDir);
 

@@ -13,8 +13,10 @@
 #include <QCoreApplication>
 #include <QFile>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QPainter>
 #include <QPixmap>
+#include <QSaveFile>
 #include <QStandardPaths>
 #include <QSysInfo>
 #include <QThread>
@@ -1747,6 +1749,17 @@ QPair<VMSpecs::OsFamily, QString> VMConfig::guessOSFromText(const QString &strin
     if (found)
         *found = false;
     return {VMSpecs::OsFamily::Other, {}};
+}
+
+bool VMConfig::save(const QDir &dir, QString *error) const
+{
+    const QByteArray data = QJsonDocument(toJson()).toJson(QJsonDocument::Indented);
+    QSaveFile file(dir.filePath(KEMUConst::VMConfigFileName));
+    if (file.open(QIODevice::WriteOnly) && file.write(data) == data.size() && file.commit())
+        return true;
+    if (error)
+        *error = file.errorString();
+    return false;
 }
 
 QJsonObject VMConfig::toJson() const

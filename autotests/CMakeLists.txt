@@ -239,6 +239,18 @@ ecm_qt_declare_logging_category(qemucommandbuildertest
                                 IDENTIFIER "KEMU"
                                 CATEGORY_NAME "org.kde.kemu")
 
+# The files of a VM's configuration, also when they cannot be written.
+ecm_add_test(vmconfigfilestest.cpp
+             ${KEMU_VMCONFIG_SOURCES}
+             TEST_NAME vmconfigfilestest
+             LINK_LIBRARIES Qt6::Core Qt6::Gui Qt6::Widgets Qt6::DBus Qt6::Test
+                            KF6::CoreAddons KF6::I18n KF6::ConfigCore)
+target_include_directories(vmconfigfilestest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
+ecm_qt_declare_logging_category(vmconfigfilestest
+                                HEADER "kemu_debug.h"
+                                IDENTIFIER "KEMU"
+                                CATEGORY_NAME "org.kde.kemu")
+
 # VM names and entry paths taken from imported archives.
 ecm_add_test(archivepathstest.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/archivepaths.cpp

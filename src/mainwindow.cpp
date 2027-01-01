@@ -2285,12 +2285,16 @@ void MainWindow::openSettingsPage(SettingsDialog::Page page, const QString &temp
 
 void MainWindow::saveVmConfig(const QString &vmPath, const VMConfig &config)
 {
-    const QJsonDocument doc(config.toJson());
-    QFile file(vmPath + u"/"_s + KEMUConst::VMConfigFileName);
-    if (file.open(QIODevice::WriteOnly)) {
-        file.write(doc.toJson(QJsonDocument::Indented));
-    } else {
-        qCWarning(KEMU) << "Failed to write config.json:" << file.errorString();
+    QString error;
+    if (!config.save(QDir(vmPath), &error)) {
+        qCWarning(KEMU) << "Failed to write config.json:" << error;
+        // Queued: the callers do not expect an event loop in here.
+        QMetaObject::invokeMethod(
+            this,
+            [this, name = config.name(), error] {
+                KMessageBox::error(dialogParentFor(name), i18n("The configuration of VM '%1' could not be saved: %2", name, error), i18n("Saving Failed"));
+            },
+            Qt::QueuedConnection);
     }
 
     if (!config.saveCustomIcon(vmPath)) {
@@ -2331,7 +2335,10 @@ VMConfig MainWindow::loadVmConfig(const QString &vmPath) const
         return {};
     }
 
-    VMConfig config = VMConfig::fromJson(QJsonDocument::fromJson(file.readAll()).object());
+    QJsonParseError error;
+    VMConfig config = VMConfig::fromJson(QJsonDocument::fromJson(file.readAll(), &error).object());
+    if (error.error != QJsonParseError::NoError)
+        qCWarning(KEMU) << "Failed to parse" << file.fileName() << error.errorString();
     config.normalizePaths(QDir(vmPath));
 
     if (config.iconSource() == VMConfig::IconSource::Custom) {
@@ -2356,7 +2363,8 @@ void MainWindow::loadVmList()
     QStringList macs = veModel->usedMacAddresses();
     for (const QString &name : veModel->vmNames()) {
         VmEntry *e = veModel->entryByName(name);
-        if (!e)
+        // Without a name, config.json could not be read: do not overwrite it.
+        if (!e || e->config.name().isEmpty())
             continue;
         if (e->config.networkCard() == VMSpecs::NetworkCard::None || !e->config.macAddress().isEmpty())
             continue;
