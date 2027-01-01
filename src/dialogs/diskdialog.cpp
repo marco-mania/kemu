@@ -30,19 +30,6 @@
 
 namespace
 {
-KMessageWidget *inlineMessage(KMessageWidget::MessageType type, QWidget *parent)
-{
-    // As in the VM settings: no close button, it goes when its reason does.
-    auto *message = new KMessageWidget(parent);
-    InlineMessage::setType(message, type);
-    message->setCloseButtonVisible(false);
-    message->setWordWrap(true);
-    message->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    message->setMinimumWidth(0);
-    message->hide();
-    return message;
-}
-
 void showMessage(KMessageWidget *message, bool visible)
 {
     if (visible && (message->isHidden() || message->isHideAnimationRunning()))
@@ -63,11 +50,11 @@ DiskDialog::DiskDialog(Mode mode, VMSpecs::MachineType machineType, QWidget *par
     auto *layout = new QVBoxLayout(this);
 
     // On top of the form entries, as the KDE HIG places inline messages.
-    m_interfaceHint = inlineMessage(KMessageWidget::Information, this);
+    m_interfaceHint = InlineMessage::create(KMessageWidget::Information, this);
     layout->addWidget(m_interfaceHint);
     if (mode == Mode::Add) {
         // Only while an image is chosen.
-        m_sourceHint = inlineMessage(KMessageWidget::Information, this);
+        m_sourceHint = InlineMessage::create(KMessageWidget::Information, this);
         m_sourceHint->setText(i18n("The image is copied into the VM folder and converted to qcow2. The original file is not changed."));
         layout->addWidget(m_sourceHint);
     }

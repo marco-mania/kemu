@@ -124,16 +124,8 @@ void NewVmDialog::buildUi()
     nameEdit->setClearButtonEnabled(true);
     nameLayout->addRow(i18n("Name:"), nameEdit);
 
-    errorMessage = new KMessageWidget(this);
-    InlineMessage::setType(errorMessage, KMessageWidget::Error);
-    errorMessage->setCloseButtonVisible(false);
-    errorMessage->setWordWrap(true);
+    errorMessage = InlineMessage::create(KMessageWidget::Error, this);
     errorMessage->setFocusPolicy(Qt::NoFocus);
-    auto messagePolicy = errorMessage->sizePolicy();
-    messagePolicy.setHorizontalPolicy(QSizePolicy::Ignored);
-    errorMessage->setSizePolicy(messagePolicy);
-    errorMessage->setMinimumWidth(0);
-    errorMessage->hide();
     connect(errorMessage, &KMessageWidget::hideAnimationFinished, this, [this]() {
         if (!errorMessage->isHidden())
             return;
@@ -167,14 +159,8 @@ void NewVmDialog::buildUi()
     osCombo->completer()->setCompletionMode(QCompleter::PopupCompletion);
     mainLayout->addWidget(osCombo);
 
-    noTemplatesMessage = new KMessageWidget();
-    noTemplatesMessage->setMessageType(KMessageWidget::Information);
-    noTemplatesMessage->setCloseButtonVisible(false);
-    noTemplatesMessage->setWordWrap(true);
+    noTemplatesMessage = InlineMessage::create(KMessageWidget::Information);
     noTemplatesMessage->setFocusPolicy(Qt::NoFocus);
-    noTemplatesMessage->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    noTemplatesMessage->setMinimumWidth(0);
-    noTemplatesMessage->hide();
     mainLayout->addWidget(noTemplatesMessage);
 
     auto *sourceLayout = new QVBoxLayout();
@@ -206,14 +192,8 @@ void NewVmDialog::buildUi()
     deployLayout->addWidget(cloudInitButton, 0, Qt::AlignTop);
     cloudOptionsLayout->addLayout(deployLayout);
 
-    deployWarningMessage = new KMessageWidget();
-    InlineMessage::setType(deployWarningMessage, KMessageWidget::Warning);
-    deployWarningMessage->setCloseButtonVisible(false);
-    deployWarningMessage->setWordWrap(true);
+    deployWarningMessage = InlineMessage::create(KMessageWidget::Warning);
     deployWarningMessage->setFocusPolicy(Qt::NoFocus);
-    deployWarningMessage->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    deployWarningMessage->setMinimumWidth(0);
-    deployWarningMessage->hide();
     cloudOptionsLayout->addWidget(deployWarningMessage);
 
     sourceLayout->addWidget(cloudOptions);

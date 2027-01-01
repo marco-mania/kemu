@@ -84,10 +84,7 @@ SnapshotDialog::SnapshotDialog(const QString &vmName, const QStringList &diskPat
     btnLayout->addWidget(m_closeBtn);
 
     // Above the content, where KDE applications show inline messages.
-    m_hint = new KMessageWidget(this);
-    m_hint->setWordWrap(true);
-    m_hint->setCloseButtonVisible(false);
-    m_hint->hide();
+    m_hint = InlineMessage::create(KMessageWidget::Information, this);
     mainLayout->insertWidget(0, m_hint);
 
     mainLayout->addLayout(btnLayout);

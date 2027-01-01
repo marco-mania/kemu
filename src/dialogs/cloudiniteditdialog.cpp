@@ -146,16 +146,8 @@ CloudInitEditDialog::CloudInitEditDialog(Mode mode,
     splitter->addWidget(placeholderBox);
     splitter->setStretchFactor(0, 1);
 
-    m_error = new KMessageWidget(this);
-    InlineMessage::setType(m_error, KMessageWidget::Error);
-    m_error->setCloseButtonVisible(false);
-    m_error->setWordWrap(true);
-    m_error->hide();
-    m_warning = new KMessageWidget(this);
-    InlineMessage::setType(m_warning, KMessageWidget::Warning);
-    m_warning->setCloseButtonVisible(false);
-    m_warning->setWordWrap(true);
-    m_warning->hide();
+    m_error = InlineMessage::create(KMessageWidget::Error, this);
+    m_warning = InlineMessage::create(KMessageWidget::Warning, this);
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel, this);
     m_saveButton = buttons->button(QDialogButtonBox::Save);

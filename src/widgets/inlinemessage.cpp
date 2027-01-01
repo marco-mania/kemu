@@ -30,6 +30,18 @@ QIcon iconFor(KMessageWidget::MessageType type, const QStyle *style)
 }
 }
 
+KMessageWidget *InlineMessage::create(KMessageWidget::MessageType type, QWidget *parent)
+{
+    auto *message = new KMessageWidget(parent);
+    setType(message, type);
+    message->setCloseButtonVisible(false);
+    message->setWordWrap(true);
+    message->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    message->setMinimumWidth(0);
+    message->hide();
+    return message;
+}
+
 void InlineMessage::setType(KMessageWidget *message, KMessageWidget::MessageType type)
 {
     // Some messages change their type with their text; the same icon again

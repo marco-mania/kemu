@@ -465,10 +465,8 @@ QWidget *SettingsDialog::createCapabilitiesTab()
     headerRow->addWidget(checkButton, 0, Qt::AlignTop);
     layout->addLayout(headerRow);
 
-    m_capabilityWarning = new KMessageWidget(i18n("KEMU could not determine what this QEMU provides, so it offers every feature."));
-    InlineMessage::setType(m_capabilityWarning, KMessageWidget::Warning);
-    m_capabilityWarning->setWordWrap(true);
-    m_capabilityWarning->setCloseButtonVisible(false);
+    m_capabilityWarning = InlineMessage::create(KMessageWidget::Warning);
+    m_capabilityWarning->setText(i18n("KEMU could not determine what this QEMU provides, so it offers every feature."));
     layout->addWidget(m_capabilityWarning);
 
     m_capabilityList = new StatusList;
@@ -1154,13 +1152,7 @@ static bool showNetworkForm(QWidget *parent, VirtualNetwork &net, const QString 
     form->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
     form->setSizeConstraint(QLayout::SetFixedSize);
 
-    auto *errorMessage = new KMessageWidget(&dlg);
-    InlineMessage::setType(errorMessage, KMessageWidget::Error);
-    errorMessage->setCloseButtonVisible(false);
-    errorMessage->setWordWrap(true);
-    errorMessage->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    errorMessage->setMinimumWidth(0);
-    errorMessage->hide();
+    auto *errorMessage = InlineMessage::create(KMessageWidget::Error, &dlg);
     form->addRow(errorMessage);
 
     const QList<VirtualNetwork> existingNetworks = manager ? manager->networks() : QList<VirtualNetwork>();

@@ -142,18 +142,6 @@ void makeReadOnly(QWidget *widget)
         makeReadOnly(child);
 }
 
-KMessageWidget *createInlineMessage(KMessageWidget::MessageType type)
-{
-    auto *message = new KMessageWidget();
-    InlineMessage::setType(message, type);
-    message->setCloseButtonVisible(false);
-    message->setWordWrap(true);
-    message->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    message->setMinimumWidth(0);
-    message->hide();
-    return message;
-}
-
 void updateInlineMessage(KMessageWidget *message, const QString &text, KMessageWidget::MessageType type)
 {
     if (!message)
@@ -362,7 +350,7 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
 
     topFormLayout->addRow(i18n("Name:"), nameEdit);
 
-    nameWarningMessage = createInlineMessage(KMessageWidget::Error);
+    nameWarningMessage = InlineMessage::create(KMessageWidget::Error);
     topFormLayout->addRow({}, nameWarningMessage);
 
     commentEdit = new QPlainTextEdit();
@@ -444,7 +432,7 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
     shareLayout->addWidget(sharedPathEdit);
     shareLayout->addWidget(btnBrowseShare);
     genLayout->addRow(i18n("Shared folder (VirtFS):"), shareLayout);
-    shareToolWarning = createInlineMessage(KMessageWidget::Warning);
+    shareToolWarning = InlineMessage::create(KMessageWidget::Warning);
     genLayout->addRow({}, shareToolWarning);
 
     sharedNameEdit = new QLineEdit();
@@ -564,7 +552,7 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
     tpmCheck = new QCheckBox(i18n("Emulate TPM 2.0 (swtpm)"));
     tpmCheck->setToolTip(i18n("Required for Windows 11. Uses swtpm as software TPM emulator."));
     bootLayout->addWidget(tpmCheck);
-    tpmToolWarning = createInlineMessage(KMessageWidget::Warning);
+    tpmToolWarning = InlineMessage::create(KMessageWidget::Warning);
     bootLayout->addWidget(tpmToolWarning);
     sysLayout->addRow(i18n("Boot and security:"), bootLayout);
 
@@ -646,7 +634,7 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
     diskButtonsLayout->addStretch();
     extraDisksLayout->addLayout(diskButtonsLayout);
 
-    storageWarningMessage = createInlineMessage(KMessageWidget::Error);
+    storageWarningMessage = InlineMessage::create(KMessageWidget::Error);
     extraDisksLayout->addWidget(storageWarningMessage);
 
     storageLayout->addRow(extraDisksWidget);
@@ -707,7 +695,7 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
     graphicsLayout->addRow(i18n("Monitors:"), monitorCountSpin);
     monitorCountLabel = qobject_cast<QLabel *>(graphicsLayout->labelForField(monitorCountSpin));
 
-    monitorMessage = createInlineMessage(KMessageWidget::Information);
+    monitorMessage = InlineMessage::create(KMessageWidget::Information);
     graphicsLayout->addRow(monitorMessage);
 
     hwLeftColumn->addWidget(graphicsGroup);
@@ -775,7 +763,7 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
     hwLeftColumn->addWidget(accel3dGroup);
 
     // Below the group box so it stays legible even while 3D is disabled.
-    gpuMessage = createInlineMessage(KMessageWidget::Information);
+    gpuMessage = InlineMessage::create(KMessageWidget::Information);
     hwLeftColumn->addWidget(gpuMessage);
 
     // Input and USB: mouse and keyboard depend on the USB controller.
@@ -882,7 +870,7 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
 
     netFormLayout->addRow(i18n("MAC address:"), macLayout);
 
-    macWarningMessage = createInlineMessage(KMessageWidget::Error);
+    macWarningMessage = InlineMessage::create(KMessageWidget::Error);
     netFormLayout->addRow({}, macWarningMessage);
 
     netMainLayout->addLayout(netFormLayout);
@@ -925,7 +913,7 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
     hostnameEdit->setToolTip(i18n("DNS hostname of this VM inside the virtual network (<hostname>.<DNS domain of the network>)"));
     vdeLayout->addRow(i18n("Hostname:"), hostnameEdit);
 
-    hostnameWarningMessage = createInlineMessage(KMessageWidget::Error);
+    hostnameWarningMessage = InlineMessage::create(KMessageWidget::Error);
     vdeLayout->addRow({}, hostnameWarningMessage);
 
     netMainLayout->addWidget(vdeGroup);
@@ -960,7 +948,7 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
     identityLayout->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
 
     // On top of all fields it is about: -uuid ends up in the SMBIOS as well.
-    auto *identityHint = createInlineMessage(KMessageWidget::Information);
+    auto *identityHint = InlineMessage::create(KMessageWidget::Information);
     identityHint->setText(i18n(
         "These values define the guest's hardware identity; modifying them on an existing setup may trigger Windows reactivation or break software licenses."));
     identityHint->show();
@@ -979,7 +967,7 @@ EditVmDialog::EditVmDialog(Mode mode, QWidget *parent)
     uuidLayout->addWidget(regenerateUuidButton);
     identityLayout->addRow(i18n("UUID:"), uuidLayout);
 
-    uuidWarningMessage = createInlineMessage(KMessageWidget::Error);
+    uuidWarningMessage = InlineMessage::create(KMessageWidget::Error);
     identityLayout->addRow({}, uuidWarningMessage);
 
     const QList<std::pair<QString SmbiosSystemInfo::*, QString>> smbiosLabels = {
@@ -1473,7 +1461,7 @@ void EditVmDialog::setReadOnly(bool readOnly, bool frozen)
     }
 
     // Says at once that nothing here can be changed, and why.
-    auto *notice = createInlineMessage(KMessageWidget::Information);
+    auto *notice = InlineMessage::create(KMessageWidget::Information);
     notice->setIcon(QIcon::fromTheme(u"object-locked"_s));
     notice->setText(frozen ? i18n("Linked clones are based on the disks of this virtual machine, so its settings are locked.")
                            : i18n("This virtual machine is running, so its settings are locked."));

@@ -54,11 +54,7 @@ TemplateEditDialog::TemplateEditDialog(Mode mode, const QJsonObject &tpl, const 
     m_editor->setTabStopDistance(4 * m_editor->fontMetrics().horizontalAdvance(u' '));
     m_editor->setPlainText(QString::fromUtf8(QJsonDocument(tpl).toJson(QJsonDocument::Indented)));
 
-    m_message = new KMessageWidget(this);
-    InlineMessage::setType(m_message, KMessageWidget::Error);
-    m_message->setCloseButtonVisible(false);
-    m_message->setWordWrap(true);
-    m_message->hide();
+    m_message = InlineMessage::create(KMessageWidget::Error, this);
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel, this);
     m_saveButton = buttons->button(QDialogButtonBox::Save);

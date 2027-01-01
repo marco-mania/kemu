@@ -16,6 +16,9 @@
  */
 namespace InlineMessage
 {
+// A message that stays as long as its reason, so without a close button, and
+// hidden until there is one. It wraps its text instead of widening the dialog.
+[[nodiscard]] KMessageWidget *create(KMessageWidget::MessageType type, QWidget *parent = nullptr);
 // Sets the type of @p message and the icon that goes with it.
 void setType(KMessageWidget *message, KMessageWidget::MessageType type);
 }

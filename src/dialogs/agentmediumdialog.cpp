@@ -46,10 +46,9 @@ AgentMediumDialog::AgentMediumDialog(const QString &vmName, const QString &mediu
                                                "--allow-downgrade to the command to install the older one.",
                                                guestVersion,
                                                mediumVersion);
-        auto *warning = new KMessageWidget(text, this);
-        InlineMessage::setType(warning, KMessageWidget::Warning);
-        warning->setCloseButtonVisible(false);
-        warning->setWordWrap(true);
+        auto *warning = InlineMessage::create(KMessageWidget::Warning, this);
+        warning->setText(text);
+        warning->show();
         layout->addWidget(warning);
     }
     layout->addWidget(intro);
@@ -73,12 +72,9 @@ AgentMediumDialog::AgentMediumDialog(const QString &vmName, const QString &mediu
     }
 
     // Always there, so the dialog looks the same every time.
-    auto *hint = new KMessageWidget(i18n("The guest shares the clipboard of the host only once kemu-agent runs there. Until then, type the command "
-                                         "in the guest."),
-                                    this);
-    InlineMessage::setType(hint, KMessageWidget::Information);
-    hint->setCloseButtonVisible(false);
-    hint->setWordWrap(true);
+    auto *hint = InlineMessage::create(KMessageWidget::Information, this);
+    hint->setText(i18n("The guest shares the clipboard of the host only once kemu-agent runs there. Until then, type the command in the guest."));
+    hint->show();
     layout->addWidget(hint);
 
     auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, this);
