@@ -793,13 +793,10 @@ void DbusViewerWindow::updateStatusBar()
     }
 
     // Removable media
-    m_indCdrom->setVisible(m_hasCdDrive);
-    if (m_hasCdDrive) {
-        if (m_hasIso) {
-            m_indCdrom->setStatus(StatusIndicator::Active, i18nc("@info:tooltip", "CD/DVD: %1", m_isoName));
-        } else {
-            m_indCdrom->setStatus(StatusIndicator::Inactive, i18nc("@info:tooltip", "CD/DVD drive empty - click to insert an image"));
-        }
+    if (m_hasIso) {
+        m_indCdrom->setStatus(StatusIndicator::Active, i18nc("@info:tooltip", "CD/DVD: %1", m_isoName));
+    } else {
+        m_indCdrom->setStatus(StatusIndicator::Inactive, i18nc("@info:tooltip", "CD/DVD drive empty - click to insert an image"));
     }
 
     m_indFloppy->setVisible(m_hasFloppyDrive);
@@ -1841,10 +1838,10 @@ void DbusViewerWindow::setMediaState(bool hasIso, const QString &isoName, bool h
     updateStatusBar();
 }
 
-void DbusViewerWindow::setDriveAvailability(bool hasCdDrive, bool hasFloppyDrive)
+void DbusViewerWindow::setHasFloppyDrive(bool hasDrive)
 {
-    m_hasCdDrive = hasCdDrive;
-    m_hasFloppyDrive = hasFloppyDrive;
+    m_hasFloppyDrive = hasDrive;
+    m_floppyMenu->menuAction()->setVisible(hasDrive);
     updateStatusBar();
 }
 

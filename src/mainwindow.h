@@ -199,6 +199,7 @@ private:
     bool changeMedium(const QString &vmName, const MediumCommand &command, const std::function<void(VMConfig &)> &change);
     void pushMediaStateToViewer(const QString &vmName);
     void pushNetworkStateToViewer(const QString &vmName);
+    void pushUsbStateToViewer(const QString &vmName);
     void pushGuestAgentStateToViewer(const QString &vmName);
     void pushGraphicsStateToViewer(const QString &vmName);
 

@@ -140,9 +140,9 @@ public:
     // Called by MainWindow on viewer creation and after every media change.
     void setMediaState(bool hasIso, const QString &isoName, bool hasFloppy, const QString &floppyName);
 
-    // Which removable drives the VM actually has. Indicators for absent
-    // drives are hidden instead of showing an "empty" state.
-    void setDriveAvailability(bool hasCdDrive, bool hasFloppyDrive);
+    // Whether the VM has a floppy drive (every VM has a CD/DVD drive). Without
+    // one, its menu and indicator are hidden. Call once, before show().
+    void setHasFloppyDrive(bool hasDrive);
 
     // Describe the VM's NIC. Empty label = no network card (action hidden).
     // Call once after construction, like setMediaState().
@@ -368,7 +368,6 @@ private:
 
     bool m_hasIso = false;
     bool m_hasFloppy = false;
-    bool m_hasCdDrive = true;
     bool m_hasFloppyDrive = true;
     QString m_isoName;
     QString m_floppyName;

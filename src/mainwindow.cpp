@@ -800,6 +800,7 @@ void MainWindow::finishDbusViewer(const QString &vmName, QemuControlConnection *
             new DbusViewerWindow(state.displayListener, ctrl, consolePath, state.audioOut, state.audioIn, false, false, hasUsbController, viewerPrefs, nullptr);
         state.window->displayWidget()->setMultiheadMouseMapping(state.mouseMapping, 0);
         state.window->displayWidget()->setCursorPositionIsImageOrigin(cfgEntry && cfgEntry->config.gpuType() == VMSpecs::GpuType::Virtio);
+        state.window->setHasFloppyDrive(cfgEntry && cfgEntry->config.machineType() != VMSpecs::MachineType::Q35);
         state.window->setGuestResizeSupported(cfgEntry && cfgEntry->config.gpuType() == VMSpecs::GpuType::Virtio);
         if (cfgEntry && cfgEntry->startedAt.secsTo(QDateTime::currentDateTime()) < 60)
             state.window->guestRestarted();
@@ -1007,6 +1008,7 @@ void MainWindow::finishDbusViewer(const QString &vmName, QemuControlConnection *
 
         pushMediaStateToViewer(vmName);
         pushNetworkStateToViewer(vmName);
+        pushUsbStateToViewer(vmName);
         pushGuestAgentStateToViewer(vmName);
         pushGraphicsStateToViewer(vmName);
         pushHostShutdownStateToViewer(vmName);
@@ -3252,6 +3254,14 @@ void MainWindow::pushNetworkStateToViewer(const QString &vmName)
     win->setNetworkState(label, loadViewerPrefs(vmName).networkLinkUp);
 }
 
+void MainWindow::pushUsbStateToViewer(const QString &vmName)
+{
+    auto *win = m_runtimeManager->viewerWindow(vmName);
+    const VmEntry *entry = veModel->entryByName(vmName);
+    if (win && entry)
+        win->setUsbState(static_cast<int>(entry->attachedUsb.size()));
+}
+
 void MainWindow::shrinkDisk()
 {
     if (currentConfig.name().isEmpty())
@@ -4597,6 +4607,7 @@ void MainWindow::onUsbActionTriggered()
         if (r.success) {
             if (entry)
                 entry->attachedUsb.insert(busKey, qemuId);
+            pushUsbStateToViewer(vmName);
         } else {
             if (action)
                 action->setChecked(false);
@@ -4623,6 +4634,7 @@ void MainWindow::onUsbActionTriggered()
         if (r.success) {
             if (entry)
                 entry->attachedUsb.remove(busKey);
+            pushUsbStateToViewer(vmName);
         } else {
             if (action)
                 action->setChecked(true);
