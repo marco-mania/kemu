@@ -265,8 +265,11 @@ VirtualNetwork NetworkDialog::network() const
 
 void NetworkDialog::leave(const QList<Field> &fields)
 {
-    for (const Field field : fields)
-        m_left.insert(field);
+    for (const Field field : fields) {
+        // Without an entry, the first one is still to come.
+        if (field != Field::PortForwards || !textOf(m_portForwardsEdit).isEmpty())
+            m_left.insert(field);
+    }
     refresh();
 }
 

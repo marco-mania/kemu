@@ -318,6 +318,29 @@ private Q_SLOTS:
         QVERIFY(message(dialog).contains(u"name is required"_s));
     }
 
+    // Ticking the box makes room for entries; they are not wrong before they are finished.
+    void waitsForFirstPortForward()
+    {
+        NetworkDialog dialog(NetworkDialog::Mode::Edit, lab(), {lab()});
+        dialog.show();
+        dialog.activateWindow();
+        check(dialog, u"Enable port forwarding"_s)->click();
+        QLineEdit *forwards = edit(dialog, u"Port forwards:"_s);
+        forwards->setFocus();
+        QTRY_VERIFY(forwards->hasFocus());
+        QTest::keyClicks(forwards, u"tcp/80"_s);
+        QVERIFY(!isAcceptable(dialog));
+        QCOMPARE(message(dialog), QString());
+        edit(dialog, u"Name:"_s)->setFocus();
+        QVERIFY(message(dialog).contains(u"port forwarding"_s));
+
+        // What is there when the box is ticked counts at once.
+        check(dialog, u"Enable port forwarding"_s)->click();
+        QCOMPARE(message(dialog), QString());
+        check(dialog, u"Enable port forwarding"_s)->click();
+        QVERIFY(message(dialog).contains(u"port forwarding"_s));
+    }
+
     void canGoAwayWhileShown()
     {
         auto dialog = std::make_unique<NetworkDialog>(NetworkDialog::Mode::Add, VirtualNetwork{}, QList{lab()});
