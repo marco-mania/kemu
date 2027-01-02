@@ -145,6 +145,8 @@ target_sources(
           utils/dnsserver.h
           utils/gatewayresponder.cpp
           utils/gatewayresponder.h
+          utils/ipv4frames.cpp
+          utils/ipv4frames.h
           utils/slirpuplink.cpp
           utils/slirpuplink.h
           utils/usermodenetwork.cpp

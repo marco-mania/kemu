@@ -46,7 +46,7 @@ project_targets() {
 project_sources() {
     case $1 in
     wireformat) echo "$root/agent/common/wireformat.cpp" ;;
-    network) echo "$root/src/utils/dhcpserver.cpp $root/src/utils/dnsserver.cpp $root/src/utils/gatewayresponder.cpp" ;;
+    network) echo "$root/src/utils/dhcpserver.cpp $root/src/utils/dnsserver.cpp $root/src/utils/gatewayresponder.cpp $root/src/utils/ipv4frames.cpp" ;;
     ovf) echo "$root/src/utils/ovfparser.cpp" ;;
     esac
 }

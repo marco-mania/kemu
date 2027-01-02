@@ -69,8 +69,6 @@ private:
         qint64 expiresAtMs = 0;
     };
 
-    void answerArp(const QByteArray &frame);
-
     quint32 allocateLease(const QByteArray &clientMac, quint32 requestedIp);
     void releaseLease(const QByteArray &clientMac, quint32 ip);
     void sendReply(quint8 msgType, const QByteArray &clientMac, quint32 xid, quint32 yiaddr, quint16 flags);

@@ -376,9 +376,17 @@ ecm_qt_declare_logging_category(virtualswitchtest
                                 IDENTIFIER "KEMU"
                                 CATEGORY_NAME "org.kde.kemu")
 
+# The frames the services of virtual networks receive and send.
+ecm_add_test(ipv4framestest.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/ipv4frames.cpp
+             TEST_NAME ipv4framestest
+             LINK_LIBRARIES Qt6::Core Qt6::Test)
+target_include_directories(ipv4framestest PRIVATE ${CMAKE_SOURCE_DIR}/src)
+
 # The gateway of virtual networks without NAT: ARP and ping.
 ecm_add_test(gatewayrespondertest.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/gatewayresponder.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/ipv4frames.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/virtualswitch.cpp
              TEST_NAME gatewayrespondertest
              LINK_LIBRARIES Qt6::Core Qt6::Network Qt6::Test)
@@ -391,6 +399,7 @@ ecm_qt_declare_logging_category(gatewayrespondertest
 # The DHCP and DNS servers of virtual networks, fed with frames as a guest sends them.
 ecm_add_test(dhcpservertest.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/dhcpserver.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/ipv4frames.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/virtualswitch.cpp
              TEST_NAME dhcpservertest
              LINK_LIBRARIES Qt6::Core Qt6::Network Qt6::Test)
@@ -403,6 +412,7 @@ ecm_qt_declare_logging_category(dhcpservertest
 ecm_add_test(dnsservertest.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/dnsserver.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/dhcpserver.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/ipv4frames.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/virtualswitch.cpp
              TEST_NAME dnsservertest
              LINK_LIBRARIES Qt6::Core Qt6::Network Qt6::Test)

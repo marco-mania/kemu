@@ -11,6 +11,7 @@ set(KEMU_NET_FUZZ_SOURCES
     ${KEMU_NET_FUZZ_DIR}/../../src/utils/dhcpserver.cpp
     ${KEMU_NET_FUZZ_DIR}/../../src/utils/dnsserver.cpp
     ${KEMU_NET_FUZZ_DIR}/../../src/utils/gatewayresponder.cpp
+    ${KEMU_NET_FUZZ_DIR}/../../src/utils/ipv4frames.cpp
     ${KEMU_NET_FUZZ_DIR}/../../src/utils/virtualswitch.cpp)
 set(KEMU_NET_FUZZ_INCLUDES
     ${KEMU_NET_FUZZ_DIR}

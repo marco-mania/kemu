@@ -16,20 +16,18 @@
 #include <QtEndian>
 
 #include <algorithm>
-#include <cstring>
 
 #include "utils/dhcpserver.h"
+#include "utils/ipv4frames.h"
 
 #include "kemu_debug.h"
 
+using namespace Ipv4Frames;
 using namespace Qt::StringLiterals;
 
 namespace
 {
 
-constexpr quint16 kEtherTypeIpv4 = 0x0800;
-constexpr quint16 kEtherTypeArp = 0x0806;
-constexpr quint8 kIpProtoUdp = 17;
 constexpr quint16 kDnsPort = 53;
 
 constexpr quint16 kDnsTypeA = 1;
@@ -49,44 +47,6 @@ constexpr int kMaxPendingPerClient = 128;
 // Answers must fit into one Ethernet frame: no IP fragmentation here.
 constexpr int kMaxUdpPayload = 1500 - 20 - 8;
 constexpr quint16 kMaxEdnsPayload = 1232;
-
-quint16 ipChecksum(const uchar *data, int length)
-{
-    quint32 sum = 0;
-    for (int i = 0; i + 1 < length; i += 2)
-        sum += (static_cast<quint32>(data[i]) << 8) | data[i + 1];
-    while (sum >> 16)
-        sum = (sum & 0xffff) + (sum >> 16);
-    return static_cast<quint16>(~sum);
-}
-
-void put32(QByteArray &buf, quint32 value)
-{
-    char b[4];
-    qToBigEndian(value, b);
-    buf.append(b, 4);
-}
-
-void put16(QByteArray &buf, quint16 value)
-{
-    char b[2];
-    qToBigEndian(value, b);
-    buf.append(b, 2);
-}
-
-quint32 get32(QByteArrayView data, qsizetype offset = 0)
-{
-    quint32 value;
-    memcpy(&value, data.data() + offset, 4);
-    return qFromBigEndian(value);
-}
-
-quint16 get16(QByteArrayView data, qsizetype offset = 0)
-{
-    quint16 value;
-    memcpy(&value, data.data() + offset, 2);
-    return qFromBigEndian(value);
-}
 
 /// Parses the name of a question at offset into a dotted lowercase string;
 /// endOffset receives the position right after it, where QTYPE begins.
@@ -264,71 +224,22 @@ QString DnsServer::hostForAddress(quint32 ip) const
     return {};
 }
 
-void DnsServer::answerArp(const QByteArray &frame)
-{
-    const QByteArrayView view(frame);
-    if (view.size() < 14 + 28 || get16(view, 12) != kEtherTypeArp)
-        return;
-
-    const QByteArrayView arp = view.sliced(14);
-    if (get16(arp, 0) != 1 || get16(arp, 2) != kEtherTypeIpv4 || static_cast<quint8>(arp[4]) != 6 || static_cast<quint8>(arp[5]) != 4)
-        return;
-    if (get16(arp, 6) != 1 || get32(arp, 24) != m_serverIp) // request for us?
-        return;
-
-    QByteArray reply;
-    reply.append(view.sliced(6, 6)); // dst = requester MAC
-    reply.append(m_serverMac);
-    put16(reply, kEtherTypeArp);
-    put16(reply, 1); // Ethernet
-    put16(reply, kEtherTypeIpv4);
-    reply.append(char(6)).append(char(4));
-    put16(reply, 2); // reply
-    reply.append(m_serverMac);
-    put32(reply, m_serverIp);
-    reply.append(view.sliced(6, 6));
-    reply.append(arp.sliced(14, 4)); // requester IP
-
-    Q_EMIT frameReady(reply);
-}
-
 void DnsServer::receiveFrame(const QByteArray &frame)
 {
-    answerArp(frame);
-
     if (m_serverIp == 0)
         return;
 
-    const QByteArrayView view(frame);
-    // Ethernet + IPv4 + UDP/53 addressed to us.
-    if (view.size() < 14 + 20 + 8 + 12)
+    const QByteArray reply = arpReply(frame, m_serverMac, m_serverIp);
+    if (!reply.isEmpty()) {
+        Q_EMIT frameReady(reply);
         return;
-    if (get16(view, 12) != kEtherTypeIpv4)
+    }
+
+    const auto udp = udpDatagram(frame);
+    if (!udp || udp->dstIp != m_serverIp || udp->dstPort != kDnsPort || udp->payload.size() < 12)
         return;
 
-    const QByteArrayView ip = view.sliced(14);
-    const int ihl = (ip[0] & 0x0f) * 4;
-    if ((static_cast<quint8>(ip[0]) >> 4) != 4 || ihl < 20 || view.size() < 14 + ihl + 8 + 12)
-        return;
-    // The lengths the headers state: Ethernet pads short frames, and the
-    // padding must not reach the upstream resolver as part of the query.
-    const qsizetype ipLength = get16(ip, 2);
-    if (ipLength < ihl + 8 + 12 || ipLength > ip.size())
-        return;
-    // No reassembly: a fragment holds only part of a query.
-    if (get16(ip, 6) & 0x3fff)
-        return;
-    if (static_cast<quint8>(ip[9]) != kIpProtoUdp)
-        return;
-    if (get32(ip, 16) != m_serverIp)
-        return;
-
-    const QByteArrayView udp = ip.sliced(ihl, ipLength - ihl);
-    const qsizetype udpLength = get16(udp, 4);
-    if (get16(udp, 2) != kDnsPort || udpLength < 8 + 12 || udpLength > udp.size())
-        return;
-
-    handleQuery(view.sliced(6, 6).toByteArray(), get32(ip, 12), get16(udp, 0), udp.sliced(8, udpLength - 8));
+    handleQuery(udp->srcMac.toByteArray(), udp->srcIp, udp->srcPort, udp->payload);
 }
 
 void DnsServer::handleQuery(const QByteArray &clientMac, quint32 clientIp, quint16 clientPort, QByteArrayView dns)
@@ -457,7 +368,7 @@ void DnsServer::handleQuery(const QByteArray &clientMac, quint32 clientIp, quint
 
 void DnsServer::forwardQuery(const QByteArray &clientMac, quint32 clientIp, quint16 clientPort, const QByteArray &dnsPayload, qsizetype questionEnd)
 {
-    const quint16 id = get16(dnsPayload);
+    const quint16 id = get16(dnsPayload, 0);
 
     if (!m_upstream || m_upstreamIp == 0) {
         // REFUSED on isolated networks, SERVFAIL if no resolver was found.
@@ -518,7 +429,7 @@ void DnsServer::onUpstreamReadyRead()
         QByteArray answer = datagram.data();
         if (answer.size() < 12)
             continue;
-        const auto it = m_pending.find(get16(answer.constData()));
+        const auto it = m_pending.find(get16(answer, 0));
         if (it == m_pending.end() || answer.mid(12, it->question.size()) != it->question)
             continue;
         const PendingQuery pending = it.value();
@@ -528,7 +439,7 @@ void DnsServer::onUpstreamReadyRead()
         if (answer.size() > kMaxUdpPayload) {
             // Header and question only, flagged as truncated (TC).
             answer.truncate(12 + pending.question.size());
-            qToBigEndian<quint16>(get16(answer.constData() + 2) | 0x0200, answer.data() + 2);
+            qToBigEndian<quint16>(get16(answer, 2) | 0x0200, answer.data() + 2);
             qToBigEndian<quint16>(1, answer.data() + 4);
             qToBigEndian<quint16>(0, answer.data() + 6);
             qToBigEndian<quint16>(0, answer.data() + 8);
@@ -541,35 +452,13 @@ void DnsServer::onUpstreamReadyRead()
 
 void DnsServer::sendResponse(const QByteArray &clientMac, quint32 clientIp, quint16 clientPort, const QByteArray &dnsPayload)
 {
-    // UDP header. Checksum stays 0 (optional for IPv4).
-    QByteArray udp;
-    put16(udp, kDnsPort);
-    put16(udp, clientPort);
-    put16(udp, static_cast<quint16>(8 + dnsPayload.size()));
-    put16(udp, 0);
-    udp.append(dnsPayload);
-
-    // IPv4 header.
-    QByteArray ip;
-    ip.append(char(0x45)); // version 4, IHL 5
-    ip.append(char(0)); // DSCP/ECN
-    put16(ip, static_cast<quint16>(20 + udp.size()));
-    put16(ip, 0); // identification
-    put16(ip, 0); // flags/fragment offset
-    ip.append(char(64)); // TTL
-    ip.append(char(kIpProtoUdp));
-    put16(ip, 0); // checksum placeholder
-    put32(ip, m_serverIp);
-    put32(ip, clientIp);
-    const quint16 checksum = ipChecksum(reinterpret_cast<const uchar *>(ip.constData()), ip.size());
-    qToBigEndian(checksum, ip.data() + 10);
-
-    QByteArray frame;
-    frame.append(clientMac);
-    frame.append(m_serverMac);
-    put16(frame, kEtherTypeIpv4);
-    frame.append(ip);
-    frame.append(udp);
-
-    Q_EMIT frameReady(frame);
+    Q_EMIT frameReady(udpFrame({
+        .dstMac = clientMac,
+        .srcMac = m_serverMac,
+        .srcIp = m_serverIp,
+        .dstIp = clientIp,
+        .srcPort = kDnsPort,
+        .dstPort = clientPort,
+        .payload = dnsPayload,
+    }));
 }

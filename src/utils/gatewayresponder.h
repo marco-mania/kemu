@@ -33,7 +33,6 @@ public:
     }
 
 private:
-    void answerArp(const QByteArray &frame);
     void answerIcmpEcho(const QByteArray &frame);
 
     QByteArray m_mac;
