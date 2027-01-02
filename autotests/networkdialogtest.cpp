@@ -184,20 +184,20 @@ private Q_SLOTS:
         QTest::addColumn<QString>("text");
         QTest::addColumn<QStringList>("entries"); // none if the text is not acceptable
 
-        QTest::newRow("one") << u"tcp/8080:10.1.0.2:80"_s << QStringList{u"tcp/8080:10.1.0.2:80"_s};
-        QTest::newRow("several") << u" tcp/1:10.1.0.2:65535,UDP/53:10.1.0.3:53 , "_s << QStringList{u"tcp/1:10.1.0.2:65535"_s, u"UDP/53:10.1.0.3:53"_s};
-        QTest::newRow("no protocol") << u"8080:10.1.0.2:80"_s << QStringList();
-        QTest::newRow("empty protocol") << u"/8080:10.1.0.2:80"_s << QStringList();
-        QTest::newRow("unknown protocol") << u"sctp/8080:10.1.0.2:80"_s << QStringList();
+        QTest::newRow("one") << u"tcp/8080:10.0.0.2:80"_s << QStringList{u"tcp/8080:10.0.0.2:80"_s};
+        QTest::newRow("several") << u" tcp/1:10.0.0.2:65535,UDP/53:10.0.0.3:53 , "_s << QStringList{u"tcp/1:10.0.0.2:65535"_s, u"UDP/53:10.0.0.3:53"_s};
+        QTest::newRow("no protocol") << u"8080:10.0.0.2:80"_s << QStringList();
+        QTest::newRow("empty protocol") << u"/8080:10.0.0.2:80"_s << QStringList();
+        QTest::newRow("unknown protocol") << u"sctp/8080:10.0.0.2:80"_s << QStringList();
         QTest::newRow("no guest address") << u"tcp/8080:80"_s << QStringList();
         QTest::newRow("host name") << u"tcp/8080:guest:80"_s << QStringList();
         QTest::newRow("IPv6") << u"tcp/8080:::1:80"_s << QStringList();
-        QTest::newRow("port 0") << u"tcp/0:10.1.0.2:80"_s << QStringList();
-        QTest::newRow("port too large") << u"tcp/8080:10.1.0.2:65536"_s << QStringList();
-        QTest::newRow("negative port") << u"tcp/-1:10.1.0.2:80"_s << QStringList();
-        QTest::newRow("no port") << u"tcp/:10.1.0.2:"_s << QStringList();
-        QTest::newRow("too much") << u"tcp/8080:10.1.0.2:80:1"_s << QStringList();
-        QTest::newRow("second one wrong") << u"tcp/8080:10.1.0.2:80, nonsense"_s << QStringList();
+        QTest::newRow("port 0") << u"tcp/0:10.0.0.2:80"_s << QStringList();
+        QTest::newRow("port too large") << u"tcp/8080:10.0.0.2:65536"_s << QStringList();
+        QTest::newRow("negative port") << u"tcp/-1:10.0.0.2:80"_s << QStringList();
+        QTest::newRow("no port") << u"tcp/:10.0.0.2:"_s << QStringList();
+        QTest::newRow("too much") << u"tcp/8080:10.0.0.2:80:1"_s << QStringList();
+        QTest::newRow("second one wrong") << u"tcp/8080:10.0.0.2:80, nonsense"_s << QStringList();
     }
 
     void portForwards()
@@ -216,6 +216,39 @@ private Q_SLOTS:
         check(dialog, u"Enable port forwarding"_s)->click();
         QVERIFY(isAcceptable(dialog));
         QVERIFY(dialog.network().portForwards.isEmpty());
+    }
+
+    // The guest addresses go with the subnet, also when that changes later.
+    void portForwardsStayInSubnet()
+    {
+        VirtualNetwork network = lab();
+        network.portForwards = {u"tcp/8080:10.0.0.9:80"_s, u"tcp/8081:10.0.0.254:80"_s};
+        NetworkDialog dialog(NetworkDialog::Mode::Edit, network, {network});
+        dialog.show();
+        dialog.activateWindow();
+        QVERIFY(isAcceptable(dialog));
+
+        QLineEdit *gateway = edit(dialog, u"Gateway:"_s);
+        gateway->setFocus();
+        QTRY_VERIFY(gateway->hasFocus());
+        gateway->selectAll();
+        QTest::keyClicks(gateway, u"10.7.0.1"_s);
+        QVERIFY(!isAcceptable(dialog));
+        edit(dialog, u"Name:"_s)->setFocus();
+        QVERIFY(message(dialog).contains(u"(10.7.0.0/24)"_s));
+
+        auto *prefix = dialog.findChild<QSpinBox *>();
+        prefix->setValue(8);
+        QVERIFY(isAcceptable(dialog));
+        QCOMPARE(message(dialog), QString());
+
+        QLineEdit *forwards = edit(dialog, u"Port forwards:"_s);
+        for (const QString &address : {u"10.0.0.0"_s, u"10.255.255.255"_s, u"11.0.0.9"_s, u"9.0.0.9"_s}) {
+            forwards->setText(u"tcp/8080:%1:80"_s.arg(address));
+            QVERIFY2(!isAcceptable(dialog), qPrintable(address));
+        }
+        check(dialog, u"Enable port forwarding"_s)->click();
+        QVERIFY(isAcceptable(dialog));
     }
 
     void portForwardFromString()

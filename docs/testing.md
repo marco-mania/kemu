@@ -79,6 +79,7 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 | `gatewayrespondertest`      | The gateway of virtual networks without NAT: ARP and ping for its address only, as whole IPv4 packets                          |
 | `dhcpservertest`            | The DHCP server of virtual networks: leases, reserved addresses, `DECLINE` and `RELEASE`, options, and malformed messages      |
 | `dnsservertest`             | The DNS server of virtual networks: the local zone, PTR, refusals, upstream forwarding, and malformed queries                  |
+| `usermodenetworktest`       | User-mode networking: ports of the host that are forwarded, and those reported because something else uses them                |
 
 Tests marked as shared with `kemu-agent` are the agent's own (`agent/autotests/`) and test code both programs share (`agent/common/`); they also run in the agent's build, with the prefix `agent`.
 

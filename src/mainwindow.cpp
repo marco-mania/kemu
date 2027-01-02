@@ -178,6 +178,23 @@ MainWindow::MainWindow(QWidget *parent)
         }
     });
     connect(m_runtimeManager, &VmRuntimeManager::perfMonitoringStarted, this, &MainWindow::activatePerfMonitorFor);
+    connect(m_runtimeManager, &VmRuntimeManager::portForwardsFailed, this, [this](const QString &vmName, const QStringList &ports) {
+        notifyEvent(u"portForwardsFailed"_s,
+                    vmName,
+                    i18np("This host port could not be opened and is not forwarded:\n%2",
+                          "These host ports could not be opened and are not forwarded:\n%2",
+                          ports.size(),
+                          ports.join(u'\n')));
+    });
+    connect(m_networkManager, &VirtualNetworkManager::portForwardsFailed, this, [this](const QString &networkName, const QStringList &ports) {
+        notifyEvent(u"portForwardsFailed"_s,
+                    QString(),
+                    i18np("This host port could not be opened and is not forwarded to the virtual network '%2':\n%3",
+                          "These host ports could not be opened and are not forwarded to the virtual network '%2':\n%3",
+                          ports.size(),
+                          networkName,
+                          ports.join(u'\n')));
+    });
 
     const QDir dir = getVmBaseDir();
     if (!dir.exists())

@@ -64,7 +64,8 @@ public:
     }
 
 Q_SIGNALS:
-    void errorOccurred(const QString &message);
+    /// See SlirpUplink::portForwardsFailed().
+    void portForwardsFailed(const QStringList &ports);
 
 private:
     std::unique_ptr<NetworkThread> m_thread;

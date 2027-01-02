@@ -194,11 +194,11 @@ void NetworkDialog::addNatRows(QFormLayout *form)
 
 void NetworkDialog::connectFields()
 {
-    // The range depends on the subnet.
+    // The DHCP range and the forwards' guest addresses depend on the subnet.
     m_fieldsOf = {
         {m_nameEdit, {Field::Name}},
-        {m_gatewayEdit, {Field::Gateway, Field::Dhcp}},
-        {m_prefixSpin, {Field::Gateway, Field::Dhcp}},
+        {m_gatewayEdit, {Field::Gateway, Field::Dhcp, Field::PortForwards}},
+        {m_prefixSpin, {Field::Gateway, Field::Dhcp, Field::PortForwards}},
         {m_dhcpStartEdit, {Field::Dhcp}},
         {m_dhcpEndEdit, {Field::Dhcp}},
         {m_domainEdit, {Field::Domain}},
@@ -437,13 +437,24 @@ std::optional<NetworkDialog::Problem> NetworkDialog::domainProblem() const
 
 std::optional<NetworkDialog::Problem> NetworkDialog::portForwardsProblem() const
 {
+    const auto net = subnet();
+    bool outside = false;
     const QStringList entries = network().portForwards;
-    const bool valid = std::all_of(entries.cbegin(), entries.cend(), [](const QString &entry) {
-        return VirtualNetwork::PortForward::fromString(entry).has_value();
-    });
-    if (valid)
+    for (const QString &entry : entries) {
+        const auto forward = VirtualNetwork::PortForward::fromString(entry);
+        if (!forward) {
+            return Problem{Field::PortForwards,
+                           m_portForwardsEdit,
+                           i18n("The port forwarding configuration is invalid. Use entries in the form protocol/hostPort:guestIp:guestPort.")};
+        }
+        if (net && (forward->guestAddress <= net->network || forward->guestAddress >= net->broadcast))
+            outside = true;
+    }
+    if (!outside)
         return std::nullopt;
     return Problem{Field::PortForwards,
                    m_portForwardsEdit,
-                   i18n("The port forwarding configuration is invalid. Use entries in the form protocol/hostPort:guestIp:guestPort.")};
+                   i18n("The guest addresses of the port forwards must be inside the gateway's subnet (%1/%2).",
+                        QHostAddress(net->network).toString(),
+                        m_prefixSpin->value())};
 }

@@ -17,6 +17,11 @@ Name=Virtual machine stopped unexpectedly
 Comment=QEMU has ended with an error
 Action=Popup
 
+[Event/portForwardsFailed]
+Name=Ports not forwarded
+Comment=Ports for a virtual machine or network could not be opened on the host
+Action=Popup
+
 [Event/stateSaved]
 Name=State saved
 Comment=The state of a virtual machine has been saved

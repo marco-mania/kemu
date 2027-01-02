@@ -25,6 +25,7 @@ extern "C" {
 #include <atomic>
 #include <cerrno>
 #include <cstdint>
+#include <cstring>
 #include <fcntl.h>
 #include <functional>
 #include <utility>
@@ -429,7 +430,6 @@ bool SlirpUplink::start(const Config &config)
     if (!m_thread->waitInitialized(&error)) {
         stop();
         m_lastError = error;
-        Q_EMIT errorOccurred(error);
         return false;
     }
     qCDebug(KEMU) << "SlirpUplink: started";
@@ -454,19 +454,31 @@ bool SlirpUplink::isRunning() const
     return m_thread && m_thread->isRunning();
 }
 
-void SlirpUplink::addPortForward(bool udp, quint16 hostPort, quint32 guestIp, quint16 guestPort)
+void SlirpUplink::addPortForwards(const QList<VirtualNetwork::PortForward> &forwards)
 {
-    if (!m_thread)
+    if (!m_thread || forwards.isEmpty())
         return;
-    qCDebug(KEMU) << "SlirpUplink: adding port forward" << (udp ? "udp" : "tcp") << "127.0.0.1:" << hostPort << "->" << QHostAddress(guestIp).toString() << ":"
-                  << guestPort;
-    m_thread->postTask([udp, hostPort, guestIp, guestPort](Slirp *slirp) {
-        struct in_addr hostAddr;
-        hostAddr.s_addr = htonl(INADDR_LOOPBACK);
-        struct in_addr guestAddr;
-        guestAddr.s_addr = htonl(guestIp);
-        if (slirp_add_hostfwd(slirp, udp ? 1 : 0, hostAddr, hostPort, guestAddr, guestPort) < 0)
-            qCWarning(KEMU) << "SlirpUplink: failed to add port forward" << hostPort << "->" << guestPort;
+
+    // stop() waits for the worker, so it does not outlive this object.
+    m_thread->postTask([this, forwards](Slirp *slirp) {
+        QStringList failed;
+        for (const auto &forward : forwards) {
+            const QString port = (forward.udp ? u"UDP %1"_s : u"TCP %1"_s).arg(forward.hostPort);
+            const QString guest = u"%1:%2"_s.arg(QHostAddress(forward.guestAddress).toString()).arg(forward.guestPort);
+            struct in_addr hostAddr;
+            hostAddr.s_addr = htonl(INADDR_LOOPBACK);
+            struct in_addr guestAddr;
+            guestAddr.s_addr = htonl(forward.guestAddress);
+            if (slirp_add_hostfwd(slirp, forward.udp ? 1 : 0, hostAddr, forward.hostPort, guestAddr, forward.guestPort) < 0) {
+                const QString reason = QString::fromLocal8Bit(strerror(errno));
+                qCWarning(KEMU) << "SlirpUplink: cannot forward" << port << "to" << guest << "-" << reason;
+                failed << u"%1: %2"_s.arg(port, reason);
+            } else {
+                qCDebug(KEMU) << "SlirpUplink: forwarding" << port << "to" << guest;
+            }
+        }
+        if (!failed.isEmpty())
+            Q_EMIT portForwardsFailed(failed);
     });
 }
 

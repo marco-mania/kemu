@@ -672,6 +672,9 @@ bool VmRuntimeManager::ensureUserModeNetwork(const VMConfig &config, QString *re
     }
 
     auto *net = new UserModeNetwork(this);
+    connect(net, &UserModeNetwork::portForwardsFailed, this, [this, vmName](const QStringList &ports) {
+        Q_EMIT portForwardsFailed(vmName, ports);
+    });
     if (!net->start(config.portForwards())) {
         if (reason)
             *reason = net->lastError();

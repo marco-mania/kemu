@@ -439,6 +439,20 @@ ecm_qt_declare_logging_category(dnsservertest
                                 IDENTIFIER "KEMU"
                                 CATEGORY_NAME "org.kde.kemu")
 
+# User-mode networking with ports of the host that are free or taken.
+ecm_add_test(usermodenetworktest.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/networkthread.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/slirpuplink.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/usermodenetwork.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/virtualswitch.cpp
+             TEST_NAME usermodenetworktest
+             LINK_LIBRARIES Qt6::Widgets Qt6::Network Qt6::Test KF6::ConfigCore KF6::CoreAddons KF6::I18n PkgConfig::SLIRP)
+target_include_directories(usermodenetworktest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
+ecm_qt_declare_logging_category(usermodenetworktest
+                                HEADER "kemu_debug.h"
+                                IDENTIFIER "KEMU"
+                                CATEGORY_NAME "org.kde.kemu")
+
 # A VM's UEFI variable store against its Secure Boot setting, and resetting it.
 ecm_add_test(ovmfvarstest.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/utils.cpp

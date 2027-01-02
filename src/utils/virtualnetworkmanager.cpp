@@ -315,8 +315,8 @@ bool VirtualNetworkManager::startNetwork(const QString &name)
                 return;
             }
             // Context is the manager, so the signal is re-emitted on its thread.
-            connect(uplink, &SlirpUplink::errorOccurred, this, [this, name](const QString &message) {
-                Q_EMIT errorOccurred(name, message);
+            connect(uplink, &SlirpUplink::portForwardsFailed, this, [this, name](const QStringList &ports) {
+                Q_EMIT portForwardsFailed(name, ports);
             });
 
             vswitch->addInternalPort(uplink);
@@ -557,6 +557,7 @@ void VirtualNetworkManager::applyPortForwards(const QString &name, const Virtual
     if (it == m_runtime.end() || !it->uplink)
         return;
 
+    QList<VirtualNetwork::PortForward> forwards;
     for (const QString &entry : net.portForwards) {
         const auto forward = VirtualNetwork::PortForward::fromString(entry);
         if (!forward) {
@@ -564,10 +565,9 @@ void VirtualNetworkManager::applyPortForwards(const QString &name, const Virtual
                             << "- expected format proto/hostPort:guestIp:guestPort (e.g. tcp/8080:192.168.100.50:80)";
             continue;
         }
-
-        qCDebug(KEMU) << "VirtualNetworkManager: applying port forward" << entry << "for network" << name;
-        it->uplink->addPortForward(forward->udp, forward->hostPort, forward->guestAddress, forward->guestPort);
+        forwards << *forward;
     }
+    it->uplink->addPortForwards(forwards);
 }
 
 void VirtualNetworkManager::setError(const QString &networkName, const QString &message)

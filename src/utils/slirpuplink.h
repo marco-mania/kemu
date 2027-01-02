@@ -8,6 +8,7 @@
 
 #include <QByteArray>
 
+#include "utils/virtualnetwork.h"
 #include "utils/virtualswitch.h"
 
 class SlirpWorkerThread;
@@ -26,7 +27,7 @@ class SlirpWorkerThread;
  * address stays active in both cases.
  *
  * The slirp event loop runs on a dedicated worker thread; receiveFrame() and
- * addPortForward() are thread-safe and marshal into it.
+ * addPortForwards() are thread-safe and marshal into it.
  */
 class SlirpUplink : public VirtualSwitchPort
 {
@@ -54,14 +55,16 @@ public:
         return m_lastError;
     }
 
-    /// Forward 127.0.0.1:hostPort on the host to guestIp:guestPort.
-    void addPortForward(bool udp, quint16 hostPort, quint32 guestIp, quint16 guestPort);
+    /// Opens the host ports on 127.0.0.1; see portForwardsFailed().
+    void addPortForwards(const QList<VirtualNetwork::PortForward> &forwards);
 
     void receiveFrame(const QByteArray &frame) override;
     [[nodiscard]] bool ownsMac(const QByteArray &mac) const override;
 
 Q_SIGNALS:
-    void errorOccurred(const QString &message);
+    /// Host ports that could not be opened, one line each with the reason.
+    /// Emitted once per addPortForwards(), from the worker thread.
+    void portForwardsFailed(const QStringList &ports);
 
 private:
     SlirpWorkerThread *m_thread = nullptr;

@@ -6,8 +6,6 @@
 
 #include "usermodenetwork.h"
 
-#include <QHostAddress>
-
 #include <KLocalizedString>
 
 #include "utils/networkthread.h"
@@ -78,17 +76,16 @@ bool UserModeNetwork::start(const QList<PortForwardRule> &portForwards)
             return;
         }
         // Context is this object, so the signal is re-emitted on its thread.
-        connect(uplink, &SlirpUplink::errorOccurred, this, &UserModeNetwork::errorOccurred);
+        connect(uplink, &SlirpUplink::portForwardsFailed, this, &UserModeNetwork::portForwardsFailed);
         vswitch->addInternalPort(uplink);
         m_uplink = uplink;
 
         // Port forwards target the first DHCP lease, mirroring QEMU's hostfwd
         // default of <network>.15.
-        for (const auto &rule : portForwards) {
-            uplink->addPortForward(rule.protocol == PortForwardRule::Protocol::Udp, rule.hostPort, kUserNetDhcpStart, rule.guestPort);
-            qCDebug(KEMU) << "UserModeNetwork: forwarding 127.0.0.1:" << rule.hostPort << "->"
-                          << QHostAddress(kUserNetDhcpStart).toString() << ":" << rule.guestPort;
-        }
+        QList<VirtualNetwork::PortForward> forwards;
+        for (const auto &rule : portForwards)
+            forwards.append({rule.protocol == PortForwardRule::Protocol::Udp, rule.hostPort, kUserNetDhcpStart, rule.guestPort});
+        uplink->addPortForwards(forwards);
     });
 
     if (!error.isEmpty()) {

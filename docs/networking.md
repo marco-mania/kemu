@@ -9,7 +9,7 @@ KEMU provides two network modes, both running entirely in userspace without root
 
 ## User mode
 
-Each VM uses an isolated connection via QEMU's SLIRP stack, with per-VM port forwarding rules exposing selected guest services to the host.
+Each VM uses an isolated connection via QEMU's SLIRP stack, with per-VM port forwarding rules exposing selected guest services to the host. A notification lists the host ports that could not be opened when the VM started, for example because another program uses them or because they are below 1024.
 
 ## Virtual networks
 
@@ -37,7 +37,7 @@ The switch floods broadcast and multicast frames to connected VMs and forwards u
 - **DNS:** Resolves local zone names and forwards external queries when NAT is enabled.
 - **NAT:** Embedded `libslirp` terminates guest TCP/UDP connections and opens corresponding host connections alongside a DNS proxy. Without NAT, the network remains isolated, though the gateway still responds to ARP and ping to aid diagnostics of static configurations. NAT is IPv4-only and does not forward guest ping traffic.
 - **Host access:** Disabled by default. When enabled alongside NAT, guests can reach services on the host's `127.0.0.1` via the gateway address.
-- **Port forwarding:** Binds guest ports to `127.0.0.1` on the host using `proto/hostPort:guestIp:guestPort` (for example, `tcp/8080:192.168.100.50:80`).
+- **Port forwarding:** Binds guest ports to `127.0.0.1` on the host using `proto/hostPort:guestIp:guestPort` (for example, `tcp/8080:192.168.100.50:80`). The guest address must be inside the subnet; host ports that could not be opened are reported as in user mode.
 
 When the last VM disconnects, KEMU stops the virtual network and closes its file descriptors.
 

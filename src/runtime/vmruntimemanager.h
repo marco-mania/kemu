@@ -197,6 +197,10 @@ Q_SIGNALS:
     // something new about the guest.
     void guestAgentChanged(const QString &vmName);
 
+    // Host ports of the VM's user-mode network that could not be opened, see
+    // SlirpUplink::portForwardsFailed().
+    void portForwardsFailed(const QString &vmName, const QStringList &ports);
+
 private:
     void syncGuestTime(const QString &vmName);
     static constexpr int kQemuStartupProbeMs = 750;

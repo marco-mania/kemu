@@ -148,6 +148,9 @@ Q_SIGNALS:
     /// Emitted when a runtime error occurs (e.g. the switch cannot listen).
     void errorOccurred(const QString &networkName, const QString &message);
 
+    /// See SlirpUplink::portForwardsFailed().
+    void portForwardsFailed(const QString &networkName, const QStringList &ports);
+
 private:
     struct RuntimeState {
         // Owns the thread the switch and all ports below live on.
