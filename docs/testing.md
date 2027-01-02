@@ -54,7 +54,7 @@ Use `ctest --test-dir build -V` for verbose output, or `cmake --build build --ta
 | `modaldialogtest`           | Quitting waits until an open dialog is gone, nested ones too, and then happens once                                            |
 | `windowopenedtest`          | Telling a main window the user opened from one that `kemu --start` keeps minimized or hidden                                   |
 | `inlinemessagetest`         | Messages in dialogs: hidden until shown, and as high as their text needs when the dialog is resized                            |
-| `networkdialogtest`         | What the settings of a virtual network accept: names, gateways, DHCP ranges, domains; and when they complain                   |
+| `networkdialogtest`         | What the settings of a virtual network accept: names, gateways, DHCP ranges, domains, port forwards; and when they complain    |
 | `dbusdisplaytest`           | D-Bus display protocol, framebuffer updates, DMA-BUF descriptors, cursor, audio buffers, and acknowledgements                  |
 | `audiolistenertest`         | Audio output and input listeners reporting a lost connection on the GUI thread, and not after their deletion                   |
 | `controlconnectiontest`     | Asynchronous D-Bus control-connection teardown, pending calls, and file-descriptor ownership                                   |

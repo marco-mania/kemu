@@ -179,6 +179,72 @@ private Q_SLOTS:
         }
     }
 
+    void portForwards_data()
+    {
+        QTest::addColumn<QString>("text");
+        QTest::addColumn<QStringList>("entries"); // none if the text is not acceptable
+
+        QTest::newRow("one") << u"tcp/8080:10.1.0.2:80"_s << QStringList{u"tcp/8080:10.1.0.2:80"_s};
+        QTest::newRow("several") << u" tcp/1:10.1.0.2:65535,UDP/53:10.1.0.3:53 , "_s << QStringList{u"tcp/1:10.1.0.2:65535"_s, u"UDP/53:10.1.0.3:53"_s};
+        QTest::newRow("no protocol") << u"8080:10.1.0.2:80"_s << QStringList();
+        QTest::newRow("empty protocol") << u"/8080:10.1.0.2:80"_s << QStringList();
+        QTest::newRow("unknown protocol") << u"sctp/8080:10.1.0.2:80"_s << QStringList();
+        QTest::newRow("no guest address") << u"tcp/8080:80"_s << QStringList();
+        QTest::newRow("host name") << u"tcp/8080:guest:80"_s << QStringList();
+        QTest::newRow("IPv6") << u"tcp/8080:::1:80"_s << QStringList();
+        QTest::newRow("port 0") << u"tcp/0:10.1.0.2:80"_s << QStringList();
+        QTest::newRow("port too large") << u"tcp/8080:10.1.0.2:65536"_s << QStringList();
+        QTest::newRow("negative port") << u"tcp/-1:10.1.0.2:80"_s << QStringList();
+        QTest::newRow("no port") << u"tcp/:10.1.0.2:"_s << QStringList();
+        QTest::newRow("too much") << u"tcp/8080:10.1.0.2:80:1"_s << QStringList();
+        QTest::newRow("second one wrong") << u"tcp/8080:10.1.0.2:80, nonsense"_s << QStringList();
+    }
+
+    void portForwards()
+    {
+        QFETCH(const QString, text);
+        QFETCH(const QStringList, entries);
+
+        const NetworkDialog dialog(NetworkDialog::Mode::Edit, lab(), {lab()});
+        check(dialog, u"Enable port forwarding"_s)->click();
+        QVERIFY(isAcceptable(dialog));
+        edit(dialog, u"Port forwards:"_s)->setText(text);
+        QCOMPARE(isAcceptable(dialog), !entries.isEmpty());
+        if (!entries.isEmpty())
+            QCOMPARE(dialog.network().portForwards, entries);
+
+        check(dialog, u"Enable port forwarding"_s)->click();
+        QVERIFY(isAcceptable(dialog));
+        QVERIFY(dialog.network().portForwards.isEmpty());
+    }
+
+    void portForwardFromString()
+    {
+        const auto forward = VirtualNetwork::PortForward::fromString(u"udp/5353:10.1.0.3:53"_s);
+        QVERIFY(forward);
+        QVERIFY(forward->udp);
+        QCOMPARE(forward->hostPort, 5353);
+        QCOMPARE(forward->guestAddress, 0x0a010003u);
+        QCOMPARE(forward->guestPort, 53);
+        QVERIFY(!VirtualNetwork::PortForward::fromString(u"tcp/5353:10.1.0.3:53"_s)->udp);
+    }
+
+    // Otherwise OK would be off without a word.
+    void saysWhatIsWrongWithStoredSettings()
+    {
+        VirtualNetwork network = lab();
+        network.portForwards = {u"nonsense"_s};
+        NetworkDialog dialog(NetworkDialog::Mode::Edit, network, {network});
+        dialog.show();
+        QVERIFY(!isAcceptable(dialog));
+        QVERIFY(message(dialog).contains(u"port forwarding"_s));
+        QCOMPARE(dialog.focusWidget(), edit(dialog, u"Port forwards:"_s));
+
+        edit(dialog, u"Port forwards:"_s)->setText(u"tcp/8080:10.0.0.9:80"_s);
+        QVERIFY(isAcceptable(dialog));
+        QCOMPARE(message(dialog), QString());
+    }
+
     // A new dialog does not complain about what was not entered yet.
     void complainsOnceFieldIsLeft()
     {

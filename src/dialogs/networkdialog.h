@@ -88,6 +88,8 @@ private:
     /// Empty without a valid gateway address.
     [[nodiscard]] std::optional<Subnet> subnet() const;
     [[nodiscard]] QString domain() const;
+    /// In the order of the fields.
+    [[nodiscard]] QList<Problem> problems() const;
     [[nodiscard]] std::optional<Problem> nameProblem() const;
     [[nodiscard]] std::optional<Problem> gatewayProblem() const;
     [[nodiscard]] std::optional<Problem> dhcpProblem() const;

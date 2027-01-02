@@ -557,27 +557,16 @@ void VirtualNetworkManager::applyPortForwards(const QString &name, const Virtual
     if (it == m_runtime.end() || !it->uplink)
         return;
 
-    for (const QString &fwd : net.portForwards) {
-        // Format: "proto/hostPort:guestIp:guestPort", e.g. "tcp/8080:192.168.100.50:80"
-        const int slash = fwd.indexOf(u'/');
-        const QString proto = fwd.left(slash).toLower();
-        const bool udp = proto == u"udp"_s;
-        const QStringList parts = fwd.mid(slash + 1).split(u':');
-
-        bool okHost = false, okGuest = false;
-        const int hostPort = parts.value(0).toInt(&okHost);
-        const QHostAddress guestAddress(parts.value(1));
-        const int guestPort = parts.value(2).toInt(&okGuest);
-
-        if (slash <= 0 || (!udp && proto != u"tcp"_s) || parts.size() != 3 || !okHost || !okGuest || guestAddress.isNull()
-            || guestAddress.protocol() != QAbstractSocket::IPv4Protocol || hostPort <= 0 || hostPort > 65535 || guestPort <= 0 || guestPort > 65535) {
-            qCWarning(KEMU) << "Ignoring port forward" << fwd << "for network" << name
+    for (const QString &entry : net.portForwards) {
+        const auto forward = VirtualNetwork::PortForward::fromString(entry);
+        if (!forward) {
+            qCWarning(KEMU) << "Ignoring port forward" << entry << "for network" << name
                             << "- expected format proto/hostPort:guestIp:guestPort (e.g. tcp/8080:192.168.100.50:80)";
             continue;
         }
 
-        qCDebug(KEMU) << "VirtualNetworkManager: applying port forward" << fwd << "for network" << name;
-        it->uplink->addPortForward(udp, static_cast<quint16>(hostPort), guestAddress.toIPv4Address(), static_cast<quint16>(guestPort));
+        qCDebug(KEMU) << "VirtualNetworkManager: applying port forward" << entry << "for network" << name;
+        it->uplink->addPortForward(forward->udp, forward->hostPort, forward->guestAddress, forward->guestPort);
     }
 }
 

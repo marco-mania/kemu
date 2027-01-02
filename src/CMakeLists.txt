@@ -132,6 +132,7 @@ target_sources(
           utils/isoimagebuilder.h
           utils/guestagentmedium.cpp
           utils/guestagentmedium.h
+          utils/virtualnetwork.cpp
           utils/virtualnetwork.h
           utils/virtualnetworkmanager.cpp
           utils/virtualnetworkmanager.h

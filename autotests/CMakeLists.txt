@@ -343,6 +343,7 @@ ecm_add_test(networkdialogtest.cpp
              ${CMAKE_SOURCE_DIR}/src/dialogs/networkdialog.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/uefifirmware.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/utils.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/virtualnetwork.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/3rdparty/crypt_sha512.c
              ${CMAKE_SOURCE_DIR}/src/widgets/contextualhelp.cpp
              ${CMAKE_SOURCE_DIR}/src/widgets/inlinemessage.cpp

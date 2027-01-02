@@ -9,6 +9,8 @@
 #include <QString>
 #include <QStringList>
 
+#include <optional>
+
 #include "utils/utils.h"
 
 using namespace Qt::StringLiterals;
@@ -85,6 +87,17 @@ struct VirtualNetwork {
     /// (host 127.0.0.1 → guest address).
     /// Format per entry: "tcp/8080:192.168.100.50:80" or "udp/5353:192.168.100.50:53"
     QStringList portForwards;
+
+    /// One entry of portForwards.
+    struct PortForward {
+        bool udp = false;
+        quint16 hostPort = 0;
+        quint32 guestAddress = 0;
+        quint16 guestPort = 0;
+
+        /// Empty if @p entry does not have the format above.
+        [[nodiscard]] static std::optional<PortForward> fromString(const QString &entry);
+    };
 
     // --- Validation ---
 

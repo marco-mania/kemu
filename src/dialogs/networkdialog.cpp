@@ -83,6 +83,15 @@ NetworkDialog::NetworkDialog(Mode mode, const VirtualNetwork &network, const QLi
     refresh();
     form->activate();
     form->lockWidth();
+
+    // Nobody is about to correct what was stored: it does not wait.
+    if (mode == Mode::Edit) {
+        const QList<Problem> stored = problems();
+        for (const Problem &problem : stored)
+            leave({problem.field});
+        if (!stored.isEmpty())
+            stored.first().editor->setFocus();
+    }
 }
 
 NetworkDialog::~NetworkDialog()
@@ -245,9 +254,11 @@ VirtualNetwork NetworkDialog::network() const
 
     network.portForwards.clear();
     if (network.enableNat && m_portForwardsCheck->isChecked()) {
-        const QStringList rules = textOf(m_portForwardsEdit).split(u',', Qt::SkipEmptyParts);
-        for (const QString &rule : rules)
-            network.portForwards << rule.trimmed();
+        const QStringList entries = m_portForwardsEdit->text().split(u',');
+        for (const QString &entry : entries) {
+            if (const QString trimmed = entry.trimmed(); !trimmed.isEmpty())
+                network.portForwards << trimmed;
+        }
     }
     return network;
 }
@@ -294,20 +305,12 @@ void NetworkDialog::refresh()
 
 void NetworkDialog::updateProblems()
 {
-    QList<Problem> problems;
-    for (const auto &problem : {nameProblem(), gatewayProblem(), dhcpProblem(), domainProblem()}) {
-        if (problem)
-            problems << *problem;
-    }
-    if (problems.isEmpty()) {
-        if (const auto problem = portForwardsProblem())
-            problems << *problem;
-    }
-    m_okButton->setEnabled(problems.isEmpty());
+    const QList<Problem> current = problems();
+    m_okButton->setEnabled(current.isEmpty());
 
     // The first one, unless another is about the field being edited.
     const Problem *shown = nullptr;
-    for (const Problem &problem : std::as_const(problems)) {
+    for (const Problem &problem : current) {
         if (!m_left.contains(problem.field) && !(problem.whileTyping && m_edited.contains(problem.field)))
             continue;
         if (!shown || (problem.editor->hasFocus() && !shown->editor->hasFocus()))
@@ -336,6 +339,16 @@ std::optional<NetworkDialog::Subnet> NetworkDialog::subnet() const
 QString NetworkDialog::domain() const
 {
     return textOf(m_domainEdit).toLower();
+}
+
+QList<NetworkDialog::Problem> NetworkDialog::problems() const
+{
+    QList<Problem> problems;
+    for (const auto &problem : {nameProblem(), gatewayProblem(), dhcpProblem(), domainProblem(), portForwardsProblem()}) {
+        if (problem)
+            problems << *problem;
+    }
+    return problems;
 }
 
 std::optional<NetworkDialog::Problem> NetworkDialog::nameProblem() const
@@ -424,7 +437,11 @@ std::optional<NetworkDialog::Problem> NetworkDialog::domainProblem() const
 
 std::optional<NetworkDialog::Problem> NetworkDialog::portForwardsProblem() const
 {
-    if (network().portForwards.isEmpty() || network().isValid())
+    const QStringList entries = network().portForwards;
+    const bool valid = std::all_of(entries.cbegin(), entries.cend(), [](const QString &entry) {
+        return VirtualNetwork::PortForward::fromString(entry).has_value();
+    });
+    if (valid)
         return std::nullopt;
     return Problem{Field::PortForwards,
                    m_portForwardsEdit,
