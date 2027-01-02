@@ -15,12 +15,14 @@ class InlineMessageTest : public QObject
 {
     Q_OBJECT
 
-private Q_SLOTS:
+public:
+    // QTEST_MAIN finds it only here.
     static void initMain()
     {
         qputenv("QT_QPA_PLATFORM", "offscreen");
     }
 
+private Q_SLOTS:
     void heightFollowsWidth()
     {
         QWidget window;
