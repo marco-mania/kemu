@@ -229,6 +229,8 @@ target_sources(
           dialogs/diskdialog.h
           dialogs/diskpassworddialog.cpp
           dialogs/diskpassworddialog.h
+          dialogs/networkdialog.cpp
+          dialogs/networkdialog.h
           dialogs/newdiskpassworddialog.cpp
           dialogs/newdiskpassworddialog.h
           dialogs/clonevmdialog.cpp
@@ -266,6 +268,7 @@ target_sources(
           widgets/commandbox.h
           widgets/contextualhelp.cpp
           widgets/contextualhelp.h
+          widgets/fixedwidthformlayout.h
           widgets/inlinemessage.cpp
           widgets/inlinemessage.h
           widgets/poweroftwospinbox.cpp

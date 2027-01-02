@@ -338,6 +338,22 @@ ecm_add_test(inlinemessagetest.cpp
              LINK_LIBRARIES Qt6::Widgets Qt6::Test KF6::WidgetsAddons)
 target_include_directories(inlinemessagetest PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
+# What the settings of a virtual network accept, and when they complain.
+ecm_add_test(networkdialogtest.cpp
+             ${CMAKE_SOURCE_DIR}/src/dialogs/networkdialog.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/uefifirmware.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/utils.cpp
+             ${CMAKE_SOURCE_DIR}/src/utils/3rdparty/crypt_sha512.c
+             ${CMAKE_SOURCE_DIR}/src/widgets/contextualhelp.cpp
+             ${CMAKE_SOURCE_DIR}/src/widgets/inlinemessage.cpp
+             TEST_NAME networkdialogtest
+             LINK_LIBRARIES Qt6::Widgets Qt6::Network Qt6::Test KF6::ColorScheme KF6::ConfigCore KF6::CoreAddons KF6::I18n KF6::WidgetsAddons)
+target_include_directories(networkdialogtest PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_CURRENT_BINARY_DIR})
+ecm_qt_declare_logging_category(networkdialogtest
+                                HEADER "kemu_debug.h"
+                                IDENTIFIER "KEMU"
+                                CATEGORY_NAME "org.kde.kemu")
+
 # VM start orchestration and process exit decisions, without launching QEMU.
 ecm_add_test(startupchaintest.cpp
              ${CMAKE_SOURCE_DIR}/src/utils/startupchain.cpp
