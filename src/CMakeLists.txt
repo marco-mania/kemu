@@ -260,6 +260,8 @@ target_sources(
           widgets/spectile.h
           widgets/vmoverview.cpp
           widgets/vmoverview.h
+          widgets/vmoverviewcontent.cpp
+          widgets/vmoverviewcontent.h
           widgets/commandbox.cpp
           widgets/commandbox.h
           widgets/contextualhelp.cpp

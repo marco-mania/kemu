@@ -37,11 +37,9 @@
 #include "utils/cloudimagedeployer.h"
 #include "utils/discardoverlays.h"
 #include "utils/diskencryption.h"
-#include "utils/diskimagecheck.h"
 #include "utils/diskkeystore.h"
 #include "utils/guestagentmedium.h"
 #include "utils/kemuagentclient.h"
-#include "utils/keyspecs.h"
 #include "utils/linkedclones.h"
 #include "utils/modaldialog.h"
 #include "utils/qemucapabilities.h"
@@ -57,6 +55,7 @@
 #include "utils/windowopened.h"
 #include "widgets/trayicon.h"
 #include "widgets/vmoverview.h"
+#include "widgets/vmoverviewcontent.h"
 
 #include "kemu_debug.h"
 
@@ -69,9 +68,7 @@
 #include <QProgressDialog>
 #include <QScopeGuard>
 #include <QStorageInfo>
-#include <QTextDocument>
 #include <QToolButton>
-#include <QtSvg>
 
 #include <KNewPasswordDialog>
 
@@ -1855,20 +1852,13 @@ QStringList MainWindow::existingVmNames() const
 
 void MainWindow::updateDetails()
 {
-    if (currentConfig.name().isEmpty()) {
+    const QString name = currentConfig.name();
+    if (name.isEmpty()) {
         vmOverview->showPlaceholder(i18n("Select a virtual machine from the list or create a new one."));
         return;
     }
 
-    const VmEntry *entry = veModel->entryByName(currentConfig.name());
-    const bool isRunning = entry && entry->state == VmEntry::State::Running;
-    const bool isHeadless = entry && entry->isHeadless;
-    const bool isShrinking = entry && entry->state == VmEntry::State::Shrinking;
-    const bool isFlattening = entry && entry->state == VmEntry::State::Flattening;
-    const bool isExporting = entry && entry->state == VmEntry::State::Exporting;
-    const bool isDeploying = entry && entry->state == VmEntry::State::Deploying;
-    const bool isCloning = entry && entry->state == VmEntry::State::Cloning;
-
+    const VmEntry *entry = veModel->entryByName(name);
     if (perfMonitor) {
         // Deploying counts as live here, same as in hasLiveQemu(): QEMU is
         // running and the QMP performance timer is sampling it.
@@ -1877,354 +1867,20 @@ void MainWindow::updateDetails()
         perfMonitor->setActive(vmLive);
     }
 
-    using Tone = VmOverview::Tone;
-    VmOverview::Content content;
-    content.name = currentConfig.name();
-
-    if (isRunning) {
-        const auto pid = entry->qemuProcess ? entry->qemuProcess->processId() : 0;
-        content.status = isHeadless ? i18n("Running headless") : i18n("Running");
-        content.tone = Tone::Positive;
-        content.statusLinks = u"<a href='copy-pid:%1' style='text-decoration: none;'>PID %1</a>"_s.arg(QString::number(pid));
-        content.statusLinksToolTip = i18n("Click to copy PID");
-    } else if (isShrinking) {
-        content.status = i18n("Compacting Disk…");
-        content.tone = Tone::Neutral;
-    } else if (isFlattening) {
-        content.status = i18n("Making Independent…");
-        content.tone = Tone::Neutral;
-    } else if (entry && (entry->state == VmEntry::State::Encrypting || entry->state == VmEntry::State::Decrypting)) {
-        content.status = entry->state == VmEntry::State::Encrypting ? i18n("Encrypting…") : i18n("Decrypting…");
-        content.tone = Tone::Neutral;
-    } else if (isExporting) {
-        content.status = i18n("Exporting…");
-        content.tone = Tone::Neutral;
-    } else if (isDeploying) {
-        content.status = i18n("Deploying…");
-        content.tone = Tone::Neutral;
-    } else if (isCloning) {
-        content.status = i18n("Cloning…");
-        content.tone = Tone::Neutral;
-    } else if (entry && entry->isFrozen()) {
-        content.status = i18n("Frozen");
-    } else if (entry && entry->linkedSourceMissing) {
-        content.status = i18n("Source Missing");
-        content.tone = Tone::Negative;
-    } else {
-        content.status = i18n("Stopped");
-    }
-
-    // VM header icon
-    {
-        const int targetSize = KEMUConst::DetailViewIconSize;
-        const qreal dpr = vmOverview->devicePixelRatioF();
-        const int devPx = qRound(targetSize * dpr);
-
-        // Centered on a square canvas, whatever the aspect ratio.
-        const auto squared = [devPx, dpr](const QPixmap &src) {
-            QImage srcImg = src.toImage();
-            srcImg.setDevicePixelRatio(1.0);
-            const QImage scaled = srcImg.scaled(devPx, devPx, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-
-            QPixmap canvas(devPx, devPx);
-            canvas.fill(Qt::transparent);
-            QPainter p(&canvas);
-            p.drawImage((devPx - scaled.width()) / 2, (devPx - scaled.height()) / 2, scaled);
-            p.end();
-            canvas.setDevicePixelRatio(dpr);
-            return canvas;
-        };
-
-        QString svgPath;
-        if (currentConfig.iconSource() == VMConfig::IconSource::IconSet)
-            svgPath = currentConfig.iconSetPath();
-
-        if (!svgPath.isEmpty() && svgPath.endsWith(u".svg", Qt::CaseInsensitive)) {
-            QSvgRenderer renderer(svgPath);
-            if (renderer.isValid()) {
-                QPixmap pix(devPx, devPx);
-                pix.fill(Qt::transparent);
-                QPainter painter(&pix);
-                painter.setRenderHint(QPainter::Antialiasing);
-                renderer.render(&painter);
-                painter.end();
-                content.icon = squared(pix);
-            }
-        }
-
-        if (content.icon.isNull()) {
-            const QPixmap pix = currentConfig.icon(targetSize).pixmap(QSize(devPx, devPx));
-            if (!pix.isNull()) {
-                content.icon = squared(pix);
-            } else {
-                content.icon = QPixmap(devPx, devPx);
-                content.icon.fill(Qt::transparent);
-                content.icon.setDevicePixelRatio(dpr);
-            }
-        }
-    }
-
-    QString osVal = VMConfig::toUIString(currentConfig.osFamily());
-    if (!currentConfig.distroId().isEmpty() && currentConfig.distroId() != u"other"_s) {
-        osVal += u" / "_s + m_imageDatabase.displayName(currentConfig.distroId());
-    }
-    const QString archVal = VMConfig::toUIString(currentConfig.architecture());
-
-    // Below the status: what the guest agent reports while it answers,
-    // otherwise the operating system as configured.
-    content.system = osVal.toHtmlEscaped() + u"&nbsp;&nbsp;·&nbsp;&nbsp;"_s + archVal.toHtmlEscaped();
-    if (isRunning || isDeploying) {
-        const VmRuntimeInfo *rt = m_runtimeManager ? m_runtimeManager->runtime(currentConfig.name()) : nullptr;
-        const GuestAgentClient *agent = rt ? rt->guestAgent.data() : nullptr;
-
-        QString agentState;
-        if (!agent)
-            agentState = currentConfig.useGuestAgent() ? i18n("Guest agent: not available for this machine type") : i18n("Guest agent: switched off");
-        else if (agent->status() == GuestAgentClient::Status::Waiting)
-            agentState = i18n("Guest agent: not running in the guest");
-        else if (agent->status() == GuestAgentClient::Status::Syncing)
-            agentState = i18n("Guest agent: connecting…");
-        else if (agent->status() == GuestAgentClient::Status::Unresponsive)
-            agentState = i18n("Guest agent: not responding");
-
-        const GuestAgentClient::GuestInfo info = agent && agent->isConnected() ? agent->guestInfo() : GuestAgentClient::GuestInfo{};
-        if (!agent || !agent->isConnected() || (info.hostName.isEmpty() && info.addresses.isEmpty() && info.osName.isEmpty())) {
-            content.systemToolTip = agentState;
-        } else {
-            QStringList parts;
-            if (!info.hostName.isEmpty())
-                parts << info.hostName.toHtmlEscaped();
-            if (!info.addresses.isEmpty())
-                parts << u"<a href=\"copy-ip:%1\" style=\"text-decoration: none;\">%1</a>"_s.arg(info.addresses.first().toHtmlEscaped());
-            if (!info.osName.isEmpty())
-                parts << info.osName.toHtmlEscaped();
-            parts << archVal.toHtmlEscaped();
-
-            QStringList tip;
-            tip << (agent->version().isEmpty() ? i18n("Reported by the guest agent") : i18n("Reported by the guest agent %1", agent->version()));
-            if (!info.addresses.isEmpty())
-                tip << i18n("Click the address to copy it");
-            if (info.addresses.size() > 1)
-                tip << i18n("Addresses: %1", info.addresses.join(u", "_s));
-            tip << i18n("Configured: %1", u"%1 · %2"_s.arg(osVal, archVal));
-
-            content.system = parts.join(u"&nbsp;&nbsp;·&nbsp;&nbsp;"_s);
-            // Plain text: Qt would take a guest's markup for rich text.
-            content.systemToolTip = Qt::convertFromPlainText(tip.join(u'\n'));
-        }
-    }
-
-    // Key figures, compared with the host.
-    const int cores = currentConfig.cpuCoreCount();
-    const int ramMb = currentConfig.ramMb();
-    content.cpu = {u"cpu"_s, KeySpecs::coresText(cores), KeySpecs::cpuModelText(currentConfig.cpuModel()), KeySpecs::hostCpusText()};
-    content.cpu.attention = KeySpecs::hostCpuCount() > 0 && cores > KeySpecs::hostCpuCount();
-    content.memory = {u"memory"_s, KeySpecs::memoryText(ramMb), i18nc("@label key figure", "Memory"), KeySpecs::hostMemoryText()};
-    content.memory.attention = KeySpecs::hostMemoryMib() > 0 && ramMb > KeySpecs::hostMemoryMib();
-    content.cpu.id = u"cpu"_s;
-    content.memory.id = u"memory"_s;
-
-    // A disk's usage as share and text; the image header tells whether it is encrypted.
-    const auto usageOf = [](const QemuImgProcess::ImageInfo &info) {
-        return info.virtualSizeBytes > 0 ? std::clamp(double(info.actualSizeBytes) / double(info.virtualSizeBytes), 0.0, 1.0) : 0.0;
+    const VmRuntimeInfo *runtime = m_runtimeManager ? m_runtimeManager->runtime(name) : nullptr;
+    const VmOverviewContent::Context context{
+        .entry = entry,
+        .guestAgent = runtime ? runtime->guestAgent.data() : nullptr,
+        .images = m_imageDatabase,
+        .networks = m_networkManager,
+        .diskInfo =
+            [this](const QString &path) {
+                return diskInfoFor(path);
+            },
+        .vmDir = getVmDir(name),
+        .devicePixelRatio = vmOverview->devicePixelRatioF(),
     };
-    const auto usedText = [&usageOf](const QemuImgProcess::ImageInfo &info) {
-        return i18n("%1 GB used (%2%)", QString::number(info.actualSizeGb(), 'f', 1), QString::number(usageOf(info) * 100, 'f', 0));
-    };
-    {
-        const QString path = currentConfig.diskPath();
-        const QemuImgProcess::ImageInfo info = diskInfoFor(path);
-        const bool encrypted = DiskImageCheck::qcow2IsEncrypted(path);
-        const QString facts = KeySpecs::diskFacts(currentConfig.diskInterface(), encrypted);
-        content.systemDisk = {u"drive-harddisk"_s, i18n("Not available"), i18nc("@label key figure", "System disk"), facts};
-        content.systemDisk.muted = !info.isValid;
-        // A padlock, as the disk rows always had.
-        content.systemDisk.emblemName = encrypted ? u"object-locked"_s : QString();
-        if (info.isValid) {
-            // The ring shows the share; the controller only fits the tool tip.
-            content.systemDisk.value = KeySpecs::diskSizeText(KeySpecs::gibRoundedUp(info.virtualSizeBytes));
-            content.systemDisk.detail = i18n("%1 GB used", QString::number(info.actualSizeGb(), 'f', 1));
-            content.systemDisk.usage = usageOf(info);
-            content.systemDisk.toolTip = i18nc("@info used space, then controller and state", "%1 · %2", usedText(info), facts);
-        }
-        content.systemDisk.id = u"disk:0"_s;
-    }
-
-    // Hardware: what the guest sees, a card each, the platform first.
-    const VMSpecs::MachineType machineType = currentConfig.machineType();
-    VmOverview::Card chipset{u"computer"_s, KeySpecs::chipsetText(machineType), i18n("Chipset"), KeySpecs::chipsetDetail(machineType)};
-    chipset.toolTip = VMConfig::toUIString(machineType);
-    chipset.id = u"chipset"_s;
-    content.hardware << chipset;
-    VmOverview::Card boot{u"security-high"_s,
-                          VMConfig::firmwareToUIString(currentConfig.useUefi(), currentConfig.useSecureBoot()),
-                          i18n("Boot and security"),
-                          currentConfig.useTpm() ? i18n("TPM 2.0") : i18n("No TPM")};
-    boot.id = u"boot"_s;
-    content.hardware << boot;
-
-    QString gpuVal = VMConfig::toUIString(currentConfig.gpuType());
-    // Vulkan and the native context only where they take effect, like the
-    // video memory below.
-    const bool venus = QemuCommandBuilder::usesVenus(currentConfig);
-    const bool nativeContext = QemuCommandBuilder::usesNativeContext(currentConfig);
-    if (venus && nativeContext)
-        gpuVal += i18n(" (3D, Native, Vulkan)");
-    else if (nativeContext)
-        gpuVal += i18n(" (3D, Native)");
-    else if (venus)
-        gpuVal += i18n(" (3D, Vulkan)");
-    else if (currentConfig.gpu3dAcceleration())
-        gpuVal += i18n(" (3D)");
-    // The resolution follows the viewer window, so the card names the
-    // graphics memory QEMU uses and the heads. With 3D acceleration, the host
-    // GPU provides it; host blobs set how much the guest maps at once.
-    QStringList displayFactList;
-    const bool virgl = currentConfig.gpuType() == VMSpecs::GpuType::Virtio && currentConfig.gpu3dAcceleration();
-    if (virgl && currentConfig.gpuHostBlobs() && QemuCommandBuilder::hostBlobsAvailable()) {
-        const int mb = currentConfig.gpuHostmemMb();
-        displayFactList << (mb < 1024 ? i18nc("@info video memory in MiB", "%1 MiB VRAM", mb) : i18nc("@info video memory in GiB", "%1 GiB VRAM", mb / 1024));
-    } else if (virgl) {
-        displayFactList << i18nc("@info video memory the host GPU provides as needed", "Automatic VRAM");
-    } else {
-        const int mb = VMConfig::normalizedVgaMemMb(currentConfig.gpuType(), currentConfig.gpuMemMb());
-        displayFactList << i18nc("@info video memory in MiB", "%1 MiB VRAM", mb);
-    }
-    displayFactList << i18ncp("@info number of monitors", "%1 monitor", "%1 monitors", currentConfig.monitorCount());
-    const QString displayFacts = displayFactList.join(u" · "_s);
-    VmOverview::Card display{u"video-display"_s, gpuVal, i18n("Display"), displayFacts};
-    display.id = u"display"_s;
-    content.hardware << display;
-
-    const bool hasNetwork = currentConfig.networkCard() != VMSpecs::NetworkCard::None;
-    QStringList netFacts;
-    if (hasNetwork) {
-        netFacts << VMConfig::toUIString(currentConfig.networkMode());
-        const QString vnet = currentConfig.virtualNetworkName();
-        if (currentConfig.networkMode() == VMSpecs::NetworkMode::VirtualNetwork && !vnet.isEmpty()) {
-            netFacts << vnet;
-            if ((isRunning || isDeploying) && m_networkManager && m_networkManager->isRunning(vnet))
-                netFacts << i18np("%1 VM connected", "%1 VMs connected", m_networkManager->connectedVmCount(vnet));
-        }
-        if (!currentConfig.portForwards().isEmpty())
-            netFacts << i18np("%1 port forwarded", "%1 ports forwarded", currentConfig.portForwards().size());
-    }
-    VmOverview::Card network{u"network-wired"_s, VMConfig::toUIString(currentConfig.networkCard()), i18n("Network"), netFacts.join(u" · "_s)};
-    network.muted = !hasNetwork;
-    network.id = u"network"_s;
-    content.hardware << network;
-
-    VmOverview::Card sound{u"audio-card"_s, VMConfig::toUIString(currentConfig.audioDevice()), i18n("Sound")};
-    sound.muted = currentConfig.audioDevice() == VMSpecs::AudioDevice::None;
-    if (currentConfig.audioDevice() == VMSpecs::AudioDevice::Sb16) {
-        const auto &sb = currentConfig.sb16Config();
-        sound.detail = u"IRQ %1, DMA %2/%3, I/O 0x%4"_s.arg(sb.irq).arg(sb.dma).arg(sb.dma16).arg(sb.iobase, 0, 16);
-    }
-    sound.id = u"sound"_s;
-    content.hardware << sound;
-
-    VmOverview::Card usb{u"drive-removable-media-usb"_s, VMConfig::toUIString(currentConfig.usbController()), i18n("USB")};
-    usb.muted = currentConfig.usbController() == VMSpecs::UsbController::None;
-    usb.id = u"usb"_s;
-    content.hardware << usb;
-
-    // Media: the image names, the paths as tool tip. As in the media menu,
-    // they change while the VM is stopped or running.
-    const bool monitorReady = entry && entry->state == VmEntry::State::Running && entry->qmpClient && entry->qmpClient->isConnected();
-    const bool canChangeMedia = entry && !entry->isFrozen() && (entry->state == VmEntry::State::Stopped || monitorReady);
-    const auto mediaCard = [canChangeMedia](const QString &id, const QString &iconName, const QString &caption, const QString &path, const QString &empty) {
-        VmOverview::Card card{iconName, path.isEmpty() ? empty : QFileInfo(path).fileName(), caption};
-        card.muted = path.isEmpty();
-        QStringList tip{path};
-        if (canChangeMedia) {
-            card.id = id;
-            card.menu = true;
-            tip << i18n("Click to change or eject the image, or drop one here.");
-        }
-        card.toolTip = tip.join(u'\n').trimmed();
-        return card;
-    };
-    VmOverview::Card cdrom = mediaCard(u"cdrom"_s, u"media-optical"_s, i18n("CD/DVD"), currentConfig.isoPath(), i18n("No disc inserted"));
-    cdrom.dropSuffixes = {u"iso"_s};
-    content.media << cdrom;
-    // Only the PC chipsets have a floppy controller.
-    if (machineType != VMSpecs::MachineType::Q35) {
-        VmOverview::Card floppy = mediaCard(u"floppy"_s, u"media-floppy"_s, i18n("Floppy"), currentConfig.floppyPath(), i18n("No disk inserted"));
-        floppy.dropSuffixes = {u"img"_s, u"ima"_s, u"flp"_s, u"vfd"_s};
-        content.media << floppy;
-    }
-
-    // Wide cards for facts with much text.
-    const QList<DiskConfig> extraDisks = currentConfig.extraDisks();
-    for (qsizetype i = 0; i < extraDisks.size(); ++i) {
-        const DiskConfig &disk = extraDisks.at(i);
-        const QString path = getVmDir(currentConfig.name()).absoluteFilePath(disk.fileName);
-        const QemuImgProcess::ImageInfo info = diskInfoFor(path);
-        VmOverview::Card card{u"drive-harddisk"_s, disk.label.isEmpty() ? i18n("Hard Disk %1", i + 2) : disk.label};
-        const bool encrypted = DiskImageCheck::qcow2IsEncrypted(path);
-        card.emblemName = encrypted ? u"object-locked"_s : QString();
-        const QString facts = KeySpecs::diskFacts(disk.diskInterface, encrypted);
-        if (info.isValid) {
-            card.caption = i18n("%1 GB, %2", QString::number(info.virtualSizeGb(), 'f', 1), facts);
-            card.detail = usedText(info);
-            card.usage = usageOf(info);
-        } else {
-            card.caption = facts;
-            card.detail = i18n("Not available");
-            card.attention = true;
-        }
-        card.id = u"disk:%1"_s.arg(i + 1);
-        content.wide << card;
-    }
-
-    if (entry && entry->isFrozen()) {
-        content.wide << VmOverview::Card{u"object-locked"_s, i18n("Linked Clones"), i18n("Frozen, used by %1", entry->linkedClones.join(u", "_s))};
-    } else if (currentConfig.isLinkedClone()) {
-        const bool missing = entry && entry->linkedSourceMissing;
-        VmOverview::Card card{u"insert-link"_s,
-                              i18n("Linked Clone"),
-                              missing ? i18n("Based on %1 (missing)", currentConfig.linkedSourceName())
-                                      : i18n("Based on %1", currentConfig.linkedSourceName())};
-        card.attention = missing;
-        content.wide << card;
-    }
-
-    if (!currentConfig.sharedPath().isEmpty()) {
-        const QString protocol = (currentConfig.osFamily() == VMSpecs::OsFamily::Windows) ? i18n("virtio-fs") : i18n("9p (VirtFS)");
-        const QString tag = currentConfig.sharedName().isEmpty() ? u"share"_s : currentConfig.sharedName();
-        VmOverview::Card card{u"folder-network"_s, currentConfig.sharedPath(), i18n("Shared folder"), i18n("%1, Tag: %2", protocol, tag)};
-        card.id = u"shared-folder"_s;
-        card.toolTip = currentConfig.sharedPath();
-        content.wide << card;
-    }
-
-    if (!currentConfig.portForwards().isEmpty()) {
-        QStringList portLines;
-        for (const auto &rule : currentConfig.portForwards())
-            portLines << u"%1 %2 → %3"_s.arg(VMConfig::toString(rule.protocol).toUpper()).arg(rule.hostPort).arg(rule.guestPort);
-        VmOverview::Card card{u"network-connect"_s, portLines.join(u", "_s), i18n("Port Forwarding")};
-        card.toolTip = portLines.join(u'\n');
-        card.id = u"port-forwarding"_s;
-        content.wide << card;
-    }
-
-    // A card with an id and no menu leads to its setting. A busy or frozen VM
-    // shows the settings read-only, so the hint says so.
-    const bool settingsReadOnly = entry && (entry->isFrozen() || entry->state != VmEntry::State::Stopped);
-    const QString settingsHint = settingsReadOnly ? i18n("Click to show it in the VM settings.") : i18n("Click to change it in the VM settings.");
-    const auto addSettingsHint = [&settingsHint](VmOverview::Card &card) {
-        if (card.id.isEmpty() || card.menu)
-            return;
-        card.toolTip = card.toolTip.isEmpty() ? settingsHint : card.toolTip + u'\n' + settingsHint;
-    };
-    for (VmOverview::Card *card : {&content.cpu, &content.memory, &content.systemDisk})
-        addSettingsHint(*card);
-    for (QList<VmOverview::Card> *cards : {&content.hardware, &content.media, &content.wide}) {
-        for (VmOverview::Card &card : *cards)
-            addSettingsHint(card);
-    }
-
-    vmOverview->setContent(content);
+    vmOverview->setContent(VmOverviewContent::describe(currentConfig, context));
 }
 
 void MainWindow::onVmSelectionChanged()
