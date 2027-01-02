@@ -51,9 +51,9 @@ Replaying the seeds showed that the gateway answered ARP with a malformed reply:
 
 Clang 23.1.7 on Arch Linux, Qt 6.12.1, one core.
 
-| Target     | Code                     | Time    | Inputs run   | Corpus     | Findings  |
-| ---------- | ------------------------ | ------- | ------------ | ---------- | --------- |
-| `netstack` | `63009e7`                | 15 min  | 10.1 million | +448 files | none      |
+| Target     | Code      | Time   | Inputs run   | Corpus     | Findings |
+| ---------- | --------- | ------ | ------------ | ---------- | -------- |
+| `netstack` | `63009e7` | 15 min | 10.1 million | +448 files | none     |
 
 ### 2026-12-20, first runs of `ovfparse`
 
@@ -71,6 +71,16 @@ The units check found that `quantityToBytes()` took `byte * 2^4294967296` as a u
 
 Clang 23.1.7 on Arch Linux, Qt 6.12.1, one core.
 
-| Target     | Code      | Time   | Inputs run  | Corpus    | Findings                                  |
-| ---------- | --------- | ------ | ----------- | --------- | ----------------------------------------- |
-| `ovfparse` | `31a09de` | 20 min | 6.5 million | +83 files | none                                      |
+| Target     | Code      | Time   | Inputs run  | Corpus    | Findings |
+| ---------- | --------- | ------ | ----------- | --------- | -------- |
+| `ovfparse` | `31a09de` | 20 min | 6.5 million | +83 files | none     |
+
+### 2027-01-02, after moving the IPv4 frames to one file
+
+Clang 18.1.3 on Ubuntu 24.04, two cores, one run each. Qt 6.4.2 (with the fuzz build's minimum Qt version temporarily lowered locally).
+
+| Target     | Code                  | Time       | Inputs run  | Corpus    | Findings |
+| ---------- | --------------------- | ---------- | ----------- | --------- | -------- |
+| `netstack` | with `ipv4frames.cpp` | 2 × 19 min | 7.7 million | +77 files | none     |
+
+Nearly saturated: `cov:` stayed the same in the second half, with a few `NEW` lines left. With the new inputs, the corpus covers all of `ipv4frames.cpp`.
