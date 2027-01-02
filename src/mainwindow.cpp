@@ -1773,8 +1773,9 @@ void MainWindow::updateActionStates()
                                                          "layout of Linux guests")
                                                   : blocker);
     }
-    actionCollection()->action(u"vm_change_floppy"_s)->setEnabled(canChangeMedia);
-    actionCollection()->action(u"vm_eject_floppy"_s)->setEnabled(canChangeMedia && !currentConfig.floppyPath().isEmpty());
+    const bool canChangeFloppy = canChangeMedia && currentConfig.machineType() != VMSpecs::MachineType::Q35;
+    actionCollection()->action(u"vm_change_floppy"_s)->setEnabled(canChangeFloppy);
+    actionCollection()->action(u"vm_eject_floppy"_s)->setEnabled(canChangeFloppy && !currentConfig.floppyPath().isEmpty());
     actionCollection()->action(u"vm_shrink"_s)->setEnabled(hasSelection && !isBusy && linkBlocker.isEmpty());
 
     // The guest frees them itself, at the agent's request.
